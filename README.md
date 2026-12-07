@@ -36,13 +36,14 @@
 
 ## The problem
 
-I play my PC games **streamed to an Android phone or tablet**, with the phone clipped into a GameSir X5s controller. At home that means the couch; away from home it's the same PC over the internet. Streaming gets the games to me fine. Everything *around* the games didn't come along:
+I play my PC games **streamed to an Android phone or tablet**, with the phone clipped into a GameSir X5s controller. At home that means the couch; away from home it's the same PC over the internet. I stream with [Rubylight](https://github.com/RamazanKara/Rubylight) on the PC and [Nightjar](https://github.com/RamazanKara/nightjar) on the phone, both free and open source. Nightjar also passes the phone's **microphone** through to the PC, which most streaming apps don't, so I can talk to the PC from the couch too. Streaming gets the games to me fine. Everything *around* the games didn't come along:
 
 | On the couch, with only a controller | What Grip does about it |
 |---|---|
 | 🖱️ **No mouse.** The moment I leave a game, I'm stuck on a Windows desktop I can't point at. | The **left stick is the mouse**, the right stick scrolls, A and X click. It steps aside on its own in fullscreen games and video. |
 | ⌨️ **No keyboard.** The Windows on-screen keyboard wants a mouse and a lot of patience. | **LT** opens a see-through keyboard made for sticks: point at a petal, press a face button for the letter. It never steals focus, so the text lands where you were typing. |
 | 🎙️ **Typing is slow anyway.** I write mostly by voice, with the dictation app [Hex](https://github.com/anomalyco/hex). | **Hold RT and talk**: Hex types what you say into whatever is in front, keyboard open or not. |
+| 🎤 **The PC's mic changes during a stream.** Nightjar brings the phone's mic in as the PC's microphone, and afterwards the PC is left on the wrong one. | Grip watches for the stream to end and **puts your real mic back** as the default. |
 | 🧭 **Everyday things are buried in menus.** Screenshot, clip, mute, close a window, show the desktop… | **Hold View and flick the right stick**: a ring of eight actions, run when you let go. |
 | 🛋️ **Getting into "couch mode" takes steps.** Open Playnite's TV mode, stop the PC from sleeping mid-stream. | **Double-tap the Xbox button**: Playnite Fullscreen comes up and the PC stays awake until you're done. |
 
@@ -113,7 +114,7 @@ Menus, the keyboard and every overlay are drawn as **Liquid Glass on the GPU** (
 
 **Needs:** Windows 10 or 11, 64-bit. .NET Framework 4.8 is already part of Windows.
 
-**Works with, if you have them** (none are required): [Hex](https://github.com/anomalyco/hex) for dictation, [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/), [Playnite](https://playnite.link) for couch mode, and any game-streaming host. Grip is tuned to my setup, so the tray's top line will point out the companions it can't find; Settings › General › *Apps Grip Uses* lists them. Every button and action can be changed in Settings to suit yours.
+**Works with, if you have them** (none are required): [Hex](https://github.com/anomalyco/hex) for dictation, [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/), [Playnite](https://playnite.link) for couch mode, and [Rubylight](https://github.com/RamazanKara/Rubylight) + [Nightjar](https://github.com/RamazanKara/nightjar) for streaming (any Moonlight-style host works too). Grip is tuned to my setup, so the tray's top line will point out the companions it can't find; Settings › General › *Apps Grip Uses* lists them. Every button and action can be changed in Settings to suit yours.
 
 ## Mouse side buttons
 
