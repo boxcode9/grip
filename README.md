@@ -7,6 +7,7 @@
   <img alt=".NET Framework 4.8" src="https://img.shields.io/badge/.NET%20Framework-4.8-8B5CF6?style=for-the-badge">
   <img alt="C# 5, in-box compiler" src="https://img.shields.io/badge/C%23%205-in--box%20csc-1B1B21?style=for-the-badge">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-14B8A6?style=for-the-badge">
+  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1B1B21?style=for-the-badge">
   <img alt="Self-test" src="https://img.shields.io/badge/self--test-1204%20passing-4ADE80?style=for-the-badge">
 </p>
 
@@ -98,7 +99,7 @@ Menus, the keyboard and every overlay are drawn as **Liquid Glass on the GPU** (
 ## Get it
 
 1. Download **`Grip-<date>.zip`** from [Releases](../../releases/latest) and unzip it to a folder you'll keep, for example `C:\Tools\Grip`.
-2. Run **`Octo.exe`**. (The exe still has Grip's old name; see the note at the bottom.) Windows SmartScreen may warn because the exe isn't signed: *More info → Run anyway*, or [build it yourself](#build-it-yourself) from this source.
+2. Run **`Octo.exe`**. (The exe still carries Grip's old name.) Windows SmartScreen may warn because the exe isn't signed: *More info → Run anyway*, or [build it yourself](#build-it-yourself) from this source.
 3. To start Grip with Windows, run `install.ps1` in that folder (no admin needed):
 
    ```powershell
@@ -316,4 +317,6 @@ It uses the in-box .NET Framework 4.8 `csc.exe`, so C# 5 syntax only. `build.ps1
 - If Hex isn't running, Forward starts it ("Starting Hex") and that press is lost: hold it again once Hex is up. Grip finds Hex through its Start menu shortcut or install folder. If it can't, the popup says "Hex Not Running" and the tray's Status line for Hex turns red. If Hex refuses the CLI call, Grip holds Ctrl+Win (Hex's own hotkey) instead.
 - A mode named `off` in `octo.ini` shows as **Pass-through**: Grip still applies it, and with both buttons `native` they do what the mouse sends.
 
-<sub>Grip was called Octo until 2026-12-06 and H9 Control until 2026-12-03. The files and the task keep the Octo name (`Octo.exe`, `octo.ini`, the **Octo** task) so updates, rollback and autostart keep working; only what you see changed. A phone-mic phase was built and later removed: Nightjar with the Rubylight host carries the phone mic now, and `Octo.exe --stream` is a no-op kept for old host commands.</sub>
+## License
+
+[MIT](LICENSE). Use it, change it, share it.
