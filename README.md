@@ -42,7 +42,7 @@ I play my PC games **streamed to an Android phone or tablet**, with the phone cl
 |---|---|
 | 🖱️ **No mouse.** The moment I leave a game, I'm stuck on a Windows desktop I can't point at. | The **left stick is the mouse**, the right stick scrolls, A and X click. It steps aside on its own in fullscreen games and video. |
 | ⌨️ **No keyboard.** The Windows on-screen keyboard wants a mouse and a lot of patience. | **LT** opens a see-through keyboard made for sticks: point at a petal, press a face button for the letter. It never steals focus, so the text lands where you were typing. |
-| 🎙️ **Typing is slow anyway.** I write mostly by voice, with the dictation app Hex. | **Hold RT and talk**: Hex types what you say into whatever is in front, keyboard open or not. |
+| 🎙️ **Typing is slow anyway.** I write mostly by voice, with the dictation app [Hex](https://github.com/anomalyco/hex). | **Hold RT and talk**: Hex types what you say into whatever is in front, keyboard open or not. |
 | 🧭 **Everyday things are buried in menus.** Screenshot, clip, mute, close a window, show the desktop… | **Hold View and flick the right stick**: a ring of eight actions, run when you let go. |
 | 🛋️ **Getting into "couch mode" takes steps.** Open Playnite's TV mode, stop the PC from sleeping mid-stream. | **Double-tap the Xbox button**: Playnite Fullscreen comes up and the PC stays awake until you're done. |
 
@@ -52,6 +52,9 @@ And at the desk, the same habit of talking instead of typing ran into the mouse:
 |---|---|
 | 🗣️ I wanted **one side button to hold for dictation** and the other to **press Enter**, so I can talk to an AI (or anything) and send, hand on the mouse. | In **dictation mode**, Forward is hold-to-talk for Hex and Back is Enter (it waits for Hex to finish pasting). |
 | 🎮 **Games need that same button for something else**: Lossless Scaling's on/off hotkey. Mouse profiles had to be swapped by hand, and the wrong one in the wrong app did damage. | Grip **switches by the app in front**: games get **scaling mode**, everything else dictation. Insert flips it; Ctrl+Shift+Insert saves it for that app. |
+
+> [!TIP]
+> **New to Hex?** [Hex](https://github.com/anomalyco/hex) is a free, open-source voice dictation app for Windows, macOS and Linux that runs on your own PC: hold a key, talk, and it types what you said into the app in front. Grip drives it from the mouse and the gamepad. Everything else in Grip works without it.
 
 All of this used to be several small tools fighting over the tray, the mouse hook and the startup list. **Grip is one tray app, one exe, one settings file and one log**, with no installer and no dependencies.
 
@@ -110,7 +113,7 @@ Menus, the keyboard and every overlay are drawn as **Liquid Glass on the GPU** (
 
 **Needs:** Windows 10 or 11, 64-bit. .NET Framework 4.8 is already part of Windows.
 
-**Works with, if you have them** (none are required): Hex for dictation, [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/), [Playnite](https://playnite.link) for couch mode, and any game-streaming host. Grip is tuned to my setup, so the tray's top line will point out the companions it can't find; Settings › General › *Apps Grip Uses* lists them. Every button and action can be changed in Settings to suit yours.
+**Works with, if you have them** (none are required): [Hex](https://github.com/anomalyco/hex) for dictation, [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/), [Playnite](https://playnite.link) for couch mode, and any game-streaming host. Grip is tuned to my setup, so the tray's top line will point out the companions it can't find; Settings › General › *Apps Grip Uses* lists them. Every button and action can be changed in Settings to suit yours.
 
 ## Mouse side buttons
 
