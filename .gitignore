@@ -1,0 +1,24 @@
+# runtime / machine-specific
+octo.ini
+log.txt
+log.old.txt
+selftest.txt
+hex-mic-before-stream.txt
+hex-mic-before-stream.txt.*.tmp
+preview/
+scratch/
+builds/
+# build output
+*.exe
+*.exe.config
+*.new.exe*
+*.check.exe*
+# GPU trial outputs (source is tracked)
+trial/liquid-gpu/out/
+trial/liquid-gpu/cache/
+trial/liquid-gpu/fonts/
+# round-3 proof / QA outputs (pictures of the real screen stay local)
+preview-settings-r3/
+round3-qa/
+round3-menu-renders/
+round3-menu-verified.txt

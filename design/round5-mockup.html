@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Octo round 5 mockup: notifications and words</title>
+<style>
+  :root { --bg:#0b0b0e; --card:#18181c; --line:#2a2a30; --t1:#f5f5f7; --t2:#9a9aa2; --blue:#0a84ff; --green:#30d158; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--t1); font:14px/1.45 "Segoe UI Variable Text","Segoe UI",sans-serif; padding:28px 32px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:34px 0 6px; }
+  p.req { color:var(--t2); margin:0 0 14px; max-width:860px; }
+  .row { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
+  .opt { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; width:250px; }
+  .opt.rec { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue) inset; }
+  .opt b.name { font-size:16px; }
+  .opt .tag { float:right; font-size:11px; color:var(--blue); font-weight:600; }
+  .opt .why { color:var(--t2); font-size:12.5px; margin-top:8px; }
+  /* the Octo popup capsule */
+  .toast { display:inline-flex; align-items:center; gap:12px; padding:9px 22px 9px 9px; border-radius:999px;
+           background:linear-gradient(180deg,rgba(60,60,70,.92),rgba(36,36,44,.92)); border:1px solid rgba(255,255,255,.12);
+           box-shadow:0 10px 30px rgba(0,0,0,.45); min-width:210px; margin:6px 0; }
+  .chip { width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.10); display:grid; place-items:center;
+          font-family:"Segoe Fluent Icons","Segoe MDL2 Assets"; font-size:18px; position:relative; flex:none; }
+  .chip i { position:absolute; right:1px; bottom:1px; width:9px; height:9px; border-radius:50%; background:var(--green); box-shadow:0 0 0 2px #222; }
+  .chip i.off { background:#8e8e93; }
+  .chip i.violet { background:#8b5cf6; } .chip i.amber { background:#f59e0b; }
+  .tt { font-weight:600; font-size:15px; line-height:1.2; }
+  .ts { color:rgba(255,255,255,.62); font-size:12.5px; line-height:1.3; display:flex; align-items:center; gap:4px; }
+  /* a pad button drawn from the icon font */
+  .pb { font-family:"Segoe Fluent Icons","Segoe MDL2 Assets"; font-size:15px; color:rgba(255,255,255,.85); position:relative; top:1px; }
+  .plus { opacity:.6; }
+  .old .toast { opacity:.55; }
+  table { border-collapse:collapse; width:100%; max-width:1180px; margin-top:6px; }
+  td, th { border-bottom:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:middle; font-size:13px; }
+  th { color:var(--t2); font-weight:500; font-size:12px; }
+  td.o { color:var(--t2); }
+  td.n b { font-weight:600; }
+  .sep { opacity:.5; margin:0 3px; }
+  .note { color:var(--t2); font-size:12.5px; }
+  .explain { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 18px; max-width:860px; }
+  .settings { background:var(--card); border:1px solid var(--line); border-radius:14px; width:560px; overflow:hidden; }
+  .settings .h { padding:11px 16px; font-weight:600; border-bottom:1px solid var(--line); }
+  .settings .r { padding:9px 16px; display:flex; justify-content:space-between; border-bottom:1px solid var(--line); }
+  .settings .r:last-child { border-bottom:0; }
+  .settings .v { color:var(--t2); display:flex; align-items:center; gap:4px; }
+</style>
+</head>
+<body>
+<h1>Octo, round 5: notifications and words</h1>
+<p class="req">Nothing is built yet. Pick the options and approve, then I make all of it in one build.</p>
+
+<!-- ============================================================ 1 -->
+<h2>1. A new word for "Kept"</h2>
+<p class="req">This is the label for an app with no preset that comes back on the mode it was last on. It shows in the popup (<i>Notepad · Kept</i>) and as the Settings card name. It sits next to <b>Preset</b>, which is a mode you saved yourself.</p>
+<div class="row">
+  <div class="opt rec"><span class="tag">MY PICK</span><b class="name">Auto</b><br>
+    <span class="toast"><span class="chip">&#xE962;<i class="amber"></i></span><span><div class="tt">Scaling</div><div class="ts">Notepad<span class="sep">·</span>Auto</div></span></span>
+    <div class="why">One short word. It pairs with Preset: <b>Preset</b> = you chose it, <b>Auto</b> = Octo remembered it.</div></div>
+  <div class="opt"><b class="name">Last Used</b><br>
+    <span class="toast"><span class="chip">&#xE962;<i class="amber"></i></span><span><div class="tt">Scaling</div><div class="ts">Notepad<span class="sep">·</span>Last Used</div></span></span>
+    <div class="why">The clearest, but two words.</div></div>
+  <div class="opt"><b class="name">Recent</b><br>
+    <span class="toast"><span class="chip">&#xE962;<i class="amber"></i></span><span><div class="tt">Scaling</div><div class="ts">Notepad<span class="sep">·</span>Recent</div></span></span>
+    <div class="why">Short, though it could read as "recently opened apps".</div></div>
+  <div class="opt"><b class="name">Learned</b><br>
+    <span class="toast"><span class="chip">&#xE962;<i class="amber"></i></span><span><div class="tt">Scaling</div><div class="ts">Notepad<span class="sep">·</span>Learned</div></span></span>
+    <div class="why">Says that Octo picked it up from you.</div></div>
+  <div class="opt"><b class="name">Sticky</b><br>
+    <span class="toast"><span class="chip">&#xE962;<i class="amber"></i></span><span><div class="tt">Scaling</div><div class="ts">Notepad<span class="sep">·</span>Sticky</div></span></span>
+    <div class="why">Playful, and says the mode stays. Less obvious.</div></div>
+</div>
+
+<!-- ============================================================ 2 -->
+<h2>2. "Until You Switch Apps": what it means, and a shorter word</h2>
+<div class="explain">
+  It only shows in an app that <b>has a preset</b>, for example Claude = Dictation.<br>
+  Press Insert there and the mode flips to Scaling. That flip is temporary: once you move to another app and come back to Claude, it's on its preset (Dictation) again.<br>
+  In an app <b>without</b> a preset, the flip is remembered instead (that's #1 above).
+</div>
+<div class="row" style="margin-top:14px">
+  <div class="opt rec"><span class="tag">MY PICK</span><b class="name">For Now</b><br>
+    <span class="toast"><span class="chip">&#xE962;<i class="amber"></i></span><span><div class="tt">Scaling</div><div class="ts">Claude<span class="sep">·</span>For Now</div></span></span>
+    <div class="why">Two short words. The left-click card already says "For Now" for this case, so both would match.</div></div>
+  <div class="opt"><b class="name">Temporary</b><br>
+    <span class="toast"><span class="chip">&#xE962;<i class="amber"></i></span><span><div class="tt">Scaling</div><div class="ts">Claude<span class="sep">·</span>Temporary</div></span></span>
+    <div class="why">One word, but longer.</div></div>
+  <div class="opt"><b class="name">Nothing</b><br>
+    <span class="toast"><span class="chip">&#xE962;<i class="amber"></i></span><span><div class="tt">Scaling</div><div class="ts">Claude</div></span></span>
+    <div class="why">The shortest, but then you can't tell a temporary flip from a remembered one.</div></div>
+</div>
+
+<!-- ============================================================ 3 -->
+<h2>3. Pad Mouse popups: Title Case, short, with the pad's own button symbols</h2>
+<p class="req">The <span class="pb">&#xEECA;</span> View and <span class="pb">&#xEDE3;</span> Start symbols come from the Windows icon font that Octo already uses. They are drawn inside the line of text.</p>
+<div class="row">
+  <div><div class="note">Before</div><div class="old">
+    <span class="toast"><span class="chip">&#xE7FC;<i></i></span><span><div class="tt">Gamepad connected</div><div class="ts">Pad mouse is off · View + Start turns it on</div></span></span><br>
+    <span class="toast"><span class="chip">&#xE7FC;<i></i></span><span><div class="tt">Pad mouse on</div><div class="ts">View + Start turns it off</div></span></span><br>
+    <span class="toast"><span class="chip">&#xE7FC;<i class="off"></i></span><span><div class="tt">Pad mouse off</div><div class="ts">View + Start turns it back on</div></span></span><br>
+    <span class="toast"><span class="chip">&#xE7FC;<i></i></span><span><div class="tt">Pad mouse on</div><div class="ts">in Notepad until you switch apps</div></span></span>
+  </div></div>
+  <div><div class="note">After</div>
+    <span class="toast"><span class="chip">&#xE7FC;<i class="off"></i></span><span><div class="tt">Gamepad Connected</div><div class="ts">Pad Mouse Off<span class="sep">·</span><span class="pb">&#xEECA;</span><span class="plus">+</span><span class="pb">&#xEDE3;</span></div></span></span><br>
+    <span class="toast"><span class="chip">&#xE7FC;<i></i></span><span><div class="tt">Pad Mouse On</div><div class="ts"><span class="pb">&#xEECA;</span><span class="plus">+</span><span class="pb">&#xEDE3;</span>&nbsp;to Turn Off</div></span></span><br>
+    <span class="toast"><span class="chip">&#xE7FC;<i class="off"></i></span><span><div class="tt">Pad Mouse Off</div><div class="ts"><span class="pb">&#xEECA;</span><span class="plus">+</span><span class="pb">&#xEDE3;</span>&nbsp;to Turn On</div></span></span><br>
+    <span class="toast"><span class="chip">&#xE7FC;<i></i></span><span><div class="tt">Pad Mouse On</div><div class="ts">Notepad<span class="sep">·</span>For Now</div></span></span>
+  </div>
+  <div><div class="note">After, even shorter (symbols only)</div>
+    <span class="toast"><span class="chip">&#xE7FC;<i class="off"></i></span><span><div class="tt">Gamepad Connected</div><div class="ts">Pad Mouse Off</div></span></span><br>
+    <span class="toast"><span class="chip">&#xE7FC;<i></i></span><span><div class="tt">Pad Mouse On</div><div class="ts"><span class="pb">&#xEECA;</span><span class="plus">+</span><span class="pb">&#xEDE3;</span></div></span></span><br>
+    <span class="toast"><span class="chip">&#xE7FC;<i class="off"></i></span><span><div class="tt">Pad Mouse Off</div><div class="ts"><span class="pb">&#xEECA;</span><span class="plus">+</span><span class="pb">&#xEDE3;</span></div></span></span><br>
+    <span class="toast"><span class="chip">&#xE7FC;<i></i></span><span><div class="tt">Pad Mouse On</div><div class="ts">Notepad<span class="sep">·</span>For Now</div></span></span>
+  </div>
+</div>
+<p class="note">My pick is the middle column. Symbols alone (right column) are shortest, but the popup no longer says what pressing them does.</p>
+
+<!-- ============================================================ 4 -->
+<h2>4. Every other popup: same rules (Title Case, short, no "how to" sentences)</h2>
+<p class="req">I went through all of them so this doesn't come up again one by one. Error popups keep their reason, because you need it there.</p>
+<table>
+<tr><th>When</th><th>Now</th><th>Proposed</th></tr>
+<tr><td>Couch mode on</td><td class="o">Couch mode on · Playnite Fullscreen · PC stays awake · double-tap Guide to leave</td><td class="n"><b>Couch Mode On</b> · Playnite · Stays Awake</td></tr>
+<tr><td>Couch mode off</td><td class="o">Couch mode off · …</td><td class="n"><b>Couch Mode Off</b></td></tr>
+<tr><td>Keep awake</td><td class="o">Keeping the PC awake · until you turn it off (tray menu or quick menu)</td><td class="n"><b>Keep Awake On</b> / <b>Keep Awake Off</b></td></tr>
+<tr><td>Mute</td><td class="o">Mics muted · 2 microphones / Mics on</td><td class="n"><b>Mics Muted</b> · 2 Mics / <b>Mics On</b> · 2 Mics</td></tr>
+<tr><td>Precision (R3)</td><td class="o">Precision pointer · 40% speed · R3 again for normal / Normal pointer</td><td class="n"><b>Precision Pointer</b> · 40% Speed / <b>Normal Pointer</b></td></tr>
+<tr><td>Display mode</td><td class="o">Display: Extend · Guide + D-pad down again for the next mode</td><td class="n"><b>Display: Extend</b></td></tr>
+<tr><td>Lossless Scaling</td><td class="o">Lossless Scaling on / off</td><td class="n"><b>Lossless Scaling On</b> / <b>Off</b></td></tr>
+<tr><td>Save</td><td class="o">Saved · Claude is always Dictation · Undo: Ctrl+Shift+Insert</td><td class="n"><b>Saved</b> · Claude · Always Dictation</td></tr>
+<tr><td>Hands-free</td><td class="o">Hands-Free · Press again to stop</td><td class="n"><b>Hands-Free</b> · Press Again to Stop</td></tr>
+<tr><td>Hex starting</td><td class="o">Starting Hex... / Hex isn't running · Start Hex, then hold the button again</td><td class="n"><b>Starting Hex</b> / <b>Hex Not Running</b> · Start Hex First</td></tr>
+<tr><td>Pad stays off</td><td class="o">Pad mouse stays off in Game · It's on the never list ([gamepad] never)</td><td class="n"><b>Pad Mouse Off Here</b> · Game Is on the Never List</td></tr>
+<tr><td>Pad can't power off</td><td class="o">This pad stayed on · It ignores the PC's power-off. Hold its home button to switch it off</td><td class="n"><b>Pad Stayed On</b> · Hold Its Home Button</td></tr>
+<tr><td>After a stream</td><td class="o">Audio back from the stream / Couldn't switch back after the stream</td><td class="n"><b>Audio Back</b> / <b>Audio Not Restored</b> · See Log</td></tr>
+<tr><td>Errors</td><td class="o">Settings problem · Gamepad settings problem · Couldn't start Playnite · Hotkey X is taken by another app · Mouse hook unavailable …</td><td class="n"><b>Settings Problem</b> · <b>Couldn't Start Playnite</b> · <b>Hotkey Taken</b> · Ctrl+X · <b>Mouse Hook Failed</b> · See Log (Title Case, reason kept)</td></tr>
+</table>
+
+<!-- ============================================================ 5 -->
+<h2>5. The same symbols in Settings (optional)</h2>
+<p class="req">I'd use them wherever View+Start is written out today: the Shortcuts list, and the Gamepad page's subtitle, which shrinks to one short line.</p>
+<div class="row">
+  <div class="settings">
+    <div class="h">Shortcuts</div>
+    <div class="r"><span>Pad Mouse On/Off</span><span class="v"><span class="pb">&#xEECA;</span><span class="plus">+</span><span class="pb">&#xEDE3;</span><span class="sep">·</span>Ctrl+Alt+G</span></div>
+    <div class="r"><span>Quick Menu</span><span class="v">Hold <span class="pb">&#xEECA;</span></span></div>
+    <div class="r"><span>Task View</span><span class="v">Tap <span class="pb">&#xEECA;</span></span></div>
+  </div>
+  <div class="settings">
+    <div class="h">Gamepad Mouse</div>
+    <div class="r"><span class="note">Now: "View + Start together turns it on/off. It pauses itself in fullscreen apps; View + Start overrides that for the app in front."</span></div>
+    <div class="r"><span class="v"><span class="pb">&#xEECA;</span><span class="plus">+</span><span class="pb">&#xEDE3;</span>&nbsp;turns it on or off. Pauses in fullscreen apps.</span></div>
+  </div>
+</div>
+
+</body>
+</html>

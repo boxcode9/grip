@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Octo petal keyboard - Apple-style proposal v2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=block">
+<style>
+  body { margin: 0; background: #0b0b0d; font-family: Inter, "Segoe UI", sans-serif; color: #eee; }
+  .row { display: flex; gap: 22px; padding: 18px 22px 6px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .cap { font: 600 19px Inter, "Segoe UI"; color: #d8d8dc; }
+  svg { display: block; }
+</style></head>
+<body>
+<div class="row" id="r1"></div>
+<div class="row" id="r2"></div>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const FONT = "Inter";
+const PETALS = [["a","b","c","d"],["e","f","g","h"],["i","j","k","l"],["m","n","o","p"],["q","r","s","t"],["u","v","w","x"],["y","z",".",","],["?","!","'","-"]];
+const PUNCT = ".,'-;:\"~_^|`";
+const C = {
+  label: "#ffffff", label2: "rgba(235,235,245,0.60)", label3: "rgba(235,235,245,0.30)",
+  chip: "rgba(235,235,245,0.60)", chipText: "#1c1c1e", petal: "rgba(120,120,128,1)", petalOp: 0.32,
+  accent: "#0091ff"
+};
+let uid = 0; const id = p => p + (++uid);
+function el(p, tag, a, txt) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; }
+function pol(cx, cy, r, deg) { const t = deg * Math.PI / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; }
+const dir = deg => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
+
+// petal with straight edges moved sideways by `off` (constant gap), not rotated
+function petalPath(cx, cy, ri, ro, a, off) {
+  const pts = {};
+  [-1, 1].forEach(sd => {
+    const u = dir(a + sd * 22.5), m = dir(a), dot = m[0]*u[0] + m[1]*u[1];
+    let n = [m[0] - dot*u[0], m[1] - dot*u[1]]; const nl = Math.hypot(n[0], n[1]); n = [n[0]/nl, n[1]/nl];
+    const at = r => { const t = Math.sqrt(r*r - off*off); return [cx + t*u[0] + off*n[0], cy + t*u[1] + off*n[1]]; };
+    pts[sd] = {i: at(ri), o: at(ro)};
+  });
+  const A = pts[-1], B = pts[1];
+  return `M${A.o} A${ro},${ro} 0 0 1 ${B.o} L${B.i} A${ri},${ri} 0 0 0 ${A.i} Z`;
+}
+function softPetal(p, cx, cy, ri, ro, a, off, rr, fill, opacity, extra) {
+  const g = el(p, "g", Object.assign({opacity: opacity == null ? 1 : opacity}, extra || {}));
+  el(g, "path", {d: petalPath(cx, cy, ri + rr, ro - rr, a, off + rr), fill, stroke: fill, "stroke-width": rr * 2, "stroke-linejoin": "round"});
+  return g;
+}
+function caption(parent, text, w, h, vb) {
+  const d = document.createElement("div"); d.className = "col"; parent.appendChild(d);
+  const t = document.createElement("div"); t.className = "cap"; t.textContent = text; d.appendChild(t);
+  const s = document.createElementNS(NS, "svg"); s.setAttribute("width", w); s.setAttribute("height", h); s.setAttribute("viewBox", vb || `0 0 ${w} ${h}`); d.appendChild(s);
+  return s;
+}
+function backdrop(s, W, H, fs) {
+  const g = el(s, "g", {id: id("bd")});
+  el(g, "rect", {x:0,y:0,width:W,height:H,fill:"#f3f3f5"});
+  el(g, "rect", {x:0,y:0,width:W*0.26,height:H,fill:"#3d6fb5"});
+  el(g, "rect", {x:W*0.80,y:0,width:W*0.2,height:H,fill:"#c9773a"});
+  const lh = fs * 1.7;
+  for (let i = 0; i < Math.ceil(H/lh); i++) {
+    el(g, "text", {x:fs*0.6, y:lh*(i+0.9), "font-family":"Segoe UI", "font-size":fs, fill:"#fff"}, "Sample window text");
+    el(g, "text", {x:W*0.26+fs*0.6, y:lh*(i+0.9), "font-family":"Segoe UI", "font-size":fs, fill:"#4a4a4a"}, "Sample window text behind the keyboard · claude.exe · 12:34 · more text here");
+  }
+  return g.id;
+}
+// average brightness of the snapshot behind a piece -> glass tint alpha (clamp(0.5 + 0.3 L, 0.5, 0.8))
+function tintFor(gx, W) { const L = gx < W*0.26 ? 0.30 : gx > W*0.80 ? 0.45 : 0.93; return Math.min(0.8, Math.max(0.5, 0.5 + 0.3 * L)); }
+
+// one glass recipe for every piece: blur 20, saturation 1.3, adaptive grey tint, gradient rim, top sheen, soft shadow
+function glass(s, bdId, shape, defs, o) {
+  const cid = id("clip"), fid = id("blur");
+  const cp = el(defs, "clipPath", {id: cid}); shape(cp, {});
+  const f = el(defs, "filter", {id: fid, x:"-10%", y:"-10%", width:"120%", height:"120%"});
+  el(f, "feGaussianBlur", {stdDeviation: 20}); el(f, "feColorMatrix", {type:"saturate", values: 1.3});
+  const sid = id("sh"), sf = el(defs, "filter", {id: sid, x:"-30%", y:"-30%", width:"160%", height:"170%"});
+  el(sf, "feDropShadow", {dx:0, dy:o.shadow[0], stdDeviation:o.shadow[1] / 2, "flood-color":"#000", "flood-opacity":o.shadow[2]});
+  shape(s, {fill:"#000", filter:`url(#${sid})`});
+  el(s, "use", {href:"#" + bdId, "clip-path":`url(#${cid})`, filter:`url(#${fid})`});
+  shape(s, {fill:`rgba(28,28,30,${o.alpha.toFixed(2)})`});
+  const hid = id("hi"), hg = el(defs, "linearGradient", {id:hid, x1:0, y1:0, x2:0, y2:1});
+  el(hg, "stop", {offset:0, "stop-color":"#fff", "stop-opacity":0.08}); el(hg, "stop", {offset:0.35, "stop-color":"#fff", "stop-opacity":0});
+  shape(s, {fill:`url(#${hid})`});
+  const rid = id("rim"), rg = el(defs, "linearGradient", {id:rid, x1:0, y1:0, x2:1, y2:1});
+  el(rg, "stop", {offset:0, "stop-color":"#fff", "stop-opacity":0.55}); el(rg, "stop", {offset:0.45, "stop-color":"#fff", "stop-opacity":0.10}); el(rg, "stop", {offset:1, "stop-color":"#fff", "stop-opacity":0.22});
+  shape(s, {fill:"none", stroke:`url(#${rid})`, "stroke-width":1.5});
+}
+// continuous-corner rounded rect (approximation of Apple's squircle: longer, smoother corner ramp)
+function squircle(x, y, w, h, r) {
+  const K = Math.min(1.28 * r, w/2, h/2), c = 0.55 * r;
+  return `M${x+K},${y} H${x+w-K} C${x+w-K+c},${y} ${x+w},${y+K-c} ${x+w},${y+K} V${y+h-K} C${x+w},${y+h-K+c} ${x+w-K+c},${y+h} ${x+w-K},${y+h} H${x+K} C${x+K-c},${y+h} ${x},${y+h-K+c} ${x},${y+h-K} V${y+K} C${x},${y+K-c} ${x+K-c},${y} ${x+K},${y} Z`;
+}
+
+// controller glyphs, drawn (no SF Symbols on Windows): solid light shape, dark knocked-out label
+function trigger(s, cx, cy, label, bumper) {
+  const w = 34, h = 24, x = cx - w/2, y = cy - h/2, t = bumper ? 4 : 10, b = bumper ? 10 : 4;
+  el(s, "path", {d:`M${x+t},${y} H${x+w-t} Q${x+w},${y} ${x+w},${y+t} V${y+h-b} Q${x+w},${y+h} ${x+w-b},${y+h} H${x+b} Q${x},${y+h} ${x},${y+h-b} V${y+t} Q${x},${y} ${x+t},${y} Z`, fill:C.chip});
+  el(s, "text", {x:cx, y:cy + 0.5, "text-anchor":"middle", "dominant-baseline":"central", "font-family":FONT, "font-weight":700, "font-size":12, fill:C.chipText}, label);
+}
+function viewGlyph(s, cx, cy) {
+  el(s, "circle", {cx, cy, r:13, fill:C.chip});
+  el(s, "rect", {x:cx-6, y:cy-5, width:8, height:6, rx:1.2, fill:C.chipText});
+  el(s, "rect", {x:cx-2, y:cy-1, width:8, height:6, rx:1.2, fill:C.chipText, stroke:"rgb(160,160,166)", "stroke-width":1.2});
+}
+function menuGlyph(s, cx, cy) {
+  el(s, "circle", {cx, cy, r:13, fill:C.chip});
+  [-4, 0, 4].forEach(d => el(s, "rect", {x:cx-5, y:cy+d-0.9, width:10, height:1.8, rx:0.9, fill:C.chipText}));
+}
+function glyph(s, name, x, y, size, color) {
+  const k = size / 24, g = el(s, "g", {transform:`translate(${x - 12*k},${y - 12*k}) scale(${k})`, fill:"none", stroke:color, "stroke-width":2.5, "stroke-linecap":"round", "stroke-linejoin":"round"});
+  if (name.startsWith("shift")) {
+    el(g, "path", {d:"M12 3.5 L20.5 12.5 H15.5 V18 H8.5 V12.5 H3.5 Z", fill: name === "shift" ? "none" : color});
+    if (name === "shiftlock") el(g, "path", {d:"M8.5 21.5 H15.5"});
+  }
+  if (name === "dismiss") el(g, "path", {d:"M6 9.5 L12 15.5 L18 9.5"});
+  if (name === "space") el(g, "path", {d:"M4 10 V15 H20 V10"});
+  if (name === "delete") { el(g, "path", {d:"M9 5.5 H20 V18.5 H9 L3.5 12 Z"}); el(g, "path", {d:"M12 9.8 L15.8 14.2 M15.8 9.8 L12 14.2"}); }
+}
+
+// ---- the keyboard. canvas 760x540 at size 1.0 ----
+function drawApple(s, st) {
+  const CX = 380, CY = 232, R = 214, defs = el(s, "defs", {});
+  const bd = st.bd, gx = st.gx || (x => x), FW = st.frameW || 760;
+  const sel = st.sel === undefined ? 1 : st.sel;
+  glass(s, bd, (p, a) => el(p, "circle", Object.assign({cx:CX, cy:CY, r:R}, a)), defs, {alpha: tintFor(gx(CX), FW), shadow:[10,24,0.22]});
+  if (st.listening) { // soft Siri-style glow, no hard line; strength follows the mic level
+    const bf = id("glow"), f = el(defs, "filter", {id:bf, x:"-20%", y:"-20%", width:"140%", height:"140%"}); el(f, "feGaussianBlur", {stdDeviation:10});
+    const g = el(s, "g", {filter:`url(#${bf})`, opacity:0.85});
+    [["#ff9f0a",-150],["#ff375f",-60],["#bf5af2",30],["#0a84ff",120]].forEach(([c, a0]) => {
+      const [x1,y1] = pol(CX,CY,R,a0), [x2,y2] = pol(CX,CY,R,a0+92);
+      el(g, "path", {d:`M${x1},${y1} A${R},${R} 0 0 1 ${x2},${y2}`, fill:"none", stroke:c, "stroke-width":12});
+    });
+  }
+  const ri = 74, ro = 196, off = 4, rr = 12;
+  const fsid = id("fs"), fsf = el(defs, "filter", {id:fsid, x:"-40%", y:"-40%", width:"180%", height:"180%"});
+  el(fsf, "feDropShadow", {dx:0, dy:8, stdDeviation:8, "flood-color":"#000", "flood-opacity":0.35});
+  const order = PETALS.map((_, i) => i).filter(i => i !== sel); if (sel >= 0) order.push(sel);
+  order.forEach(i => {
+    const L = st.caps ? PETALS[i].map(c => c.toUpperCase()) : PETALS[i];
+    const a = -90 + i * 45, on = i === sel;
+    const [mx, my] = pol(CX, CY, (ri + ro) / 2, a);
+    let host = s;
+    if (on) { // same shape, scaled 1.1 about its own centre, nudged 4 px toward the stick
+      const [nx, ny] = dir(a);
+      host = el(s, "g", {transform:`translate(${mx + 4*nx},${my + 4*ny}) scale(1.1) translate(${-mx},${-my})`});
+      const gid = id("fg"), [ox, oy] = pol(CX,CY,ro,a), [ix, iy] = pol(CX,CY,ri,a);
+      const lg = el(defs, "linearGradient", {id:gid, gradientUnits:"userSpaceOnUse", x1:ox, y1:oy, x2:ix, y2:iy});
+      el(lg, "stop", {offset:0, "stop-color":"#ffffff"}); el(lg, "stop", {offset:1, "stop-color":"#e9e9ee"});
+      softPetal(host, CX, CY, ri, ro, a, off, rr, `url(#${gid})`, 1, {filter:`url(#${fsid})`});
+    } else softPetal(s, CX, CY, ri, ro, a, off, rr, C.petal, C.petalOp);
+    const d = 29, pos = [[0,-d],[d,0],[0,d],[-d,0]];
+    L.forEach((ch, k) => {
+      const big = PUNCT.includes(ch);
+      const fill = on ? "#000" : st.listening ? "rgba(255,255,255,0.30)" : C.label;
+      el(host, "text", {x: mx + pos[k][0], y: my + pos[k][1], "text-anchor":"middle", "dominant-baseline":"central", "font-family":FONT,
+        "font-weight": big ? 600 : 500, "font-size": 31 * (big ? 1.3 : 1), fill}, ch);
+    });
+  });
+  // hub: empty glass circle; the live target when the stick is centred; button map on first use
+  if (sel < 0 && !st.listening) {
+    el(s, "circle", {cx:CX, cy:CY, r:66, fill:"#fff", filter:`url(#${fsid})`});
+    [[0,-32, st.caps ? "shiftlock" : "shift"],[32,0,"dismiss"],[0,32,"space"],[-32,0,"delete"]].forEach(([dx, dy, n]) => glyph(s, n, CX + dx, CY + dy, 28, "#000"));
+  } else {
+    el(s, "circle", {cx:CX, cy:CY, r:60, fill:"rgba(255,255,255,0.06)", stroke:"rgba(255,255,255,0.18)", "stroke-width":1});
+    if (st.listening) [8, 20, 34, 40, 28, 16, 6].forEach((h, i) => el(s, "rect", {x: CX - 26 + i * 8 - 2, y: CY - h/2, width:4, height:h, rx:2, fill:"#fff"}));
+    else if (st.hints) [["Y",0,-30],["B",30,0],["A",0,30],["X",-30,0]].forEach(([k, dx, dy]) => {
+      el(s, "circle", {cx:CX+dx, cy:CY+dy, r:15, fill:"rgba(255,255,255,0.16)"});
+      el(s, "text", {x:CX+dx, y:CY+dy+0.5, "text-anchor":"middle", "dominant-baseline":"central", "font-family":FONT, "font-weight":700, "font-size":16, fill:"rgba(255,255,255,0.85)"}, k);
+    });
+  }
+  // side panels: centred on the disc, 20 px away; controller shapes + Medium action words
+  const panel = (right, rows) => {
+    const pw = 140, ph = 16 * 2 + rows.length * 40 + (rows.length - 1) * 8, x0 = right ? CX + R + 20 : CX - R - 20 - pw, y0 = CY - ph / 2;
+    glass(s, bd, (p, a) => el(p, "path", Object.assign({d: squircle(x0, y0, pw, ph, 28)}, a)), defs, {alpha: tintFor(gx(x0 + pw/2), FW), shadow:[6,14,0.18]});
+    rows.forEach(([kind, label, act], r) => {
+      const cy = y0 + 16 + 20 + r * 48, ix = x0 + 16 + 17;
+      if (kind === "trig") trigger(s, ix, cy, label, false); else if (kind === "bump") trigger(s, ix, cy, label, true);
+      else if (kind === "view") viewGlyph(s, ix, cy); else menuGlyph(s, ix, cy);
+      el(s, "text", {x: ix + 17 + 12, y: cy, "dominant-baseline":"central", "font-family":FONT, "font-weight":500, "font-size":20, fill:C.label}, act);
+    });
+  };
+  panel(false, [["trig","LT","close"],["bump","LB","delete"],["view","","123"]]);
+  panel(true, [["trig","RT","talk"],["bump","RB","space"],["menu","","enter"]]);
+  // text field: aligned with the panels' inner edges, 20 px under the disc
+  const fx = CX - R - 20, fw = 2 * (R + 20), fy = CY + R + 20, fh = 60;
+  glass(s, bd, (p, a) => el(p, "rect", Object.assign({x:fx, y:fy, width:fw, height:fh, rx:fh/2}, a)), defs, {alpha: tintFor(gx(CX), FW), shadow:[6,14,0.18]});
+  const txt = st.text == null ? "hello wor" : st.text, ty = fy + fh / 2;
+  if (st.listening) {
+    const t1 = el(s, "text", {x:fx+28, y:ty, "dominant-baseline":"central", "font-family":FONT, "font-weight":400, "font-size":28, fill:C.label}, "hello wor");
+    el(s, "text", {x:fx+28+t1.getComputedTextLength(), y:ty, "dominant-baseline":"central", "font-family":FONT, "font-weight":400, "font-size":28, fill:C.label2}, "ld, I'm on the couch");
+    return;
+  }
+  if (txt.length === 0) { el(s, "text", {x:fx+28, y:ty, "dominant-baseline":"central", "font-family":FONT, "font-weight":400, "font-size":28, fill:C.label3}, "Type, or hold RT to talk"); return; }
+  const probe = el(s, "text", {x:0, y:-99, "font-family":FONT, "font-weight":400, "font-size":28}, txt), tw = probe.getComputedTextLength(); probe.remove();
+  const over = tw > fw - 28 - 44;
+  const mid = id("fade"), mk = el(defs, "mask", {id:mid, maskUnits:"userSpaceOnUse", x:fx, y:fy, width:fw, height:fh});
+  const mg = id("fm"), lg = el(defs, "linearGradient", {id:mg, gradientUnits:"userSpaceOnUse", x1:fx+14, y1:0, x2:fx+46, y2:0});
+  el(lg, "stop", {offset:0, "stop-color":"#000"}); el(lg, "stop", {offset:1, "stop-color":"#fff"});
+  el(mk, "rect", {x:fx, y:fy, width:fw, height:fh, fill: over ? `url(#${mg})` : "#fff"});
+  el(s, "text", {x: over ? fx + fw - 44 : fx + 28, y:ty, "text-anchor": over ? "end" : "start", "dominant-baseline":"central", "font-family":FONT, "font-weight":400, "font-size":28, fill:C.label, mask:`url(#${mid})`}, txt);
+  const cx = over ? fx + fw - 40 : fx + 28 + tw + 3;
+  el(s, "rect", {x:cx, y:ty - 16, width:3, height:32, rx:1.5, fill:C.accent});
+}
+
+// ---- now (values from PadKeyboard.cs), canvas 460x540 ----
+function wedge(cx, cy, ri, ro, a, half) {
+  const [x1,y1] = pol(cx,cy,ro,a-half), [x2,y2] = pol(cx,cy,ro,a+half), [x3,y3] = pol(cx,cy,ri,a+half), [x4,y4] = pol(cx,cy,ri,a-half);
+  return `M${x1},${y1} A${ro},${ro} 0 0 1 ${x2},${y2} L${x3},${y3} A${ri},${ri} 0 0 0 ${x4},${y4} Z`;
+}
+function drawNow(s) {
+  const CX = 230, CY = 232, defs = el(s, "defs", {});
+  const g = el(defs, "radialGradient", {id:id("bdg")}); el(g,"stop",{offset:"0.78","stop-color":"#0e0e12","stop-opacity":0.84}); el(g,"stop",{offset:"1","stop-color":"#0e0e12","stop-opacity":0});
+  el(s, "circle", {cx:CX, cy:CY, r:237, fill:`url(#${g.id})`});
+  PETALS.forEach((L, i) => {
+    const a = -90 + i*45, sel = i === 1, ri = sel ? 78 : 72, ro = sel ? 202 : 186;
+    el(s, "path", {d: wedge(CX,CY,ri,ro,a,19.5), fill: sel ? "rgba(236,236,240,0.96)" : "rgba(44,44,50,0.80)", stroke: sel ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.22)", "stroke-width": 1.5});
+    const [mx,my] = pol(CX,CY,(ri+ro)/2,a), d = sel ? 28 : 21, pos = [[0,-d],[d,0],[0,d],[-d,0]];
+    L.forEach((ch, k) => {
+      const x = mx+pos[k][0], y = my+pos[k][1];
+      if (sel) el(s, "circle", {cx:x, cy:y, r:16, fill:"rgba(26,26,30,0.94)"});
+      el(s, "text", {x, y:y+6.5, "text-anchor":"middle", "font-family":"Segoe UI", "font-weight":600, "font-size": sel ? 21.5 : 18.5, fill: sel ? "#fff" : "rgba(226,226,232,0.92)"}, ch);
+    });
+  });
+  el(s, "circle", {cx:CX, cy:CY, r:58, fill:"rgba(22,22,27,0.93)", stroke:"rgba(63,63,70,0.6)", "stroke-width":1.5});
+  el(s, "text", {x:CX, y:CY+8, "text-anchor":"middle", "font-family":"Segoe UI", "font-weight":600, "font-size":22, fill:"#f4f4f5"}, "abc");
+  el(s, "rect", {x:14, y:440, width:432, height:90, rx:18, fill:"rgba(14,14,18,0.80)"});
+  el(s, "text", {x:CX, y:466, "text-anchor":"middle", "font-family":"Segoe UI", "font-weight":600, "font-size":13, fill:"#f4f4f5"}, "hello wor▏");
+  el(s, "text", {x:CX, y:494, "text-anchor":"middle", "font-family":"Segoe UI", "font-size":11.5, fill:"rgba(161,161,170,0.78)"}, "Point the stick at a petal, then press its button   LB ⌫   RB space   View 123");
+  el(s, "text", {x:CX, y:510, "text-anchor":"middle", "font-family":"Segoe UI", "font-size":11.5, fill:"rgba(161,161,170,0.78)"}, "Start enter   RT talk   LT close");
+}
+
+document.fonts.load("500 32px Inter").then(() => {
+  const r1 = document.getElementById("r1");
+  const desk = (cap, st) => { const s = caption(r1, cap, 760, 540); const bd = backdrop(s, 760, 540, 14); drawApple(s, Object.assign({bd}, st)); };
+  desk("Petal picked (first use: button map in hub)", {sel: 1, hints: true});
+  desk("Stick centred, caps lock", {sel: -1, caps: true, text: "Hello wor"});
+  const r2 = document.getElementById("r2");
+  const phone = (cap, draw, cw, ch, k) => {
+    const f = caption(r2, cap, 640, 360, "0 0 1920 1080"); const bd = backdrop(f, 1920, 1080, 20);
+    const w = cw * k, h = ch * k, x = 960 - w / 2, y = 1080 - 54 - h;
+    const tr = el(f, "g", {transform:`translate(${x},${y}) scale(${k})`});
+    const lid = id("lb"), dd = el(tr, "defs", {});
+    const local = el(dd, "g", {id: lid, transform:`scale(${1/k}) translate(${-x},${-y})`}); el(local, "use", {href:"#" + bd});
+    draw(tr, lid, (lx) => x + lx * k);
+  };
+  phone("Phone now (size 1.12)", (s) => drawNow(s), 460, 540, 1.12);
+  phone("Phone proposed (size 1.5)", (s, bd, gx) => drawApple(s, {bd, gx, frameW:1920, sel: 4, text: "hello from the couch, typing on the phone"}), 760, 540, 1.5);
+  phone("Phone proposed: RT held, listening", (s, bd, gx) => drawApple(s, {bd, gx, frameW:1920, sel: -1, listening: true}), 760, 540, 1.5);
+});
+</script>
+</body></html>

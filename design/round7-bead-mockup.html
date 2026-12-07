@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grip - water-bead glass (round 7 mockup)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0b0d; overflow: hidden; }
+  body { font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; color: #fff; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #ink { position: fixed; inset: 0; pointer-events: none; }
+  .lbl { position: absolute; transform: translate(-50%, -50%); text-align: center; font-size: 12.5px; font-weight: 500;
+         color: rgba(255,255,255,.92); text-shadow: 0 1px 3px rgba(0,0,0,.45); white-space: nowrap; }
+  .lbl svg { display: block; margin: 0 auto 3px; width: 20px; height: 20px; }
+  /* the picked item's name sits on a soft dark cloud: a pill with a feathered edge (its shadow is the
+     same colour, blurred), so it reads over any background without a hard outline */
+  .lbl .cap { display: inline-block; padding: 1px 7px; border-radius: 999px;
+              background: rgba(16,16,20,0); box-shadow: 0 0 10px 6px rgba(16,16,20,0);
+              transition: background .18s ease-out, box-shadow .18s ease-out; }
+  .lbl.on .cap { background: rgba(16,16,20,.55); box-shadow: 0 0 10px 6px rgba(16,16,20,.55); text-shadow: none; }
+  .hub { font-size: 12px; color: rgba(255,255,255,.62); line-height: 1.25; }
+  .lbl.iconly .cap { display: none; }
+  .lbl.iconly svg { width: 24px; height: 24px; margin: 0; }
+  .hub .cap { font-size: 14px; font-weight: 600; color: #fff; padding: 2px 9px; }
+  /* Petals keyboard (H9, 12-06): today's full disc with its eight petals, kept as it is; only the
+     picked petal gets the liquid treatment - it swells, keeps jiggling, letters move with it */
+  #kbs { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; transform-origin: 0 0; }
+  #kbs text { font-family: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", sans-serif; }
+  #kbs .kk { transform-box: fill-box; transform-origin: center; transition: transform .12s ease-out; }
+  #kbs .kk.hit { transform: scale(1.45); }
+  #kbs g.kk.hit { transform: scale(1.12); }
+  /* the picked bead's icon sits on the same soft dark cloud */
+  .lbl.iconly::before { content: ""; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+                        border-radius: 50%; z-index: -1; background: rgba(16,16,20,0); box-shadow: 0 0 10px 6px rgba(16,16,20,0);
+                        transition: background .18s ease-out, box-shadow .18s ease-out; }
+  .lbl.iconly.on::before { background: rgba(16,16,20,.5); box-shadow: 0 0 10px 6px rgba(16,16,20,.5); }
+  .field { font-size: 16px; font-weight: 500; color: #fff; }
+  .field .caret { display: inline-block; width: 2px; height: 18px; background: #0a84ff; vertical-align: -3px; margin-left: 1px; animation: blink 1s steps(1) infinite; }
+  .field .ph { color: rgba(255,255,255,.45); }
+  @keyframes blink { 50% { opacity: 0; } }
+  .pop { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; display: flex; align-items: center; gap: 12px; }
+  .pop .t { font-family: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", sans-serif; font-weight: 600; font-size: 17px; }
+  .pop .s { font-size: 13px; color: rgba(255,255,255,.66); display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+  .pop .chip { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; }
+  .g { display: inline-grid; place-items: center; width: 17px; height: 17px; border: 1.4px solid rgba(255,255,255,.7); border-radius: 50%; font-size: 9px; }
+  #bar { position: fixed; left: 16px; top: 14px; display: flex; gap: 8px; align-items: center; z-index: 5; }
+  #bar button { font: 600 13px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: #fff; background: rgba(40,40,46,.85);
+                border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  #bar button.on { background: #7c5cff; border-color: #a28cff; }
+  #bar .info { font-size: 12px; color: rgba(255,255,255,.6); margin-left: 6px; }
+  #sliders { position: fixed; right: 16px; top: 14px; z-index: 5; background: rgba(28,28,32,.88); border: 1px solid rgba(255,255,255,.12);
+             border-radius: 14px; padding: 12px 16px; display: grid; gap: 10px; min-width: 300px; }
+  #sliders label { display: grid; grid-template-columns: 74px 1fr 64px; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; }
+  #sliders .ends { font-size: 11px; color: rgba(255,255,255,.5); text-align: right; }
+  #sliders input[type=range] { accent-color: #7c5cff; width: 100%; }
+  #sliders .num { width: 52px; font: 500 12px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: #fff; background: rgba(255,255,255,.08);
+                  border: 1px solid rgba(255,255,255,.14); border-radius: 6px; padding: 3px 5px; text-align: right; }
+  #sliders .row { display: grid; grid-template-columns: 112px 1fr 56px; align-items: center; gap: 8px; font-size: 12.5px; }
+  #sliders .row .hint { grid-column: 1 / -1; font-size: 11px; color: rgba(255,255,255,.45); margin: -5px 0 2px; }
+  #sliders h4 { margin: 8px 0 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+  #sliders .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  #sliders .tabs { display: grid; grid-template-columns: 1fr 1fr; background: rgba(255,255,255,.07); border-radius: 9px; padding: 2px; }
+  #sliders .tabs button { font: 600 12px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: rgba(255,255,255,.7); background: none; border: 0;
+                          border-radius: 7px; padding: 5px 0; cursor: pointer; }
+  #sliders .tabs button.on { background: rgba(255,255,255,.16); color: #fff; }
+  #sliders .btns button { font: 600 12px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: #fff; background: rgba(255,255,255,.1);
+                          border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  #adv { display: none; max-height: 52vh; overflow: auto; padding-right: 4px; gap: 8px; }
+  #adv.open { display: grid; }
+  #vals { width: 100%; height: 64px; font: 11px Consolas, monospace; color: #ddd; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; resize: vertical; }
+  #note { position: fixed; left: 16px; bottom: 12px; font-size: 12px; color: rgba(255,255,255,.55); z-index: 5; max-width: 760px; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="ink"></div>
+<div id="bar">
+  <button data-v="0">A · Today</button>
+  <button data-v="1" class="on">B · Bead</button>
+  <button data-v="2">C · Water drop</button>
+  <button data-v="3">D · Crystal</button>
+  <button id="still">Background: moving</button>
+  <button id="jig" class="on">Jiggle: on</button>
+  <button id="hubc">Centre: clear</button>
+  <button id="menu">Menu: close</button>
+  <button id="kbd">Show: quick menu</button>
+  <span class="info" id="fps">-- fps</span>
+</div>
+<div id="sliders">
+  <div class="tabs"><button id="tabM" class="on">Quick menu</button><button id="tabK">Keyboard</button></div>
+  <div id="main"></div>
+  <div class="btns"><button id="advBtn">Advanced ▸</button><button id="copyBtn">Copy values</button><button id="resetBtn">Reset</button></div>
+  <div id="adv"></div>
+  <div id="valsBox" style="display:none"><textarea id="vals" spellcheck="false"></textarea>
+    <div class="btns" style="margin-top:6px"><button id="applyBtn">Apply pasted values</button></div></div>
+</div>
+<div id="note">Sliders (top right): Jiggle = how far things move (low: a quiver, high: a splash); Texture = watery to honey.
+  Menu: close / open replays the drop. Move the pointer round the menu to pick; click it to splash. D · Crystal: clear, lit from behind, with a glint on the front (Highlight slider).
+  The sliders have a set each for the quick menu and the keyboard (tabs, or Show). Show: keyboard = today's Petals disc; the picked petal swells and jiggles. Point at a petal, then type with the arrow keys (↑ Y, → B, ↓ A, ← X); Space, Backspace, Enter.</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- the desktop behind (moving, drawn each frame)
+const bg = document.createElement("canvas"), bx = bg.getContext("2d");
+const lines = [
+  "SIDEMEN HIDE THE ITEM BUT IT'S IMPOSSIBLE", "877K views · 15h ago", "MoreSidemen", "3-Day Free Trial: join.sideplus.com",
+  "AMONG US: JAILOR ROLE", "Watch NOW at eatsides.com", "Summary: a high-stakes Among Us round", "Sample window text behind the glass",
+  "claude.exe · 12:34 · more text here", "Lossless Scaling · Dictation · Pad On", "The quick brown fox jumps over the lazy dog",
+  "Grip · the gamepad and mouse buttons run the PC", "Firefox · YouTube · 1440p60", "Record clip · Screenshot · Couch mode"];
+let still = false, tBg = 0;
+function drawBg(W, H, t) {
+  if (bg.width !== W || bg.height !== H) { bg.width = W; bg.height = H; }
+  const s = H / 900;
+  bx.fillStyle = "#0f0f12"; bx.fillRect(0, 0, W, H);
+  // the "video" on the left: moving colour, shapes and big type
+  const vw = W * 0.56, vh = H * 0.66, vx = W * 0.03, vy = H * 0.12;
+  bx.save(); bx.beginPath(); bx.roundRect(vx, vy, vw, vh, 14 * s); bx.clip();
+  const gr = bx.createLinearGradient(vx, vy, vx + vw, vy + vh);
+  gr.addColorStop(0, `hsl(${(t * 22) % 360},70%,45%)`); gr.addColorStop(1, `hsl(${(t * 22 + 140) % 360},75%,35%)`);
+  bx.fillStyle = gr; bx.fillRect(vx, vy, vw, vh);
+  for (let i = 0; i < 7; i++) {
+    const a = t * (0.5 + i * 0.13) + i * 1.7;
+    bx.fillStyle = `hsla(${(i * 53 + t * 40) % 360},85%,${55 + 10 * Math.sin(a)}%,0.85)`;
+    bx.beginPath(); bx.arc(vx + vw * (0.5 + 0.38 * Math.cos(a)), vy + vh * (0.5 + 0.36 * Math.sin(a * 1.3)), (40 + 30 * Math.sin(a * 0.7)) * s, 0, 7); bx.fill();
+  }
+  bx.strokeStyle = "rgba(255,255,255,.85)"; bx.lineWidth = 3 * s;
+  for (let i = 0; i < 14; i++) { const x = vx + ((i * 70 * s + t * 120 * s) % (vw + 100 * s)) - 50 * s; bx.beginPath(); bx.moveTo(x, vy); bx.lineTo(x - 60 * s, vy + vh); bx.stroke(); }
+  bx.fillStyle = "#fff"; bx.font = `900 ${86 * s}px Segoe UI, sans-serif`; bx.textBaseline = "middle";
+  bx.fillText("JAILOR ROLE", vx + 40 * s + 30 * s * Math.sin(t * 0.9), vy + vh * 0.5);
+  bx.restore();
+  // the page on the right: crisp text scrolling up
+  bx.save(); bx.beginPath(); bx.rect(W * 0.62, 0, W * 0.38, H); bx.clip();
+  const lh = 34 * s, off = (t * 60 * s) % lh;
+  for (let i = -1; i < H / lh + 2; i++) {
+    const k = ((i + Math.floor(t * 60 * s / lh)) % lines.length + lines.length) % lines.length;
+    bx.fillStyle = k % 4 === 0 ? "#fff" : "rgba(235,235,240,.72)";
+    bx.font = `${k % 4 === 0 ? 700 : 400} ${(k % 4 === 0 ? 19 : 15) * s}px Segoe UI, sans-serif`;
+    bx.fillText(lines[k], W * 0.64, i * lh - off + 20 * s);
+  }
+  bx.restore();
+  // a bright window edge and a taskbar
+  bx.fillStyle = "#e9e9ee"; bx.fillRect(0, H * 0.84, W * 0.25, H * 0.16);
+  bx.fillStyle = "#3a6db5"; bx.fillRect(W * 0.25, H * 0.84, W * 0.2, H * 0.16);
+  bx.fillStyle = "#1b1b20"; bx.fillRect(0, H - 48 * s, W, 48 * s);
+  bx.fillStyle = "#222"; bx.font = `${15 * s}px Segoe UI, sans-serif`;
+  for (let i = 0; i < 4; i++) bx.fillText("Sample window text · claude.exe", 14 * s, H * 0.86 + i * 22 * s);
+}
+
+// ---------------------------------------------------------------- GL
+const cv = document.getElementById("gl");
+const gl = cv.getContext("webgl2", { antialias: false, alpha: false, premultipliedAlpha: false });
+if (!gl) document.body.innerHTML = "<p style='padding:40px'>This mockup needs WebGL 2.</p>";
+const VS = `#version 300 es
+in vec2 p; out vec2 uv; void main(){ uv = p * 0.5 + 0.5; gl_Position = vec4(p, 0, 1); }`;
+const BLUR = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D t; uniform vec2 dir;
+void main(){ vec4 c = vec4(0); float w[7] = float[](0.1964825501511404,0.2969069646728344,0.09447039785044732,0.010381362401148057,0.,0.,0.);
+  c += texture(t, uv) * w[0];
+  for (int i = 1; i < 4; i++) { vec2 d = dir * (float(i) * 2.0 - 0.5); c += (texture(t, uv + d) + texture(t, uv - d)) * w[i]; }
+  o = c; }`;
+const MAXS = 24;
+const FS = `#version 300 es
+precision highp float;
+in vec2 uv; out vec4 o;
+uniform sampler2D uBg, uBlur;
+uniform vec2 uRes; uniform int uN;
+uniform vec4 s0[${MAXS}], s1[${MAXS}], s2[${MAXS}], s3[${MAXS}];   // s3: wobble px, wobble phase, profile (0 look's, 1 dome, 2 concave dish), ripple
+uniform float uTime; uniform vec4 uHub;                            // uHub: the concave centre's colour + amount
+const int MAXD = 10;
+uniform int uD; uniform vec4 uDim[MAXD];                          // hollows in the disc: centre, radius, depth px (the first is the centre)
+uniform vec3 uL;            // light: xy direction (screen, towards the light), z strength
+uniform float uProfile;     // 0 = today's squircle rim, flat top; 1 = dome (bead)
+uniform float uIor, uDisp, uCaustic, uSpec, uShin, uRefl;
+uniform float uBack, uShadow, uRipSpeed, uRim;   // light from behind (crystal), how much shadow it casts, ripple speed (texture)
+
+vec2 centre(int i) { vec4 a = s0[i]; return s1[i].x < 0.5 ? a.xy : (a.xy + a.zw) * 0.5; }
+float sdf(int i, vec2 p) {
+  vec4 a = s0[i], b = s1[i];
+  float d;
+  if (b.x < 0.5) { vec2 q = abs(p - a.xy) - a.zw + b.y; d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - b.y; }
+  else { vec2 pa = p - a.xy, ba = a.zw - a.xy; float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-4), 0., 1.); d = length(pa - ba * h) - b.y; }
+  // water: the outline wobbles in its 2nd..4th modes (a drop that has just been touched)
+  float w = s3[i].x;
+  if (abs(w) > 0.01) {
+    vec2 v = p - centre(i); float th = atan(v.y, v.x), ph = s3[i].y;
+    d -= w * (0.55 * cos(2. * th + ph) + 0.3 * cos(3. * th - 1.7 * ph) + 0.15 * cos(4. * th + 2.3 * ph));
+  }
+  return d;
+}
+// height (0..1) and its slope along the inward depth (per unit of x)
+float prof(float x, float type, out float dh) {
+  x = clamp(x, 0.0015, 1.);
+  if (type > 1.5) {
+    // concave dish (a thumbstick's top): a rounded lip, then a hollow, with fine grip rings in it
+    const float lip = 0.2;
+    if (x < lip) { float u = x / lip, t = 1. - u, b = max(1. - t * t, 1e-4); dh = t / sqrt(b) / lip; return sqrt(b); }
+    float u = (x - lip) / (1. - lip);
+    float h = 1. - 0.62 * u * u; dh = -1.24 * u / (1. - lip);
+    float ring = smoothstep(0.05, 0.15, u) * (1. - smoothstep(0.45, 0.6, u));
+    h += 0.010 * ring * sin(u * 34.); dh += 0.010 * ring * 34. * cos(u * 34.) / (1. - lip);
+    return h;
+  }
+  if ((type > 0.5 ? type : uProfile) > 0.5) { float t = 1. - x, b = max(1. - t * t, 1e-4); dh = t / sqrt(b); return sqrt(b); }
+  float t = 1. - x, t4 = t * t * t * t, b = max(1. - t4, 1e-5); dh = t * t * t * pow(b, -0.75); return pow(b, 0.25);
+}
+vec3 bg(vec2 px)   { return texture(uBg,   px / uRes).rgb; }
+vec3 blur(vec2 px) { return texture(uBlur, px / uRes).rgb; }
+
+void main() {
+  vec2 p = vec2(uv.x, 1. - uv.y) * uRes;
+  vec2 q = p;                     // where the ray ends up on the backdrop (layers add up)
+  vec2 dispV = vec2(0);
+  float cover = 0., frost = 0., tint = 0., shadow = 0., light = 0., hubA = 0., shade = 0.;
+  vec3 N = vec3(0, 0, 1); float topA = 0., Ftop = 0., dTop = 0.; vec2 gTop = vec2(0, 1);
+  vec2 L2 = normalize(uL.xy + 1e-5);
+  vec3 L = normalize(vec3(L2, 0.9));
+  for (int i = 0; i < ${MAXS}; i++) {
+    if (i >= uN) break;
+    vec4 b = s1[i], c = s2[i];
+    float op = c.w; if (op <= 0.001) continue;
+    float d = sdf(i, p);
+    // soft shadow, pushed away from the light
+    float ds = sdf(i, p + L2 * b.w * 0.5);
+    shadow = max(shadow, op * 0.30 * uShadow * exp(-max(ds, 0.) / (6. + b.w * 0.55)) * step(0., d));
+    if (d > 1.) continue;
+    float a = clamp(0.5 - d, 0., 1.) * op;
+    float e = 0.75;
+    vec2 g = vec2(sdf(i, p + vec2(e, 0)) - sdf(i, p - vec2(e, 0)), sdf(i, p + vec2(0, e)) - sdf(i, p - vec2(0, e)));
+    g /= max(length(g), 1e-5);                         // outward
+    float bez = max(b.z, 1.), x = -d / bez, dh;
+    float type = s3[i].z;
+    float h = prof(x, type > 2.5 ? 0. : type, dh);
+    float s = b.w * dh / bez;                          // surface slope (height px per px)
+    vec2 nxy = g * s;
+    vec2 cen0 = centre(i);
+    float zpx = b.w * h, occl = 0.;
+    // the disc's hollows: each one a smooth bowl, (1 - u^2)^2, so the surface curves down into it
+    // with no edge at all; the centre one has a soft raised lip
+    if (type > 2.5) {
+      for (int j = 0; j < MAXD; j++) {
+        if (j >= uD) break;
+        vec4 dm = uDim[j];
+        vec2 v = p - dm.xy; float r = length(v), R = max(dm.z, 1.);
+        if (r >= R || dm.w <= 0.) continue;
+        float u = r / R, f = (1. - u * u) * (1. - u * u);
+        float dfdr = -4. * u * (1. - u * u) / R;
+        float z = -dm.w * f, dzdr = -dm.w * dfdr;
+        if (j == 0) {                                  // the centre: a lip round the bowl
+          float lg = exp(-pow((u - 0.82) / 0.11, 2.));
+          z += dm.w * 0.22 * lg; dzdr += dm.w * 0.22 * lg * (-2. * (u - 0.82) / (0.11 * 0.11)) / R;
+          hubA = max(hubA, a * uHub.a * smoothstep(0.95, 0.55, u));
+        }
+        zpx += z;
+        nxy -= dzdr * (v / max(r, 1e-3));
+        occl = max(occl, f * min(1., dm.w / 14.));
+      }
+      shade = max(shade, occl * a);
+    }
+    // ripples running out from the middle after a touch (they bend the light as they pass)
+    if (s3[i].w > 0.001) {
+      vec2 dv = p - cen0; float rr = length(dv), ph = rr * 0.115 - uTime * uRipSpeed;
+      nxy += (dv / max(rr, 1e-3)) * s3[i].w * cos(ph) * exp(-rr / (bez * 1.1 + 20.)) * smoothstep(0.0, 0.08, x);
+    }
+    vec3 n = normalize(vec3(nxy, 1.));
+    // Snell: the ray from the eye bends at the surface and lands on the backdrop below
+    vec3 r  = refract(vec3(0, 0, -1), n, 1. / uIor);
+    float depth = max(zpx, 0.) + b.w * 0.6;
+    vec2 off = r.xy / max(-r.z, 0.2) * depth;
+    vec2 cen = cen0;
+    float mag = mix(1., c.x, h);
+    q = cen + (q - cen) / mag + off * a;
+    dispV += off * uDisp * a;
+    frost = max(frost, c.y * a);
+    tint = 1. - (1. - tint) * (1. - c.z * a);
+    if (type > 1.5 && type < 2.5) hubA = max(hubA, a * uHub.a * smoothstep(0.1, 0.5, x));
+    // light focused through the bead: a soft crescent inside, away from the light
+    float far = max(dot(g, -L2), 0.);
+    light += a * uCaustic * far * far * exp(-pow((x - 0.32) / 0.2, 2.)) * smoothstep(0.02, 0.15, x);
+    cover = max(cover, a);
+    if (a > 0.) { N = n; topA = a; Ftop = 0.04 + 0.96 * pow(1. - n.z, 5.); gTop = g; dTop = -d; }
+  }
+  vec3 base = bg(p) * (1. - shadow);
+  if (cover <= 0.) { o = vec4(base, 1); return; }
+  // the backdrop through the glass, with dispersion (red bends more than blue)
+  vec3 sharp = vec3(bg(q + dispV).r, bg(q).g, bg(q - dispV).b);
+  vec3 soft  = vec3(blur(q + dispV).r, blur(q).g, blur(q - dispV).b);
+  vec3 col = mix(sharp, soft, frost);
+  col = mix(col, vec3(0.06, 0.06, 0.08), tint);
+  col *= 1. - 0.3 * shade * (1. - 0.5 * uBack);                                         // the hollows hold a little shadow: depth
+  col = mix(col, col * uHub.rgb * 1.6 + uHub.rgb * 0.18, hubA);      // caramel: the light through it turns amber
+  // Fresnel: the curved rim mirrors the surroundings
+  vec3 env = clamp(blur(p - N.xy * 60.) * 1.15 + 0.10, 0., 1.);
+  col = mix(col, env, Ftop * uRefl);
+  col += (1. - col) * Ftop * 0.25 * (uRefl / 0.35);
+  // crystal: lit from behind - the curved edges gather the light coming through and glow (strongest
+  // along the lower edges), with no highlight on the front at all
+  if (uBack > 0.) {
+    float edge = pow(clamp(1. - N.z, 0., 1.), 0.8);
+    vec3 through = mix(blur(q), vec3(1.), 0.45);
+    float below = 0.55 + 0.45 * max(dot(gTop, vec2(0, 1)), 0.);
+    col += (1. - col) * through * clamp(uBack * edge * below, 0., 1.);
+  }
+  // highlight from the light, and a dimmer one opposite (the rim seen through the drop)
+  vec3 H = normalize(L + vec3(0, 0, 1));
+  float sp = pow(max(dot(N, H), 0.), uShin) * uSpec * uL.z;
+  vec3 Lb = normalize(vec3(-L2, 0.9)); vec3 Hb = normalize(Lb + vec3(0, 0, 1));
+  sp += pow(max(dot(N, Hb), 0.), uShin * 0.6) * uSpec * 0.25;
+  // a thin bright rim on the side facing the light: it bends with the outline, so a wobble shows
+  sp += uSpec * uRim * exp(-max(dTop - 0.6, 0.) / 1.4) * pow(max(dot(gTop, L2), 0.), 1.5);
+  col += (1. - col) * clamp(sp + light, 0., 1.);
+  o = vec4(mix(base, col, cover), 1);
+}`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; }
+function prog(fs) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(p, 0, "p"); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); return p; }
+const P = prog(FS), PB = prog(BLUR);
+const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+function tex() { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+const tBgTex = tex(), tA = tex(), tB = tex();
+const fA = gl.createFramebuffer(), fB = gl.createFramebuffer();
+let bw = 0, bh = 0;
+function sizeBlur(w, h) {
+  if (w === bw && h === bh) return; bw = w; bh = h;
+  for (const [t, f] of [[tA, fA], [tB, fB]]) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+const U = {}; for (const n of ["uBg", "uBlur", "uRes", "uN", "s0", "s1", "s2", "s3", "uTime", "uHub", "uD", "uDim", "uL", "uProfile", "uIor", "uDisp", "uCaustic", "uSpec", "uShin", "uRefl", "uBack", "uShadow", "uRipSpeed", "uRim"]) U[n] = gl.getUniformLocation(P, n);
+const UB = { t: gl.getUniformLocation(PB, "t"), dir: gl.getUniformLocation(PB, "dir") };
+
+// ---------------------------------------------------------------- the three looks
+const LOOKS = [
+  { name: "today", shadow: 1, back: 0, profile: 0, ior: 1.5, disp: 0.010, caustic: 0.00, spec: 0.35, shin: 18, refl: 0.35,
+    bezSmall: 8, bezBig: 14, thickSmall: 6, thickBig: 9, magSmall: 1.0, magBig: 1.0, magLens: 1.12, frost: 0.62, tint: 0.24 },
+  { name: "bead", shadow: 1, back: 0, profile: 1, ior: 1.5, disp: 0.030, caustic: 0.30, spec: 0.85, shin: 70, refl: 0.30,
+    bezSmall: 1.0, bezBig: 0.42, thickSmall: 18, thickBig: 26, magSmall: 1.10, magBig: 1.05, magLens: 1.16, frost: 0.22, tint: 0.16 },
+  { name: "drop", shadow: 1, back: 0, profile: 1, ior: 1.52, disp: 0.055, caustic: 0.55, spec: 1.15, shin: 110, refl: 0.38,
+    bezSmall: 1.0, bezBig: 1.0, thickSmall: 26, thickBig: 46, magSmall: 1.18, magBig: 1.12, magLens: 1.24, frost: 0.06, tint: 0.10 },
+  // D: crystal - crystal clear like a prism or a magnifier, lit from behind: no highlights, no tint,
+  // a prism's colour at the rims, edges that glow with the light coming through, more magnification
+  { name: "crystal", shadow: 0.25, back: 0.55, profile: 1, ior: 1.54, disp: 0.08, caustic: 0.0, spec: 1.0, shin: 85, refl: 0.05,
+    bezSmall: 1.0, bezBig: 0.6, thickSmall: 22, thickBig: 34, magSmall: 1.2, magBig: 1.09, magLens: 1.28, frost: 0.0, tint: 0.0 } ];
+let look = /v=(\d)/.test(location.hash) ? +RegExp.$1 : 3;
+addEventListener("load", () => { document.querySelectorAll("#bar button[data-v]").forEach(x => x.classList.toggle("on", +x.dataset.v === look));
+  const h = document.getElementById("hubc"); h.classList.toggle("on", caramel); h.textContent = caramel ? "Centre: caramel" : "Centre: clear"; });
+
+// ---------------------------------------------------------------- springs + scene
+function spring(v, k = 260, d = 24) { return { x: v, v: 0, to: v, k, d }; }
+function stepS(s, dt) { const a = (s.to - s.x) * s.k - s.v * s.d; s.v += a * dt; s.x += s.v * dt; return s.x; }
+const mouse = { x: innerWidth * 0.5 + 120, y: innerHeight * 0.48 - 80, in: false };
+const ink = document.getElementById("ink");
+const ICON = {
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.6"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/></svg>',
+  rec: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg>',
+  ls:  '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M4 4l16 16"/></svg>',
+  x:   '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  desk:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>',
+  win: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="8" width="13" height="12" rx="2"/><path d="M8 8V5a1 1 0 011-1h11a1 1 0 011 1v10a1 1 0 01-1 1h-4"/></svg>',
+  couch:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="4" y="6" width="16" height="11" rx="2"/><path d="M9 20h6M12 17v3"/></svg>',
+  pad: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M7 8h10a4 4 0 014 4.5l-.6 3.5a2.5 2.5 0 01-4.3 1.2L14.5 15h-5l-1.6 2.2A2.5 2.5 0 013.6 16L3 12.5A4 4 0 017 8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16" cy="11.5" r=".9" fill="#fff"/><circle cx="17.5" cy="13.5" r=".9" fill="#fff"/></svg>' };
+const SLOTS = [["cam", "Screenshot"], ["rec", "Record clip"], ["ls", "Lossless Scaling"], ["mic", "Mute mics"],
+               ["x", "Close window"], ["desk", "Show desktop"], ["win", "Switch window"], ["couch", "Couch mode"]];
+const slotEls = SLOTS.map(([ic, t]) => { const e = document.createElement("div"); e.className = "lbl"; e.innerHTML = ICON[ic] + '<span class="cap">' + t + '</span>'; ink.appendChild(e); return e; });
+const hubEl = document.createElement("div"); hubEl.className = "lbl hub"; ink.appendChild(hubEl);
+const titleS = spring(1, 260, 10); let hubKey = "";
+// Petals: the same eight places as the quick menu (0 = right, clockwise), four letters each in Y B A X order
+const PETALS = [["a","b","c","d"],["e","f","g","h"],["i","j","k","l"],["m","n","o","p"],["q","r","s","t"],["u","v","w","x"],["y","z",".",","],["?","!","'","-"]];
+const NS = "http://www.w3.org/2000/svg", PUNCT = ".,'-;:\"~_^|`";
+const KB = { R: 214, ri: 74, ro: 196, off: 4, rr: 12, d: 29 };            // today's keyboard, at size 1
+function sv(p, tag, at, txt) { const e = document.createElementNS(NS, tag); for (const q in at) e.setAttribute(q, at[q]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; }
+const kdir = deg => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
+function petalPath(ri, ro, a, off) {                                      // straight edges moved sideways by `off` (constant gap)
+  const pts = {};
+  [-1, 1].forEach(sd => {
+    const u = kdir(a + sd * 22.5), m = kdir(a), dot = m[0] * u[0] + m[1] * u[1];
+    let n = [m[0] - dot * u[0], m[1] - dot * u[1]]; const nl = Math.hypot(n[0], n[1]); n = [n[0] / nl, n[1] / nl];
+    const at = r => { const t = Math.sqrt(r * r - off * off); return [t * u[0] + off * n[0], t * u[1] + off * n[1]]; };
+    pts[sd] = { i: at(ri), o: at(ro) };
+  });
+  const A = pts[-1], B = pts[1];
+  return `M${A.o} A${ro},${ro} 0 0 1 ${B.o} L${B.i} A${ri},${ri} 0 0 0 ${A.i} Z`;
+}
+const kbSvg = sv(document.createElementNS(NS, "g"), "svg", { id: "kbs", width: 1, height: 1 }); ink.appendChild(kbSvg);
+{ const defs = sv(kbSvg, "defs", {});
+  const f = sv(defs, "filter", { id: "kfs", x: "-40%", y: "-40%", width: "180%", height: "180%" });
+  sv(f, "feDropShadow", { dx: 0, dy: 8, stdDeviation: 8, "flood-color": "#000", "flood-opacity": 0.35 }); }
+sv(kbSvg, "circle", { r: KB.R, fill: "rgba(28,28,30,0.5)" });                // today's grey tint over the frosted disc
+// side panels, as today: 140 wide, centred on the disc, 20 px from it; controller shapes + action words
+const KP = { w: 140, h: 16 * 2 + 3 * 40 + 2 * 8, gap: 20, r: 28 };
+const kbRows = [];
+function sqPath(x, y, w, h, r) { return `M${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} H${x + r} Q${x},${y + h} ${x},${y + h - r} V${y + r} Q${x},${y} ${x + r},${y} Z`; }
+function padGlyph(p, kind, label, x, y) {
+  const c = "rgba(255,255,255,0.92)";
+  if (kind === "trig") { sv(p, "path", { d: `M${x - 13},${y + 11} V${y - 4} Q${x - 13},${y - 13} ${x - 4},${y - 13} H${x + 4} Q${x + 13},${y - 13} ${x + 13},${y - 4} V${y + 11} Z`, fill: "none", stroke: c, "stroke-width": 1.8 });
+    sv(p, "text", { x, y: y + 1, "text-anchor": "middle", "dominant-baseline": "central", "font-size": 11, "font-weight": 700, fill: c }, label); }
+  else if (kind === "bump") { sv(p, "rect", { x: x - 16, y: y - 8, width: 32, height: 16, rx: 8, fill: "none", stroke: c, "stroke-width": 1.8 });
+    sv(p, "text", { x, y: y + 0.5, "text-anchor": "middle", "dominant-baseline": "central", "font-size": 10.5, "font-weight": 700, fill: c }, label); }
+  else if (kind === "view") { sv(p, "circle", { cx: x, cy: y, r: 13, fill: "none", stroke: c, "stroke-width": 1.6 });
+    sv(p, "rect", { x: x - 6, y: y - 5, width: 8, height: 7, rx: 1.5, fill: "none", stroke: c, "stroke-width": 1.4 });
+    sv(p, "rect", { x: x - 2, y: y - 1, width: 8, height: 7, rx: 1.5, fill: "rgba(40,40,44,1)", stroke: c, "stroke-width": 1.4 }); }
+  else { sv(p, "circle", { cx: x, cy: y, r: 13, fill: "none", stroke: c, "stroke-width": 1.6 });
+    [-4, 0, 4].forEach(d => sv(p, "line", { x1: x - 6, y1: y + d, x2: x + 6, y2: y + d, stroke: c, "stroke-width": 1.6, "stroke-linecap": "round" })); }
+}
+[[false, [["trig", "LT", "Close"], ["bump", "LB", "Delete"], ["view", "", "123"]]],
+ [true,  [["trig", "RT", "Talk"], ["bump", "RB", "Space"], ["menu", "", "Enter"]]]].forEach(([right, rows]) => {
+  const x0 = right ? KB.R + KP.gap : -KB.R - KP.gap - KP.w, y0 = -KP.h / 2;
+  const g = sv(kbSvg, "g", {});
+  sv(g, "path", { d: sqPath(x0, y0, KP.w, KP.h, KP.r), fill: "rgba(28,28,30,0.5)" });
+  rows.forEach(([kind, label, act], r) => {
+    const cy = y0 + 16 + 20 + r * 48, ix = x0 + 16 + 17;
+    const rg = sv(g, "g", { class: "kk" });
+    padGlyph(rg, kind, label, ix, cy);
+    sv(rg, "text", { x: ix + 28, y: cy, "dominant-baseline": "central", "font-size": 20, "font-weight": 500, fill: "#fff" }, act);
+    kbRows.push({ act, g: rg });
+  });
+});
+const kbPet = PETALS.map((L, i) => {                                       // drawn in place order; the picked one is moved to the top
+  const a = -90 + i * 45, [ux, uy] = kdir(a), m = (KB.ri + KB.ro) / 2;
+  const g = sv(kbSvg, "g", {});
+  const gid = "kg" + i, lg = sv(kbSvg.querySelector("defs"), "linearGradient", { id: gid, gradientUnits: "userSpaceOnUse", x1: ux * KB.ro, y1: uy * KB.ro, x2: ux * KB.ri, y2: uy * KB.ri });
+  sv(lg, "stop", { offset: 0, "stop-color": "#ffffff" }); sv(lg, "stop", { offset: 1, "stop-color": "#e9e9ee" });
+  const path = sv(g, "path", { d: petalPath(KB.ri + KB.rr, KB.ro - KB.rr, a, KB.off + KB.rr), "stroke-width": KB.rr * 2, "stroke-linejoin": "round" });
+  const pos = [[0, -KB.d], [KB.d, 0], [0, KB.d], [-KB.d, 0]];
+  const ks = L.map((ch, j) => { const big = PUNCT.includes(ch);
+    return sv(g, "text", { class: "kk", x: ux * m + pos[j][0], y: uy * m + pos[j][1], "text-anchor": "middle", "dominant-baseline": "central",
+      "font-weight": big ? 600 : 500, "font-size": 31 * (big ? 1.3 : 1) }, ch); });
+  return { g, path, ks, gid, mx: ux * m, my: uy * m, ux, uy, on: null };
+});
+const kbHubT = sv(kbSvg, "g", {});                                          // stick centred: the white target with its four actions
+sv(kbHubT, "circle", { r: 66, fill: "#fff", filter: "url(#kfs)" });
+[[0, -32, "⇧"], [32, 0, "⌄"], [0, 32, "␣"], [-32, 0, "⌫"]].forEach(([x, y, c]) => sv(kbHubT, "text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", "font-size": 24, "font-weight": 600, fill: "#000" }, c));
+const kbHubE = sv(kbSvg, "circle", { r: 60, fill: "rgba(255,255,255,0.06)", stroke: "rgba(255,255,255,0.18)", "stroke-width": 1 });
+const fieldEl = document.createElement("div"); fieldEl.className = "lbl field"; fieldEl.style.opacity = 0; ink.appendChild(fieldEl);
+let kb = /k=1/.test(location.hash), typed = "";
+function showField() { fieldEl.innerHTML = typed ? typed.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '<span class="caret"></span>' : '<span class="caret"></span><span class="ph">Type with the stick</span>'; }
+showField();
+const popEl = document.createElement("div"); popEl.className = "pop";
+popEl.innerHTML = '<div class="chip">' + ICON.pad + '</div><div><div class="t">Pad Mouse On</div><div class="s"><span class="g">◫</span>+<span class="g">≡</span>to Turn Off</div></div>';
+ink.appendChild(popEl);
+const BTN = ["cam", "rec", "mic", "desk", "couch", "pad"];
+const btnEls = BTN.map(ic => { const e = document.createElement("div"); e.className = "lbl"; e.innerHTML = ICON[ic]; ink.appendChild(e); return e; });
+const btnS = BTN.map(() => spring(1, 420, 18)), btnPress = BTN.map(() => 0);
+const slotPop = SLOTS.map(() => spring(0, 300, 22));
+const lensA = spring(0, 210, 21), lensOn = spring(0, 260, 24), tailA = spring(0, 70, 14);
+let sel = -1;
+
+addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.in = true; });
+addEventListener("pointerdown", e => { btnHit(e.clientX, e.clientY, true);
+  const dpr = devicePixelRatio || 1, dx = e.clientX * dpr - innerWidth * dpr * 0.5, dy = e.clientY * dpr - innerHeight * dpr * 0.5;
+  if (Math.hypot(dx, dy) < 190 * dpr) { kick("disc", 3, 0.9); kick("hub", 2, 0.6); kick("lens", 3); } });
+document.querySelectorAll("#bar button[data-v]").forEach(b => b.onclick = () => {
+  look = +b.dataset.v; document.querySelectorAll("#bar button[data-v]").forEach(x => x.classList.toggle("on", x === b));
+  for (const k in wob) kick(k, 2.5, 0.4); });
+document.getElementById("still").onclick = e => { still = !still; e.target.textContent = still ? "Background: still" : "Background: moving"; };
+document.getElementById("jig").onclick = e => { jiggle = !jiggle; e.target.classList.toggle("on", jiggle); e.target.textContent = jiggle ? "Jiggle: on" : "Jiggle: off";
+  if (!jiggle) for (const k in wob) { wob[k].x = wob[k].v = wob[k].rip = 0; } };
+document.getElementById("hubc").onclick = e => { caramel = !caramel; e.target.classList.toggle("on", caramel); e.target.textContent = caramel ? "Centre: caramel" : "Centre: clear"; kick("hub", 2.5, 0.5); };
+let btnGeo = [];
+function btnHit(x, y, click) { btnGeo.forEach((g, i) => { if (Math.hypot(x - g.x, y - g.y) < g.r) { if (click) { btnS[i].x = 0.84; btnS[i].v = 0; btnPress[i] = 1; kick("btn" + i, 4, 1.0); } } }); }
+const hoverWas = [];
+// ---- the menu grows out of a drop (opens on load; the Menu button closes / opens it again)
+let menuOpen = false, openAt = 0, discCross = false;
+const discS = spring(0, 150, 7.5);                       // under-damped: it overshoots and settles like water
+const slotS = SLOTS.map(() => spring(0, 240, 13));
+const tailS = SLOTS.map(() => spring(0, 110, 13));      // the neck of a bead squeezing out of the centre (lags behind, then pinches off)
+function setMenu(on) {
+  menuOpen = on; openAt = performance.now();
+  if (on) { if (discS.x < 0.07) { discS.x = 0.07; discS.v = 0; } kick("disc", 6, 1.0); kick("hub", 4, 0.8); discCross = false; }
+  else { kick("disc", 3, 0.5); }
+  const b = document.getElementById("menu"); b.textContent = on ? "Menu: close" : "Menu: open";
+}
+document.getElementById("menu").onclick = () => setMenu(!menuOpen);
+function setKb(on) { kb = on; showSet(); const b = document.getElementById("kbd"); b.classList.toggle("on", kb); b.textContent = kb ? "Show: keyboard" : "Show: quick menu";
+  for (let i = 0; i < 8; i++) { slotS[i].x = tailS[i].x = 0; slotS[i].v = tailS[i].v = 0; } discS.x = 0.07; discS.v = 0; setMenu(true); }   // replay the drop for the other one
+document.getElementById("kbd").onclick = e => { setKb(!kb); e.target.blur(); };
+addEventListener("load", () => { if (kb) setKb(true); });
+function kbPress(act) { const r = kbRows.find(q => q.act === act); if (!r) return; r.g.classList.add("hit"); setTimeout(() => r.g.classList.remove("hit"), 140); }
+addEventListener("keydown", e => {
+  if (!kb) return;
+  const dir = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key];
+  if (dir !== undefined) { e.preventDefault(); if (sel < 0) return;
+    typed += PETALS[sel][dir]; const sp = kbPet[sel].ks[dir];
+    sp.classList.add("hit"); setTimeout(() => sp.classList.remove("hit"), 140);
+    kick("slot" + sel, 3.4, 0.9); kick("field", 1.4, 0.4); showField(); }
+  else if (e.key === " ") { e.preventDefault(); typed += " "; kick("field", 1.6, 0.5); kick("kbR", 3, 0.6); kbPress("Space"); showField(); }
+  else if (e.key === "Backspace") { e.preventDefault(); typed = typed.slice(0, -1); kick("field", 1.2, 0.3); kick("kbL", 3, 0.6); kbPress("Delete"); showField(); }
+  else if (e.key === "Enter") { e.preventDefault(); typed = ""; kick("field", 2.4, 0.8); kick("kbR", 3, 0.6); kbPress("Enter"); showField(); }
+});
+setTimeout(() => setMenu(true), 450);
+let selWas = -1, popPhase = -1, selHeld = 0;
+
+// ---------------------------------------------------------------- frame
+let last = performance.now(), fpsN = 0, fpsT = 0, t0 = performance.now();
+const DIM = new Float32Array(40); let nD = 0;
+const S0 = new Float32Array(MAXS * 4), S1 = new Float32Array(MAXS * 4), S2 = new Float32Array(MAXS * 4), S3 = new Float32Array(MAXS * 4);
+// ---- water: every element is a damped oscillator (its outline) plus a ripple that fades
+let bp = 0;
+let jiggle = true, caramel = /c=1/.test(location.hash);
+const wob = {};
+function wobOf(key) { return wob[key] || (wob[key] = { x: 0, v: 0, s: 0, sv: 0, ph: Math.random() * 6.28, spin: (Math.random() < 0.5 ? -1 : 1) * (1.2 + Math.random()), rip: 0, seed: Math.random() * 10 }); }
+// Jiggle (0..1): how far a touch moves it - low = a quiver that hardly grows, high = it swells out
+// like a splash. Texture (0 watery .. 1 viscous): water is quick and bouncy with ripples that travel;
+// honey is slow and thick, ripples die at once.
+// ---- the value system: every number behind the motion and the glass has a name. The same names go
+// into Grip's Settings ([glass] in octo.ini; the three main ones up front, the rest under Advanced).
+const VALUES = [
+  // key, label, min, max, step, default, group, hint
+  ["jiggle",      "Jiggle",          0, 100, 1,    50,   "main",   "how far things move: low = a quiver, high = a splash"],
+  ["texture",     "Texture",         0, 100, 1,    20,   "main",   "0 = watery .. 100 = honey"],
+  ["highlight",   "Highlight",       0, 100, 1,    60,   "main",   "the glint on the front (0 = none)"],
+  ["wobble",      "Wobble size",     0, 3,   0.05, 1,    "Motion", "how far the outline moves when touched (x)"],
+  ["splash",      "Splash size",     0, 3,   0.05, 1,    "Motion", "how much it swells out on a touch at high jiggle (x)"],
+  ["overshoot",   "Open overshoot",  0, 2,   0.05, 1,    "Motion", "how far the menu overshoots as it grows from the drop (x)"],
+  ["waterHz",     "Bounce, watery",  0.5, 6, 0.1,  2.7,  "Motion", "wobbles per second at Texture 0"],
+  ["honeyHz",     "Bounce, honey",   0.2, 3, 0.05, 0.9,  "Motion", "wobbles per second at Texture 100"],
+  ["waterSettle", "Settle, watery",  0.02, 1, 0.01, 0.13, "Motion", "damping at Texture 0 (low = rings on)"],
+  ["honeySettle", "Settle, honey",   0.1, 1.5, 0.01, 0.85, "Motion", "damping at Texture 100"],
+  ["breathSec",   "Breath length",   1, 8,   0.1,  3.1,  "Breathing", "seconds per breath"],
+  ["breathSize",  "Breath size",     0, 6,   0.1,  1.8,  "Breathing", "% it swells per breath (at Jiggle 50)"],
+  ["drift",       "Outline drift",   0, 3,   0.05, 1,    "Breathing", "how much the outline drifts at rest (x)"],
+  ["rippleSpeed", "Ripple speed",    1, 20,  0.5,  11,   "Ripples", "how fast ripples run out (watery)"],
+  ["rippleSize",  "Ripple strength", 0, 3,   0.05, 1,    "Ripples", "how much a ripple bends the light (x)"],
+  ["restRipple",  "Ripple at rest",  0, 3,   0.05, 1,    "Ripples", "the faint ripple that keeps moving (x)"],
+  ["glintSize",   "Glint sharpness", 10, 200, 1,   85,   "Glass",  "higher = a smaller, sharper spot"],
+  ["rimGlint",    "Rim glint",       0, 2,   0.05, 0.55, "Glass",  "the bright line on the lit edge"],
+  ["magnify",     "Magnify",         1, 1.6, 0.01, 1.2,  "Glass",  "how much the small beads and the picker enlarge"],
+  ["prism",       "Prism colour",    0, 0.2, 0.005, 0.08, "Glass", "rainbow at the rims"],
+  ["glow",        "Edge glow",       0, 1.5, 0.05, 0.55, "Glass",  "light from behind gathering in the edges"],
+  ["thickness",   "Thickness",       0.3, 2.5, 0.05, 1,  "Glass",  "how strongly the glass bends what is behind (x)"] ];
+// two separate sets (H9, 12-06): the quick menu's and the keyboard's. V is the one on screen.
+const VM = {}, VK = {};
+VALUES.forEach(v => { VM[v[0]] = v[5]; VK[v[0]] = v[5]; });
+let V = VM;
+let jig = 0.5, visc = 0.2, hil = 0.6;
+function syncDerived() { jig = V.jiggle / 100; visc = V.texture / 100; hil = V.highlight / 100; }
+const lerp = (a, b, t) => a + (b - a) * t;
+function omega() { return 2 * Math.PI * lerp(V.waterHz, V.honeyHz, visc); }
+function zeta() { return lerp(V.waterSettle, V.honeySettle, visc); }
+function kick(key, amp, rip) {
+  if (!jiggle) return; const w = wobOf(key), om = omega();
+  w.v += amp * 1.6 * om * jig * 2 * V.wobble;                                     // outline wobble: px ~ amp at the middle setting
+  w.sv += amp * 0.006 * om * Math.pow(jig, 2.2) * 4 * V.splash;                   // the splash: barely any at low jiggle
+  if (rip) w.rip = Math.max(w.rip, rip * jig * 2 * (1 - 0.75 * visc) * V.rippleSize);
+}
+function stepW(dt) { const om = omega(), z = zeta(), om2 = om * 0.75;
+  for (const key in wob) { const w = wob[key];
+    w.v += (-om * om * w.x - 2 * z * om * w.v) * dt; w.x += w.v * dt;
+    w.sv += (-om2 * om2 * w.s - 2 * z * om2 * w.sv) * dt; w.s += w.sv * dt;
+    w.ph += w.spin * dt * lerp(1, 0.35, visc); w.rip *= Math.exp(-2.6 * (1 + 3 * visc) * dt); } }
+const ctl = {};
+function row(v) {
+  const [key, label, mn, mx, st, def, grp, hint] = v;
+  const d = document.createElement("div"); d.className = "row";
+  d.innerHTML = `<span>${label}</span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${def}"><input class="num" type="number" min="${mn}" max="${mx}" step="${st}" value="${def}"><span class="hint">${hint}</span>`;
+  const rg = d.children[1], nm = d.children[2];
+  const set = (x, from) => { x = Math.min(mx, Math.max(mn, +x)); if (isNaN(x)) return; V[key] = x; if (from !== rg) rg.value = x; if (from !== nm) nm.value = +x.toFixed(3); syncDerived(); };
+  rg.oninput = () => set(rg.value, rg); nm.oninput = () => set(nm.value, nm);
+  rg.onchange = nm.onchange = () => { for (const k in wob) kick(k, 3, 0.6); };      // let go: see it at once
+  ctl[key] = set;
+  return d;
+}
+let lastGrp = "";
+VALUES.forEach(v => {
+  if (v[6] === "main") { document.getElementById("main").appendChild(row(v)); return; }
+  const adv = document.getElementById("adv");
+  if (v[6] !== lastGrp) { const h = document.createElement("h4"); h.textContent = v[6]; adv.appendChild(h); lastGrp = v[6]; }
+  adv.appendChild(row(v));
+});
+function valuesText() { return "[" + (V === VK ? "keyboard" : "menu") + "]  " + VALUES.map(v => v[0] + "=" + +V[v[0]].toFixed(3)).join("  "); }
+function showSet() {                                                       // the sliders show the set of what's on screen
+  V = kb ? VK : VM; VALUES.forEach(v => ctl[v[0]](V[v[0]]));
+  document.getElementById("tabM").classList.toggle("on", !kb); document.getElementById("tabK").classList.toggle("on", kb);
+  if (document.getElementById("valsBox").style.display === "block") document.getElementById("vals").value = valuesText();
+}
+document.getElementById("tabM").onclick = () => { if (kb) setKb(false); };
+document.getElementById("tabK").onclick = () => { if (!kb) setKb(true); };
+document.getElementById("advBtn").onclick = e => { const a = document.getElementById("adv"), on = !a.classList.contains("open");
+  a.classList.toggle("open", on); document.getElementById("valsBox").style.display = on ? "block" : "none"; e.target.textContent = on ? "Advanced ▾" : "Advanced ▸";
+  document.getElementById("vals").value = valuesText(); };
+document.getElementById("copyBtn").onclick = () => { const t = valuesText(); document.getElementById("vals").value = t;
+  document.getElementById("valsBox").style.display = "block";
+  try { navigator.clipboard.writeText(t); } catch (e) {} document.getElementById("vals").select(); };
+document.getElementById("resetBtn").onclick = () => { VALUES.forEach(v => ctl[v[0]](v[5])); document.getElementById("vals").value = valuesText(); for (const k in wob) kick(k, 3, 0.6); };
+document.getElementById("applyBtn").onclick = () => {                     // "[menu]" / "[keyboard]" pick the set; without one, the set on screen
+  let T = V;
+  document.getElementById("vals").value.split(/[\s,;]+/).forEach(kv => {
+    if (/^\[menu\]$/i.test(kv)) { T = VM; return; } if (/^\[keyboard\]$/i.test(kv)) { T = VK; return; }
+    const m = kv.match(/^(\w+)=([-\d.]+)$/), d = m && VALUES.find(v => v[0] === m[1]);
+    if (d && !isNaN(+m[2])) T[d[0]] = Math.min(d[3], Math.max(d[2], +m[2])); });
+  showSet(); for (const k in wob) kick(k, 3, 0.6); };
+syncDerived();
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  fpsN++; fpsT += dt; if (fpsT > 0.5) { document.getElementById("fps").textContent = Math.round(fpsN / fpsT) + " fps"; fpsN = 0; fpsT = 0; }
+  const dpr = devicePixelRatio || 1, W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  if (!still) tBg += dt;
+  drawBg(W, H, tBg);
+  const Lk = LOOKS[look], k = Math.min(1.25, Math.max(0.75, innerHeight / 900)) * dpr;
+  let n = 0;
+  stepW(dt);
+  bp += dt * 2 * Math.PI / Math.max(0.5, V.breathSec) * lerp(1, 0.6, visc);              // honey breathes slower
+  const tNow = (now - t0) / 1000;
+  let key = "", prof = 0;
+  function put(type, a, b, c, d, r, bez, thick, mag, frost, tint, op) {
+    const j = n * 4; S0[j] = a; S0[j + 1] = b; S0[j + 2] = c; S0[j + 3] = d;
+    S1[j] = type; S1[j + 1] = r; S1[j + 2] = bez; S1[j + 3] = thick; S2[j] = mag; S2[j + 1] = frost; S2[j + 2] = tint; S2[j + 3] = op;
+    const w = wobOf(key), size = Math.max(8, Math.min(c, d, r * 1.5));
+    if (LOOKS[look].name === "crystal") { S1[j + 3] = thick * V.thickness; thick = thick * V.thickness;
+      if (mag > 1.001 && key !== "disc" && key !== "pop") S2[j] = 1 + (mag - 1) * (V.magnify - 1) / 0.2; }
+    // breathing: a slow swell (about one breath in 3 s, each element on its own phase), and the
+    // outline drifts through its modes as it breathes - water at rest, never quite still
+    const ba = 0.25 + 1.5 * jig;                                                           // jiggle sets how much it breathes
+    const br = jiggle ? Math.sin(bp + w.seed) : 0, br2 = jiggle ? Math.sin(bp * 0.64 + w.seed * 1.7) : 0;
+    const sw = 1 + V.breathSize / 100 * br * ba + w.s;                                     // breath + splash
+    if (type === 0) { S0[j + 2] = c * sw; S0[j + 3] = d * sw; S1[j + 1] = r * sw; }
+    else S1[j + 1] = r * sw;
+    S1[j + 3] = thick * (1 + 0.08 * br);                                                   // a touch fuller at the top of a breath
+    const idle = jiggle ? k * ba * V.drift * (0.9 * br2 + 0.5 * Math.sin(bp * 0.405 + w.seed * 2.3)) : 0;
+    if (jiggle) w.ph += 0.004 * Math.sin(tNow * 0.5 + w.seed);                           // the wobble's shape turns slowly
+    S3[j] = (idle + w.x * k) * Math.min(1, size / (30 * k)); S3[j + 1] = w.ph; S3[j + 2] = prof;
+    S3[j + 3] = Math.max(w.rip, jiggle ? (0.06 + 0.04 * br) * ba * (1 - 0.7 * visc) * V.restRipple : 0);                           // a faint ripple keeps moving across it
+    n++; prof = 0; }
+  const big = (half) => Lk.bezBig <= 1 ? Lk.bezBig * half : Lk.bezBig * k;
+  const small = (half) => Lk.bezSmall <= 1 ? Lk.bezSmall * half : Lk.bezSmall * k;
+
+  // the quick menu: a disc, eight slot beads, a centre well, the lens that glides (with its tail)
+  const cx = W * 0.5, cy = H * 0.5, R = 182 * k, ring = 120 * k;   // (A's disc; B-D use beads round the centre)
+  const mx = mouse.x * dpr - cx, my = mouse.y * dpr - cy, md = Math.hypot(mx, my);
+  sel = md > 60 * k && md < 330 * k ? ((Math.round((Math.atan2(my, mx) + (kb ? Math.PI / 2 : 0)) / (Math.PI / 4)) % 8) + 8) % 8 : -1;   // petals count from the top, menu slots from the right
+  const ang = i => i * Math.PI / 4;
+  if (sel >= 0) { let want = ang(sel); while (want - lensA.x > Math.PI) want -= 2 * Math.PI; while (want - lensA.x < -Math.PI) want += 2 * Math.PI; lensA.to = want; }
+  lensOn.to = sel >= 0 && menuOpen && discS.x > 0.8 ? 1 : 0; stepS(lensA, dt); stepS(lensOn, dt);
+  tailA.to = lensA.x; stepS(tailA, dt);
+  if (sel !== selWas) {
+    if (sel >= 0) { kick("slot" + sel, Lk.profile || kb ? 4.5 : 3.2, Lk.profile || kb ? 0.9 : 0.5); kick("lens", 4); }
+    if (selWas >= 0 && (Lk.profile || kb)) kick("slot" + selWas, 1.6, 0.3);     // the one let go wobbles as it settles back
+    kick("disc", 1.2); kick("hub", 1.6, 0.35); selWas = sel; selHeld = 0; }
+  if (sel >= 0 && (Lk.profile || kb)) {                              // held: it keeps jiggling, so the pick stays obvious
+    selHeld += dt; const beat = lerp(0.55, 1.0, visc);
+    if (selHeld > beat) { selHeld -= beat; kick("slot" + sel, 2.2, 0.4); if (jiggle) titleS.v += 2.4 * jig * 2; }
+  }
+  // the drop that grows into the menu: no bounce at low jiggle, a splashy overshoot at high; honey is slow
+  { const kk = lerp(170, 70, visc), zz = Math.min(1.15, Math.max(0.12, lerp(1.0, 0.2, Math.min(1, jig * V.overshoot)) + 0.55 * visc));
+    discS.k = kk; discS.d = 2 * zz * Math.sqrt(kk);
+    for (const ss of slotS) { ss.k = kk * 1.5; ss.d = 2 * Math.min(1.15, zz + 0.1) * Math.sqrt(kk * 1.5); } }
+  discS.to = menuOpen ? 1 : 0;
+  const gs = stepS(discS, dt), gro = Math.max(0, gs);
+  if (menuOpen && !discCross && gs > 0.85) { discCross = true; kick("disc", 3.5, 0.6); }
+  // closing: it shrinks back to a drop, then the drop goes
+  const dop = menuOpen ? Math.min(1, gro / 0.05) : Math.min(1, Math.max(0, (gro - 0.02) / 0.1));
+  const Rg = Math.max(2 * k, R * gro);
+  if (kb) {
+  // ---- Petals keyboard: today's glass disc and petals; the picked petal swells, keeps jiggling,
+  // and its letters move with it
+  nD = 0;
+  for (let i = 0; i < 8; i++) slotEls[i].style.opacity = 0;
+  const ks = k * 0.78, KR = Math.max(2 * k, KB.R * ks * gro);
+  key = "disc"; put(0, cx, cy, KR, KR, KR, Lk.bezBig <= 1 ? Lk.bezBig * KR : Lk.bezBig * k, Lk.thickBig * k * Math.min(1, 0.45 + gro), Lk.magBig, Math.max(Lk.frost, 0.7), Lk.tint, dop);   // frosted, like today
+  const sc = ks / dpr * Math.min(1, gro);
+  kbSvg.style.transform = `translate(${cx / dpr}px, ${cy / dpr}px) scale(${sc.toFixed(4)})`;
+  kbSvg.style.opacity = Math.max(0, Math.min(1, (gro - 0.5) * 2.5));
+  for (let i = 0; i < 8; i++) {
+    const P = kbPet[i], on = i === sel;
+    slotPop[i].to = on ? 1 : 0; const pp = stepS(slotPop[i], dt);
+    if (P.on !== on) {                                                   // today's colours: grey glass petals, the picked one white with black letters
+      P.on = on;
+      P.path.setAttribute("fill", on ? `url(#${P.gid})` : "rgba(120,120,128,1)"); P.path.setAttribute("stroke", on ? `url(#${P.gid})` : "rgba(120,120,128,1)");
+      P.path.setAttribute("opacity", on ? 1 : 0.32); if (on) P.g.setAttribute("filter", "url(#kfs)"); else P.g.removeAttribute("filter");
+      P.ks.forEach(t => t.setAttribute("fill", on ? "#000" : "#fff"));
+      if (on) kbSvg.insertBefore(P.g, kbHubT);                           // on top of the other petals
+    }
+    const ww = wobOf("slot" + i), wx = (on ? 1 : 0.3) * ww.x;
+    const tilt = Math.max(-6, Math.min(6, wx * 1.1)), nudge = 4 * pp + Math.max(-6, Math.min(6, wx * 0.8));
+    const scl = 1 + 0.1 * pp + 0.7 * ww.s;
+    P.g.setAttribute("transform", `translate(${(P.mx + nudge * P.ux).toFixed(2)},${(P.my + nudge * P.uy).toFixed(2)}) rotate(${tilt.toFixed(2)}) scale(${scl.toFixed(4)}) translate(${-P.mx},${-P.my})`);
+  }
+  kbHubT.style.display = sel < 0 ? "" : "none"; kbHubE.style.display = sel < 0 ? "none" : "";
+  { const g = Math.min(1, gro), po = Math.max(0, Math.min(1, (gro - 0.35) * 2)) * dop;   // panels follow the disc out
+    const pw = KP.w * ks * g, ph = KP.h * ks * g, pr = KP.r * ks * g, px = (KB.R + KP.gap + KP.w / 2) * ks * g;
+    for (const sd of [-1, 1]) { key = sd < 0 ? "kbL" : "kbR";
+      put(0, cx + sd * px, cy, pw / 2, ph / 2, pr, Lk.profile ? pr : Lk.bezBig * k, Lk.thickSmall * k, Lk.magSmall, Math.max(Lk.frost, 0.7), Lk.tint, po); } }
+  // the text field: a glass capsule under the disc that grows out after it
+  const fo = Math.max(0, Math.min(1, (performance.now() - openAt - 380) / 260)) * (menuOpen ? 1 : 0);
+  const fe = 1 - Math.pow(1 - fo, 3), fh = 46 * k, fw = Math.max(fh, 2 * KB.R * ks * 0.92 * fe), fy = cy + KB.R * ks + 40 * k;
+  key = "field"; put(0, cx, fy, fw / 2, fh / 2, fh / 2, Lk.profile ? fh / 2 : Lk.bezBig * k, Lk.thickSmall * k, Lk.magSmall, Lk.frost * 0.4, 0.04, Math.min(1, fo * 3) * dop);
+  fieldEl.style.left = (cx / dpr) + "px"; fieldEl.style.top = (fy / dpr) + "px"; fieldEl.style.opacity = Math.max(0, (fo - 0.6) * 2.5);
+  } else if (!Lk.profile) {                              // A: today's disc
+  nD = 0;
+  const hollow = Lk.profile > 0;                          // B and C: slots and the centre are pressed into the disc
+  function dim(x, y, r, d) { if (nD >= 10) return;
+    const b = jiggle ? Math.sin(bp + nD * 0.7) * (0.25 + 1.5 * jig) * V.breathSize / 1.8 : 0;                              // the hollows breathe with the disc
+    DIM.set([x, y, r * (1 + 0.025 * b), d * (1 + 0.1 * b)], nD * 4); nD++; }
+  if (hollow) { prof = 3; }
+  key = "disc"; put(0, cx, cy, Rg, Rg, Rg, Lk.bezBig <= 1 ? Lk.bezBig * Rg : Lk.bezBig * k, Lk.thickBig * k * Math.min(1, 0.45 + gro), Lk.magBig, Lk.frost, Lk.tint, dop);
+  // the centre: a concave dish (thumbstick top) in the bead looks; today's faint recess in A
+  key = "hub";
+  const hg = Math.min(1.08, gro * 1.25), hR = Math.max(1, 56 * k * hg), hR2 = Math.max(1, 50 * k * hg);
+  if (hollow) { const hw = wobOf("hub"); dim(cx, cy, hR * 1.25, (Lk.name === "drop" ? 28 : 21) * k * Math.min(1, gro * 2) * (1 + 0.05 * hw.x)); }
+  else put(0, cx, cy, hR2, hR2, hR2, small(hR2) * 0.8, Lk.thickSmall * 0.6 * k, 1.0, Lk.frost * 0.5, 0.05, dop * Math.min(1, gro * 3));
+  for (let i = 0; i < 8; i++) {
+    slotPop[i].to = i === sel ? 1 : 0; const pp = stepS(slotPop[i], dt);
+    // the slots bubble out of the middle one after another once the disc has room for them
+    const due = menuOpen && gro > 0.55 && performance.now() - openAt > 170 + i * 32;
+    if (due && slotS[i].to === 0) kick("slot" + i, 3.4, 0.6);
+    slotS[i].to = due ? 1 : 0; const so = Math.max(0, stepS(slotS[i], dt));
+    const rr = ring * Math.min(1.04, so) * Math.min(1, gro), r = Math.max(0.5, (19 + 4 * pp) * k * Math.min(1.15, so));
+    const x = cx + Math.cos(ang(i)) * rr, y = cy + Math.sin(ang(i)) * rr;
+    if (hollow) { const sw = wobOf("slot" + i); dim(x, y - 9 * k * Math.min(1, so), r * 1.9, (13 + 6 * pp) * k * Math.min(1, so) * (1 + 0.08 * sw.x)); }
+    else { key = "slot" + i; put(0, x, y - 9 * k * Math.min(1, so), r, r, r, small(r), Lk.thickSmall * 0.7 * k, Lk.magSmall, Lk.frost * 0.4, 0.04, 0.9 * Math.min(1, so * 2) * dop); }    // A: the bead sits on the symbol
+    const e = slotEls[i]; e.style.left = (x / dpr) + "px"; e.style.top = (y / dpr) + "px";
+    e.style.opacity = Math.max(0, Math.min(1, (so - 0.5) * 2));
+    e.style.transform = `translate(-50%,-50%) scale(${(1 + 0.08 * pp) * Math.max(0.4, Math.min(1, so))})`; e.style.color = i === sel ? "#fff" : "rgba(255,255,255,.86)"; e.classList.toggle("on", i === sel);
+  }
+  if (lensOn.x > 0.01) {
+    const lr = (44 * k) * (0.6 + 0.4 * lensOn.x);
+    const hx = cx + Math.cos(lensA.x) * ring, hy = cy + Math.sin(lensA.x) * ring;
+    const tx = cx + Math.cos(tailA.x) * ring, ty = cy + Math.sin(tailA.x) * ring;
+    key = "lens"; put(1, tx, ty, hx, hy, lr * (Math.abs(tailA.x - lensA.x) > 0.05 ? 0.92 : 1), lr, Lk.thickSmall * 1.3 * k, Lk.magLens, 0.0, 0.0, Math.min(1, lensOn.x * 1.5));
+  }
+  for (let i = 0; i < 8; i++) { const sv0 = slotEls[i].firstChild; if (sv0) sv0.style.marginBottom = "3px"; slotEls[i].style.transformOrigin = "50% 50%"; slotEls[i].classList.remove("iconly"); }
+  fieldEl.style.opacity = 0; kbSvg.style.opacity = 0;
+  } else {
+  // ---- B / C / D (H9, 12-06): no disc. Each item is its own blob of liquid glass in a ring round a
+  // concave centre blob. The stick picks one: it swells and jiggles, the others settle back a touch.
+  // Opening: the centre drop comes first, then each bead squeezes out of it (a neck that shortens
+  // and pinches off) and wobbles into place, one after another.
+  nD = 0;
+  const ringB = 140 * k, baseR = 33 * k;
+  key = "hub";                                          // H9 12-06: a bead like the others (no dish, no rings)
+  const hR = Math.max(1, 46 * k * Math.min(1.12, gro * 1.3));
+  put(0, cx, cy, hR, hR, hR, hR, Lk.thickSmall * k, Lk.magSmall, Lk.frost * 0.4, 0.04, dop * Math.min(1, gro * 3));
+  for (let i = 0; i < 8; i++) {
+    slotPop[i].to = i === sel ? 1 : (sel >= 0 ? -0.22 : 0); const pp = stepS(slotPop[i], dt);
+    const due = menuOpen && gro > 0.3 && performance.now() - openAt > 110 + i * 45;
+    if (due && slotS[i].to === 0) kick("slot" + i, 3.6, 0.8);
+    slotS[i].to = due ? 1 : 0; tailS[i].to = slotS[i].to;
+    const so = Math.max(0, stepS(slotS[i], dt)), tl = Math.max(0, Math.min(1, stepS(tailS[i], dt)));
+    const ca = Math.cos(ang(i)), sa = Math.sin(ang(i));
+    const head = ringB * Math.min(1.08, so), tail = Math.min(head, ringB * tl);
+    const r = Math.max(0.5, baseR * (1 + 0.24 * pp) * Math.min(1.1, so * 1.4));
+    const x = cx + ca * head, y = cy + sa * head;
+    key = "slot" + i;
+    put(1, cx + ca * tail, cy + sa * tail, x, y, r, r, Lk.thickSmall * k, Lk.magSmall, Lk.frost * 0.4, 0.04, 0.96 * Math.min(1, so * 3) * dop);
+    const ww = wobOf("slot" + i), wx = (i === sel ? 1 : 0.4) * ww.x;
+    const tilt = Math.max(-7, Math.min(7, wx * 1.4)), sway = Math.max(-4, Math.min(4, wx * 0.5));
+    // the icon sits in the middle of its bead (its name shows once, in the centre)
+    const e = slotEls[i];
+    e.classList.add("iconly"); e.classList.toggle("on", i === sel);
+    e.style.left = (x / dpr) + "px"; e.style.top = (y / dpr) + "px";
+    e.style.opacity = Math.max(0, Math.min(1, (so - 0.45) * 2.2)) * (i === sel || sel < 0 ? 1 : 0.8);
+    e.style.transform = `translate(calc(-50% + ${sway.toFixed(2)}px), -50%) rotate(${tilt.toFixed(2)}deg) scale(${(Math.max(0.5, Math.min(1.2, 1 + 0.18 * pp)) * (1 + 0.6 * ww.s)).toFixed(4)})`;
+    e.style.transformOrigin = "50% 50%";
+  }
+  fieldEl.style.opacity = 0; kbSvg.style.opacity = 0;
+  }
+  const hk = (kb ? "k" : "m") + sel;
+  if (hk !== hubKey) {                                                  // a new pick: the title starts low and small, then bounces up
+    hubKey = hk; titleS.x = 0; titleS.v = 0; titleS.to = 1;
+    const named = !kb && sel >= 0;
+    hubEl.innerHTML = kb ? ""
+                         : named ? `<span class="cap">${SLOTS[sel][1]}</span>` : "Point the<br>right stick";
+    if (named) requestAnimationFrame(() => hubEl.classList.add("on")); else hubEl.classList.remove("on");
+  }
+  const tv = stepS(titleS, dt), tw = sel >= 0 ? wobOf("slot" + sel) : null;
+  const tTilt = tw ? Math.max(-6, Math.min(6, tw.x * 1.1)) : 0, tSway = tw ? Math.max(-3, Math.min(3, tw.x * 0.4)) : 0;
+  hubEl.style.left = (cx / dpr) + "px"; hubEl.style.top = (cy / dpr) + "px";
+  hubEl.style.opacity = Math.max(0, Math.min(1, (gro - 0.6) * 2.5)) * Math.max(0, Math.min(1, tv * 1.6));
+  hubEl.style.transform = `translate(calc(-50% + ${tSway.toFixed(2)}px), calc(-50% + ${((1 - tv) * 18).toFixed(2)}px)) rotate(${tTilt.toFixed(2)}deg) scale(${(0.72 + 0.28 * tv).toFixed(4)})`;
+
+  // the popup: a bead drops in from the top edge, spreads into a capsule, stays, draws back up
+  const T = ((now - t0) / 1000) % 5.2, pw = 360 * k, ph = 64 * k, py = 64 * k;
+  let cw, ch, cyy, op = 1, inkA = 0;
+  const easeB = x => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+  if (T < 0.38) { const u = T / 0.38; cw = ch = ph * (0.5 + 0.5 * u); cyy = -ph + (py + ph) * easeB(u); }
+  else if (T < 0.95) { const u = (T - 0.38) / 0.57, e = 1 - Math.pow(1 - u, 3) + 0.06 * Math.sin(u * Math.PI * 2.5) * (1 - u);
+    cw = ph + (pw - ph) * e; ch = ph * (1 + 0.08 * Math.sin(u * Math.PI)); cyy = py; inkA = Math.max(0, (u - 0.45) / 0.55); }
+  else if (T < 3.9) { cw = pw; ch = ph; cyy = py; inkA = 1; }
+  else if (T < 4.5) { const u = (T - 3.9) / 0.6, e = u * u * (3 - 2 * u); cw = pw + (ph - pw) * e; ch = ph; cyy = py; inkA = 1 - Math.min(1, u * 2); }
+  else { const u = (T - 4.5) / 0.7; cw = ch = ph * (1 - 0.4 * u); cyy = py - (py + ph * 1.5) * u * u; op = 1 - u * 0.2; }
+  const phNow = T < 0.38 ? 0 : T < 0.95 ? 1 : T < 3.9 ? 2 : T < 4.5 ? 3 : 4;
+  if (phNow !== popPhase) { if (phNow === 1) kick("pop", 5, 0.8); if (phNow === 2) kick("pop", 2.2, 0.3); if (phNow === 4) kick("pop", 2); popPhase = phNow; }
+  key = "pop"; put(0, cx, cyy, cw / 2, ch / 2, ch / 2, Lk.profile ? ch / 2 : Lk.bezBig * k,      // bead: a dome across its short side
+      Lk.thickBig * 0.75 * k, Lk.magBig, Lk.frost, Lk.tint, op);
+  popEl.style.left = (cx / dpr) + "px"; popEl.style.top = (cyy / dpr) + "px"; popEl.style.opacity = inkA;
+
+  // a row of small round buttons: each one a bead (hover lifts it, a click squishes it)
+  btnGeo = [];
+  const by = H - 120 * k, step = 74 * k, bx0 = W * 0.5 - step * 2.5;
+  BTN.forEach((ic, i) => {
+    btnEls[i].style.opacity = kb ? 0 : 1; if (kb) return;
+    const x = bx0 + i * step, hov = Math.hypot(mouse.x * dpr - x, mouse.y * dpr - by) < 30 * k;
+    btnS[i].to = hov ? 1.1 : 1; const sc = stepS(btnS[i], dt);
+    const r = 26 * k * sc, sq = 1 + (sc - 1) * 0.6;
+    if (hov && !hoverWas[i]) kick("btn" + i, 2.6, 0.4); hoverWas[i] = hov;
+    key = "btn" + i; put(0, x, by, r * (2 - sq), r * sq, r * Math.min(2 - sq, sq), small(r), Lk.thickSmall * k, Lk.magSmall, Lk.frost * 0.35, 0.05, 1);
+    btnGeo.push({ x: x / dpr, y: by / dpr, r: 30 * k / dpr });
+    const e = btnEls[i]; e.style.left = (x / dpr) + "px"; e.style.top = (by / dpr) + "px";
+  });
+
+  // light: from the top left, leaning towards the pointer
+  const lx = mouse.x * dpr - cx, ly = mouse.y * dpr - cy, ll = Math.hypot(lx, ly) || 1;
+  const L = [(-0.6 + 0.6 * lx / ll) * 0.7, (-0.8 + 0.4 * ly / ll) * 0.7, 1.0];
+
+  // ---- GPU passes: backdrop up, blur at half size (two passes), glass
+  gl.bindTexture(gl.TEXTURE_2D, tBgTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bg);
+  const hw = W >> 1, hh = H >> 1; sizeBlur(hw, hh);
+  gl.useProgram(PB); gl.uniform1i(UB.t, 0); gl.activeTexture(gl.TEXTURE0);
+  gl.viewport(0, 0, hw, hh);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fA); gl.bindTexture(gl.TEXTURE_2D, tBgTex); gl.uniform2f(UB.dir, 3 / W, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fB); gl.bindTexture(gl.TEXTURE_2D, tA); gl.uniform2f(UB.dir, 0, 3 / H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fA); gl.bindTexture(gl.TEXTURE_2D, tB); gl.uniform2f(UB.dir, 5 / W, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fB); gl.bindTexture(gl.TEXTURE_2D, tA); gl.uniform2f(UB.dir, 0, 5 / H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+  gl.useProgram(P);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tBgTex); gl.uniform1i(U.uBg, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tB); gl.uniform1i(U.uBlur, 1);
+  gl.uniform2f(U.uRes, W, H); gl.uniform1i(U.uN, n);
+  gl.uniform4fv(U.s0, S0); gl.uniform4fv(U.s1, S1); gl.uniform4fv(U.s2, S2); gl.uniform4fv(U.s3, S3);
+  gl.uniform1i(U.uD, nD); gl.uniform4fv(U.uDim, DIM);
+  gl.uniform1f(U.uTime, tNow); gl.uniform4f(U.uHub, 0.98, 0.62, 0.16, caramel ? 0.75 : 0);
+  gl.uniform3f(U.uL, L[0], L[1], L[2]);
+  gl.uniform1f(U.uProfile, Lk.profile); gl.uniform1f(U.uIor, Lk.ior); gl.uniform1f(U.uDisp, Lk.name === "crystal" ? V.prism : Lk.disp);
+  gl.uniform1f(U.uCaustic, Lk.caustic); gl.uniform1f(U.uSpec, Lk.spec * hil / 0.6); gl.uniform1f(U.uShin, Lk.name === "crystal" ? V.glintSize : Lk.shin); gl.uniform1f(U.uRefl, Lk.refl);
+  gl.uniform1f(U.uBack, Lk.name === "crystal" ? V.glow : Lk.back); gl.uniform1f(U.uRim, V.rimGlint); gl.uniform1f(U.uShadow, Lk.shadow); gl.uniform1f(U.uRipSpeed, V.rippleSpeed * lerp(1, 0.36, visc));
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+if (gl) requestAnimationFrame(frame);
+</script>
+</body>
+</html>

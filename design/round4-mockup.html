@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Octo round 4 - UI mockup for H9</title>
+<style>
+  :root {
+    --blue: #0a84ff; --green: #30d158; --red: #ff453a; --orange: #ff9f0a;
+    --label: rgba(255,255,255,.92); --label2: rgba(255,255,255,.58); --label3: rgba(255,255,255,.34);
+    --sep: rgba(255,255,255,.10);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0b0d; color: var(--label); font: 14px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  header { padding: 28px 40px 8px; }
+  h1 { font-size: 22px; margin: 0 0 6px; font-weight: 600; }
+  .lede { color: var(--label2); max-width: 980px; margin: 0; }
+  section { padding: 22px 40px 10px; }
+  h2 { font-size: 16px; margin: 0 0 4px; font-weight: 600; }
+  h2 small { font-weight: 400; color: var(--label2); font-size: 13px; margin-left: 8px; }
+  .req { color: var(--label3); font-size: 12px; margin: 0 0 14px; }
+  .row { display: flex; gap: 34px; flex-wrap: wrap; align-items: flex-start; }
+  .cap { color: var(--label2); font-size: 12px; margin-top: 10px; text-align: center; }
+  .cap b { color: var(--label); font-weight: 600; }
+
+  /* desktop wallpaper behind the menus, so the glass reads like the real thing */
+  .wall { position: relative; border-radius: 14px; padding: 26px; overflow: hidden;
+          background: radial-gradient(120% 90% at 85% 100%, #b34a36 0%, rgba(179,74,54,0) 55%),
+                      radial-gradient(90% 80% at 10% 0%, #3b2a8f 0%, rgba(59,42,143,0) 60%), #23202e; }
+  .wall.plain { background: #101014; }
+
+  /* tray menu panel */
+  .menu { display: inline-block; vertical-align: top; min-width: 0; padding: 5px; border-radius: 13px;
+          background: rgba(36,36,42,.72); backdrop-filter: blur(22px) saturate(160%);
+          border: 1px solid rgba(255,255,255,.14); box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.10); }
+  .item { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px 0 6px; border-radius: 7px; white-space: nowrap; }
+  .item .chk { width: 12px; text-align: center; color: var(--label); font-size: 12px; }
+  .item .ico { width: 16px; height: 16px; flex: none; opacity: .9; }
+  .item .txt { flex: 1; }
+  .item .sub { color: var(--label3); margin-left: 18px; }
+  .item .arr { color: var(--label2); margin-left: 14px; font-size: 13px; }
+  .item.hot { background: var(--blue); }
+  .item.hot .arr { color: #fff; }
+  .item.head { color: var(--label3); font-size: 12px; height: 24px; }
+  .item.save .txt { color: #5ac8fa; }
+  .item.err .txt { color: #ff6961; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; margin: 0 4px; }
+  .sep { height: 1px; background: var(--sep); margin: 4px 8px; }
+  .menus { display: flex; gap: 6px; align-items: flex-start; }
+
+  /* old-style (before) menu: wider padding, long labels */
+  .menu.old .item { padding: 0 16px 0 10px; height: 30px; }
+  .menu.old { padding: 7px 8px; }
+
+  /* glass cards (hover card, click card, popups) */
+  .card { display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; border-radius: 26px;
+          background: rgba(30,30,34,.80); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,.14);
+          box-shadow: 0 14px 34px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.10); }
+  .card .logo { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.10); display: grid; place-items: center; position: relative; flex: none; }
+  .card .logo .md { position: absolute; right: 2px; bottom: 2px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #1e1e22; }
+  .card .t1 { font-weight: 600; font-size: 15px; }
+  .card .t2 { color: var(--label2); font-size: 12.5px; }
+  .card .btns { display: flex; gap: 6px; margin-left: 10px; }
+  .btn { height: 28px; padding: 0 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: var(--label); font: inherit; font-size: 13px; display: inline-flex; align-items: center; }
+  .btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  /* settings window */
+  .win { width: 640px; border-radius: 12px; background: #000; border: 1px solid rgba(255,255,255,.12); overflow: hidden; }
+  .win.old { background: #1c1c21; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+  .top .app { display: flex; align-items: center; gap: 8px; font-weight: 600; width: 120px; }
+  .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 16px; background: rgba(255,255,255,.06); margin: 0 auto; }
+  .tab { padding: 5px 12px; border-radius: 13px; color: var(--label2); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .tab.on { background: rgba(255,255,255,.12); color: var(--label); }
+  .tab i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  .body { padding: 6px 40px 16px; max-height: 760px; overflow: hidden; }
+  .group { border-radius: 14px; background: #1c1c1f; border: 1px solid rgba(255,255,255,.08); margin-bottom: 14px; }
+  .group .gh { display: flex; justify-content: space-between; align-items: center; padding: 11px 16px; font-weight: 600; }
+  .group .gh span { color: var(--label2); font-weight: 400; font-size: 13px; }
+  .grow { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-top: 1px solid var(--sep); min-height: 40px; gap: 14px; }
+  .grow .l small { display: block; color: var(--label2); font-size: 12px; }
+  .grow .k { color: var(--label2); font-size: 13px; }
+  .kbd { display: inline-block; padding: 1px 8px; border-radius: 6px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); font-size: 12.5px; color: var(--label); }
+  .drop { width: 210px; height: 28px; border-radius: 8px; background: #2a2a2e; border: 1px solid rgba(255,255,255,.10); display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 10px; font-size: 13px; }
+  .drop .c { width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; font-size: 10px; }
+  .toggle { width: 38px; height: 22px; border-radius: 11px; background: var(--green); position: relative; }
+  .toggle::after { content: ""; position: absolute; right: 2px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+  .toggle.off { background: rgba(255,255,255,.18); }
+  .toggle.off::after { right: auto; left: 2px; }
+  .mini { display: inline-flex; gap: 6px; }
+  .note { color: var(--label2); font-size: 12.5px; margin: -6px 2px 14px; }
+  .foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 40px 14px; }
+  .changes { margin: 8px 0 0; padding-left: 18px; color: var(--label2); font-size: 13px; }
+  .changes li { margin: 2px 0; }
+  .changes b { color: var(--label); font-weight: 600; }
+  .vs { color: var(--label3); font-size: 22px; align-self: center; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="mouse" viewBox="0 0 16 16"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M8 4v3" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></symbol>
+    <symbol id="mic" viewBox="0 0 16 16"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5v2" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="pad" viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="13" height="7.5" rx="3.7" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M5 7v3M3.5 8.5h3" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><circle cx="10.6" cy="7.6" r=".8" fill="#fff"/><circle cx="12" cy="9.2" r=".8" fill="#fff"/></symbol>
+    <symbol id="tv" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M5.5 14h5M8 11v3" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></symbol>
+    <symbol id="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.8" fill="none" stroke="#fff" stroke-width="1.3"/><g stroke="#fff" stroke-width="1.3" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></symbol>
+    <symbol id="micoff" viewBox="0 0 16 16"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5v2M2 2l12 12" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></symbol>
+    <symbol id="more" viewBox="0 0 16 16"><circle cx="3.5" cy="8" r="1.2" fill="#fff"/><circle cx="8" cy="8" r="1.2" fill="#fff"/><circle cx="12.5" cy="8" r="1.2" fill="#fff"/></symbol>
+    <symbol id="power" viewBox="0 0 16 16"><path d="M8 1.8v6M4.6 4a5.2 5.2 0 1 0 6.8 0" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></symbol>
+    <symbol id="pin" viewBox="0 0 16 16"><path d="M9.8 1.8l4.4 4.4-2.3.8-2.6 2.6.3 3-1.4 1.4-2.3-2.3L2.6 15l-.6-.6 3.3-3.3L3 8.8l1.4-1.4 3 .3L10 5.1z" fill="none" stroke="#5ac8fa" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+    <symbol id="edit" viewBox="0 0 16 16"><path d="M10.8 2.2l3 3L5.5 13.5 2 14l.5-3.5z" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+    <symbol id="log" viewBox="0 0 16 16"><rect x="3" y="1.5" width="10" height="13" rx="1.5" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M5.5 5h5M5.5 8h5M5.5 11h3" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></symbol>
+    <symbol id="kb" viewBox="0 0 16 16"><rect x="1.5" y="4" width="13" height="8.5" rx="1.6" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M4 7h1M7.5 7h1M11 7h1M5 10h6" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></symbol>
+    <symbol id="pause" viewBox="0 0 16 16"><path d="M5.5 3v10M10.5 3v10" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="octo" viewBox="0 0 24 24"><path d="M12 3.2c-3.6 0-6.3 2.6-6.3 6.1 0 1.8.7 3.2 1.7 4.2-.9 1.2-2.3 2.2-3.6 2.5.6.7 1.9.9 3 .5-.2 1.2-.9 2.3-1.8 3 1.2.3 2.6-.2 3.5-1.2.3 1.1.1 2.4-.5 3.4 1.3-.1 2.5-1 3-2.2.6 1.2 1.8 2.1 3 2.2-.6-1-.8-2.3-.5-3.4.9 1 2.3 1.5 3.5 1.2-.9-.7-1.6-1.8-1.8-3 1.1.4 2.4.2 3-.5-1.3-.3-2.7-1.3-3.6-2.5 1-1 1.7-2.4 1.7-4.2 0-3.5-2.7-6.1-6.3-6.1z" fill="#fff"/><circle cx="9.6" cy="9.6" r="1.2" fill="#1e1b2e"/><circle cx="14.4" cy="9.6" r="1.2" fill="#1e1b2e"/></symbol>
+  </defs>
+</svg>
+
+<header>
+  <h1>Octo round 4: UI mockup for your OK</h1>
+  <p class="lede">Nothing here is built yet. These are drawings of what I would change, side by side with today. Tell me what to change and I'll redraw it; I only start coding the UI once you say these look right. The colours, glass and fonts are close to the real app, not exact.</p>
+</header>
+
+<!-- ============================================================ TRAY MENU -->
+<section>
+  <h2>1 · Tray menu (right-click the octopus)<small>requests 2, 3, 4, 5, 10, 11 + E3</small></h2>
+  <p class="req">No top line, no hints, no Status, short Title Case labels, less padding. The Mouse buttons submenu is gone: the two modes sit on the top level for the app in front, with Save under them when that app has no preset.</p>
+  <div class="row">
+    <div>
+      <div class="wall">
+        <div class="menu old">
+          <div class="item head"><span class="chk"></span><span class="txt">Dictation mode · claude.exe</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#mouse"/></svg><span class="txt">Mouse buttons</span><span class="arr">›</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#pad"/></svg><span class="txt">Gamepad</span><span class="arr">›</span></div>
+          <div class="sep"></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#tv"/></svg><span class="txt">Couch mode</span><span class="sub">double-tap Guide</span></div>
+          <div class="item"><span class="chk">✓</span><svg class="ico"><use href="#sun"/></svg><span class="txt">Keep the PC awake</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#micoff"/></svg><span class="txt">Mute all mics</span><span class="sub">Ctrl+Alt+M</span></div>
+          <div class="sep"></div>
+          <div class="item"><span class="chk"></span><span class="dot" style="background:var(--green)"></span><span class="txt">Status · all up</span><span class="arr">›</span></div>
+          <div class="sep"></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#gear"/></svg><span class="txt">Settings…</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#more"/></svg><span class="txt">More</span><span class="arr">›</span></div>
+          <div class="sep"></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#power"/></svg><span class="txt">Exit</span></div>
+        </div>
+      </div>
+      <div class="cap"><b>Today</b></div>
+    </div>
+    <div class="vs">→</div>
+    <div>
+      <div class="wall">
+        <div class="menu">
+          <div class="item"><span class="chk">✓</span><svg class="ico"><use href="#mic"/></svg><span class="txt">Dictation</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#mouse"/></svg><span class="txt">Scaling</span></div>
+          <div class="sep"></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#pad"/></svg><span class="txt">Gamepad</span><span class="arr">›</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#tv"/></svg><span class="txt">Couch Mode</span></div>
+          <div class="item"><span class="chk">✓</span><svg class="ico"><use href="#sun"/></svg><span class="txt">Keep Awake</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#micoff"/></svg><span class="txt">Mute Mics</span></div>
+          <div class="sep"></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#gear"/></svg><span class="txt">Settings</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#more"/></svg><span class="txt">More</span><span class="arr">›</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#power"/></svg><span class="txt">Exit</span></div>
+        </div>
+      </div>
+      <div class="cap"><b>New</b> · in Claude (has a preset: Dictation)</div>
+    </div>
+    <div>
+      <div class="wall">
+        <div class="menu">
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#mic"/></svg><span class="txt">Dictation</span></div>
+          <div class="item hot"><span class="chk">✓</span><svg class="ico"><use href="#mouse"/></svg><span class="txt">Scaling</span></div>
+          <div class="item save"><span class="chk"></span><svg class="ico"><use href="#pin"/></svg><span class="txt">Save</span></div>
+          <div class="sep"></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#pad"/></svg><span class="txt">Gamepad</span><span class="arr">›</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#tv"/></svg><span class="txt">Couch Mode</span></div>
+          <div class="item"><span class="chk">✓</span><svg class="ico"><use href="#sun"/></svg><span class="txt">Keep Awake</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#micoff"/></svg><span class="txt">Mute Mics</span></div>
+          <div class="sep"></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#gear"/></svg><span class="txt">Settings</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#more"/></svg><span class="txt">More</span><span class="arr">›</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#power"/></svg><span class="txt">Exit</span></div>
+        </div>
+      </div>
+      <div class="cap"><b>New</b> · in Notepad (no preset; kept Scaling)</div>
+    </div>
+  </div>
+  <ul class="changes">
+    <li>Clicking <b>Dictation</b> or <b>Scaling</b> switches the app in front. Apps without a preset keep that choice (request 8); apps with a preset go back to it when you switch apps.</li>
+    <li><b>Save</b> shows only when the app has no preset, or its preset differs from the mode you picked. One click saves it (request 9), with a 5 s Undo.</li>
+    <li>Moved to Settings › Mouse Buttons: <i>Pause Side Buttons</i>, <i>Left+Right Click Flips Mode</i>, removing a preset.</li>
+    <li>Mute Mics and Couch Mode keep their shortcuts; they are listed in Settings › Shortcuts instead of in the menu.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>1b · Submenus, and the one line that can appear on top<small>requests 2, 5 + E6</small></h2>
+  <p class="req">The red line appears only when something is broken (an app Octo needs is missing, or an error keeps repeating). Clicking it opens the details.</p>
+  <div class="row">
+    <div>
+      <div class="wall">
+        <div class="menus">
+          <div class="menu">
+            <div class="item"><span class="chk">✓</span><svg class="ico"><use href="#mic"/></svg><span class="txt">Dictation</span></div>
+            <div class="item"><span class="chk"></span><svg class="ico"><use href="#mouse"/></svg><span class="txt">Scaling</span></div>
+            <div class="sep"></div>
+            <div class="item hot"><span class="chk"></span><svg class="ico"><use href="#pad"/></svg><span class="txt">Gamepad</span><span class="arr">›</span></div>
+            <div class="item"><span class="chk"></span><svg class="ico"><use href="#tv"/></svg><span class="txt">Couch Mode</span></div>
+          </div>
+          <div class="menu">
+            <div class="item"><span class="chk">✓</span><svg class="ico"><use href="#pad"/></svg><span class="txt">Pad Mouse</span></div>
+            <div class="item"><span class="chk"></span><svg class="ico"><use href="#kb"/></svg><span class="txt">Keyboard</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><b>Gamepad ›</b> (Keyboard opens Petals; QWERTY and Spiral removed, request 15; the pad state line moves to the hover card)</div>
+    </div>
+    <div>
+      <div class="wall">
+        <div class="menus">
+          <div class="menu">
+            <div class="item"><span class="chk"></span><svg class="ico"><use href="#gear"/></svg><span class="txt">Settings</span></div>
+            <div class="item hot"><span class="chk"></span><svg class="ico"><use href="#more"/></svg><span class="txt">More</span><span class="arr">›</span></div>
+            <div class="item"><span class="chk"></span><svg class="ico"><use href="#power"/></svg><span class="txt">Exit</span></div>
+          </div>
+          <div class="menu">
+            <div class="item"><span class="chk"></span><svg class="ico"><use href="#edit"/></svg><span class="txt">Edit Config</span></div>
+            <div class="item"><span class="chk"></span><svg class="ico"><use href="#log"/></svg><span class="txt">Open Log</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><b>More ›</b></div>
+    </div>
+    <div>
+      <div class="wall">
+        <div class="menu">
+          <div class="item err"><span class="chk"></span><span class="dot" style="background:var(--red)"></span><span class="txt">Hex Not Found</span></div>
+          <div class="sep"></div>
+          <div class="item"><span class="chk">✓</span><svg class="ico"><use href="#mic"/></svg><span class="txt">Dictation</span></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#mouse"/></svg><span class="txt">Scaling</span></div>
+          <div class="sep"></div>
+          <div class="item"><span class="chk"></span><svg class="ico"><use href="#pad"/></svg><span class="txt">Gamepad</span><span class="arr">›</span></div>
+        </div>
+      </div>
+      <div class="cap"><b>Only when broken</b> · e.g. "Hex Not Found", "Errors Repeating"</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CARDS -->
+<section>
+  <h2>2 · Left-click the octopus: a card, no mode change<small>requests 6, 7, 9 + E4</small></h2>
+  <p class="req">A left click only shows where you are. The card can be clicked without taking focus from your app, and fades after ~4 s (or when you click elsewhere).</p>
+  <div class="row">
+    <div>
+      <div class="wall plain">
+        <div class="card"><div class="logo"><svg width="26" height="26"><use href="#octo"/></svg><span class="md" style="background:#8b5cf6"></span></div>
+          <div><div class="t1">Dictation</div><div class="t2">Claude · Preset</div></div></div>
+      </div>
+      <div class="cap"><b>App with a preset</b>: nothing to click</div>
+    </div>
+    <div>
+      <div class="wall plain">
+        <div class="card"><div class="logo"><svg width="26" height="26"><use href="#octo"/></svg><span class="md" style="background:#f59e0b"></span></div>
+          <div><div class="t1">Scaling</div><div class="t2">Notepad · Kept</div></div>
+          <div class="btns"><span class="btn blue">Save</span></div></div>
+      </div>
+      <div class="cap"><b>No preset</b>: one-click Save</div>
+    </div>
+    <div>
+      <div class="wall plain">
+        <div class="card"><div class="logo"><svg width="26" height="26"><use href="#octo"/></svg><span class="md" style="background:#f59e0b"></span></div>
+          <div><div class="t1">Saved</div><div class="t2">Notepad is always Scaling</div></div>
+          <div class="btns"><span class="btn">Undo</span></div></div>
+      </div>
+      <div class="cap"><b>After Save</b>: Undo for 5 s (also from the tray or the hotkey)</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>3 · Hover card and the switch popup<small>requests 3, 6 + E6</small></h2>
+  <p class="req">No "mode", no ".exe", Title Case. The popup that appears when you flip says how long it lasts in two words.</p>
+  <div class="row">
+    <div>
+      <div class="wall plain">
+        <div class="card"><div class="logo"><svg width="26" height="26"><use href="#octo"/></svg><span class="md" style="background:#8b5cf6"></span></div>
+          <div><div class="t1">Dictation mode</div><div class="t2">claude.exe · Keeping awake</div></div></div>
+      </div>
+      <div class="cap"><b>Today</b> (hover)</div>
+    </div>
+    <div class="vs">→</div>
+    <div>
+      <div class="wall plain">
+        <div class="card"><div class="logo"><svg width="26" height="26"><use href="#octo"/></svg><span class="md" style="background:#8b5cf6"></span></div>
+          <div><div class="t1">Dictation</div><div class="t2">Claude · Keep Awake · Pad On</div></div></div>
+      </div>
+      <div class="cap"><b>New</b> (hover)</div>
+    </div>
+    <div>
+      <div class="wall plain">
+        <div class="card"><div class="logo"><svg width="26" height="26"><use href="#octo"/></svg><span class="md" style="background:#f59e0b"></span></div>
+          <div><div class="t1">Scaling</div><div class="t2">Claude · Until You Switch Apps</div></div></div>
+      </div>
+      <div class="cap"><b>New</b> flip popup (app with a preset)</div>
+    </div>
+    <div>
+      <div class="wall plain">
+        <div class="card"><div class="logo"><svg width="26" height="26"><use href="#octo"/></svg><span class="md" style="background:#f59e0b"></span></div>
+          <div><div class="t1">Scaling</div><div class="t2">Notepad · Kept</div></div></div>
+      </div>
+      <div class="cap"><b>New</b> flip popup (no preset)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SETTINGS -->
+<section>
+  <h2>4 · Settings: pure black, Title Case, shortcuts and checks in one place<small>requests 3, 4, 5, 13 + E3, E5</small></h2>
+  <p class="req">The cards stay as they are; everything behind them goes black. Dropdowns show friendly names but save the same text in octo.ini as today.</p>
+  <div class="row">
+    <div>
+      <div class="win">
+        <div class="top"><div class="app"><svg width="22" height="22"><use href="#octo"/></svg>Octo</div>
+          <div class="tabs"><span class="tab on"><i style="background:#0a84ff"></i>Mouse Buttons</span><span class="tab"><i style="background:#30d158"></i>Gamepad</span><span class="tab"><i style="background:#ff9f0a"></i>Pad Buttons</span><span class="tab"><i style="background:#8e8e93"></i>General</span></div></div>
+        <div class="body">
+          <div class="group"><div class="gh">Side Buttons <span>⌄</span></div>
+            <div class="grow"><div class="l">Dictation: Forward</div><div class="drop">Hex Hold<span class="c">⌄</span></div></div>
+            <div class="grow"><div class="l">Dictation: Back</div><div class="drop">Tap Enter<span class="c">⌄</span></div></div>
+            <div class="grow"><div class="l">Scaling: Forward</div><div class="drop">Tap Ctrl+Alt+S<span class="c">⌄</span></div></div>
+            <div class="grow"><div class="l">Scaling: Back</div><div class="drop">Native<span class="c">⌄</span></div></div>
+            <div class="grow"><div class="l">Pause Side Buttons<small>Back and Forward do what the mouse sends</small></div><div class="toggle off"></div></div>
+            <div class="grow"><div class="l">Left+Right Click Flips Mode</div><div class="toggle"></div></div>
+          </div>
+          <div class="group"><div class="gh">Presets <span>3 apps ›</span></div></div>
+          <div class="group"><div class="gh">Kept <span>⌄</span></div>
+            <div class="grow"><div class="l">Notepad<small>Last on Scaling</small></div><div class="mini"><span class="btn blue">Save</span><span class="btn">Forget</span></div></div>
+            <div class="grow"><div class="l">Chrome<small>Last on Dictation</small></div><div class="mini"><span class="btn blue">Save</span><span class="btn">Forget</span></div></div>
+          </div>
+        </div>
+        <div class="foot"><span class="btn">Close</span><span class="btn blue">Save</span></div>
+      </div>
+      <div class="cap"><b>Mouse Buttons</b> page</div>
+    </div>
+    <div>
+      <div class="win">
+        <div class="top"><div class="app"><svg width="22" height="22"><use href="#octo"/></svg>Octo</div>
+          <div class="tabs"><span class="tab"><i style="background:#0a84ff"></i>Mouse Buttons</span><span class="tab"><i style="background:#30d158"></i>Gamepad</span><span class="tab"><i style="background:#ff9f0a"></i>Pad Buttons</span><span class="tab on"><i style="background:#8e8e93"></i>General</span></div></div>
+        <div class="body">
+          <div class="group"><div class="gh">Shortcuts <span>⌄</span></div>
+            <div class="grow"><div class="l">Flip Mode</div><div class="k"><span class="kbd">Insert</span> · <span class="kbd">Left+Right Click</span></div></div>
+            <div class="grow"><div class="l">Save Mode for App</div><div class="k"><span class="kbd">Ctrl+Shift+Insert</span></div></div>
+            <div class="grow"><div class="l">Mute Mics</div><div class="k"><span class="kbd">Ctrl+Alt+M</span></div></div>
+            <div class="grow"><div class="l">Pad Mouse On/Off</div><div class="k"><span class="kbd">View+Start</span> · <span class="kbd">Ctrl+Alt+G</span></div></div>
+            <div class="grow"><div class="l">Couch Mode</div><div class="k"><span class="kbd">Double-Tap Guide</span></div></div>
+            <div class="grow"><div class="l">Quick Menu</div><div class="k"><span class="kbd">Hold View</span></div></div>
+            <div class="grow"><div class="l">On-Screen Keyboard</div><div class="k"><span class="kbd">LT</span></div></div>
+            <div class="grow"><div class="l">Talk to Hex</div><div class="k"><span class="kbd">Hold Forward</span> · <span class="kbd">Double-Tap Forward</span> · <span class="kbd">RT</span></div></div>
+            <div class="grow"><div class="l">Settings</div><div class="k"><span class="kbd">Guide+Start</span></div></div>
+          </div>
+          <p class="note">Change a shortcut on its own page; this card only lists them.</p>
+          <div class="group"><div class="gh">Apps Octo Uses <span>⌄</span></div>
+            <div class="grow"><div class="l">Hex</div><div class="k"><span class="dot" style="background:var(--green)"></span>Found</div></div>
+            <div class="grow"><div class="l">Playnite Fullscreen</div><div class="k"><span class="dot" style="background:var(--green)"></span>Found</div></div>
+            <div class="grow"><div class="l">Rubylight</div><div class="k"><span class="dot" style="background:var(--green)"></span>Found</div></div>
+            <div class="grow"><div class="l">After-Stream Mic</div><div class="k"><span class="dot" style="background:var(--green)"></span>USB/XLR Condenser Mic</div></div>
+            <div class="grow"><div class="l">Lossless Scaling</div><div class="k"><span class="dot" style="background:var(--green)"></span>Running</div></div>
+          </div>
+        </div>
+        <div class="foot"><span class="btn">Close</span><span class="btn blue">Save</span></div>
+      </div>
+      <div class="cap"><b>General</b> page (top of it; Appearance and the rest follow as today)</div>
+    </div>
+  </div>
+  <ul class="changes">
+    <li><b>Presets</b> = today's "Which mode each app gets" card, renamed; rows show app names (Claude), octo.ini keeps the exe names.</li>
+    <li><b>Kept</b> = apps you flipped that have no preset (request 8 + E5).</li>
+    <li><b>Quick menu</b> (Pad Buttons page) gets two new actions to pick for a slot: <i>Flip Mode</i> and <i>Save Mode for App</i> (E2).</li>
+    <li>Scrolling (request 12) is not visible in a picture: I'll measure and fix it, then show you numbers.</li>
+  </ul>
+</section>
+<section><p class="req">Mockup file: design/round4-mockup.html (Octo worktree). Not built, not live.</p></section>
+</body>
+</html>

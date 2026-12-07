@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <title>Octo 16 px</title>
+  <!-- 16 px tray icon, same geometry as Draw-Octo16 in make-logo.ps1 (units = real pixels).
+       Eyes are exact 2x2 squares with a 2 px gap; paused = 2x1 bars at y 7 (closed eyes). -->
+  <g color="#8B5CF6">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4.5 9 C3.5 11.5 1.8 12.6 1.2 11"/>
+      <path d="M6.6 10 C6.6 12.2 5.8 13.8 4.2 14.2"/>
+      <path d="M9.4 10 C9.4 12.2 10.2 13.8 11.8 14.2"/>
+      <path d="M11.5 9 C12.5 11.5 14.2 12.6 14.8 11"/>
+    </g>
+    <ellipse cx="8" cy="6.4" rx="6" ry="5.2" fill="currentColor"/>
+    <g fill="#FFFFFF" shape-rendering="crispEdges">
+      <rect x="5" y="6" width="2" height="2"/>
+      <rect x="9" y="6" width="2" height="2"/>
+    </g>
+  </g>
+</svg>

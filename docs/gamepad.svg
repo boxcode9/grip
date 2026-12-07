@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 740" width="1280" height="740" role="img" aria-label="Gamepad map: what each control does while the pad mouse is on">
+  <title>Gamepad map</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#131317"/>
+      <stop offset="1" stop-color="#0E0E11"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#14B8A6" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#14B8A6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26262E"/>
+      <stop offset="1" stop-color="#18181D"/>
+    </linearGradient>
+    <symbol id="grip" viewBox="0 0 100 100">
+      <path d="M32 14 L32 80 L47 66 L57 88 L69 83 L59 61 L79 61 Z" fill="currentColor" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+
+  <rect width="1280" height="740" rx="24" fill="url(#bg)"/>
+  <circle cx="640" cy="420" r="360" fill="url(#glow)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="738.5" rx="23.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5"/>
+
+  <g font-family="'Segoe UI Variable Text','Segoe UI',Inter,'Helvetica Neue',Arial,sans-serif" fill="#F0F0F5">
+    <text x="48" y="64" font-size="30" font-weight="700">The gamepad is a mouse</text>
+    <text x="48" y="96" font-size="19" fill="#A0A0AC">While the pad mouse is on. Every control can be changed in Settings.</text>
+
+    <g transform="translate(0 70)">
+      <!-- triggers and bumpers -->
+      <g fill="#1F1F26" stroke="#3A3A46" stroke-width="1.5">
+        <rect x="440" y="136" width="110" height="40" rx="16"/>
+        <rect x="730" y="136" width="110" height="40" rx="16"/>
+        <rect x="425" y="168" width="140" height="28" rx="13" fill="#2A2A33"/>
+        <rect x="715" y="168" width="140" height="28" rx="13" fill="#2A2A33"/>
+      </g>
+      <g font-size="12" fill="#8A8A96" text-anchor="middle" font-weight="600">
+        <text x="495" y="158">LT</text><text x="785" y="158">RT</text>
+        <text x="495" y="187">LB</text><text x="785" y="187">RB</text>
+      </g>
+
+      <!-- body -->
+      <path d="M470 200 C520 188 760 188 810 200 C870 214 900 260 915 330 C935 420 955 500 905 525 C870 542 838 520 815 480 C795 445 770 430 740 430 L540 430 C510 430 485 445 465 480 C442 520 410 542 375 525 C325 500 345 420 365 330 C380 260 410 214 470 200 Z"
+            fill="url(#body)" stroke="#3A3A46" stroke-width="2"/>
+
+      <!-- sticks, d-pad -->
+      <g stroke="#3A3A46" stroke-width="1.5">
+        <circle cx="495" cy="290" r="38" fill="#121216"/>
+        <circle cx="495" cy="290" r="26" fill="#2A2A33"/>
+        <circle cx="715" cy="385" r="38" fill="#121216"/>
+        <circle cx="715" cy="385" r="26" fill="#2A2A33"/>
+        <rect x="553" y="353" width="24" height="64" rx="5" fill="#2A2A33"/>
+        <rect x="533" y="373" width="64" height="24" rx="5" fill="#2A2A33"/>
+      </g>
+      <rect x="555" y="375" width="20" height="20" fill="#2A2A33"/>
+      <circle cx="495" cy="290" r="16" fill="none" stroke="#3A3A46"/>
+      <circle cx="715" cy="385" r="16" fill="none" stroke="#3A3A46"/>
+
+      <!-- face buttons -->
+      <g stroke-width="2" font-size="15" font-weight="700" text-anchor="middle">
+        <circle cx="785" cy="324" r="16" fill="#1C1C22" stroke="#4ADE80"/><text x="785" y="329.5" fill="#4ADE80" stroke="none">A</text>
+        <circle cx="819" cy="290" r="16" fill="#1C1C22" stroke="#F87171"/><text x="819" y="295.5" fill="#F87171" stroke="none">B</text>
+        <circle cx="751" cy="290" r="16" fill="#1C1C22" stroke="#60A5FA"/><text x="751" y="295.5" fill="#60A5FA" stroke="none">X</text>
+        <circle cx="785" cy="256" r="16" fill="#1C1C22" stroke="#FACC15"/><text x="785" y="261.5" fill="#FACC15" stroke="none">Y</text>
+      </g>
+
+      <!-- view, start, guide -->
+      <rect x="586" y="283" width="26" height="15" rx="7.5" fill="#2A2A33" stroke="#3A3A46" stroke-width="1.5"/>
+      <rect x="668" y="283" width="26" height="15" rx="7.5" fill="#2A2A33" stroke="#3A3A46" stroke-width="1.5"/>
+      <g font-size="11" fill="#8A8A96" text-anchor="middle"><text x="599" y="316">View</text><text x="681" y="316">Start</text></g>
+      <circle cx="640" cy="245" r="21" fill="#1C1C22" stroke="#8B5CF6" stroke-width="2"/>
+      <use xlink:href="#grip" href="#grip" x="626" y="231" width="28" height="28" color="#8B5CF6"/>
+
+      <!-- leader lines -->
+      <g stroke="#55556A" stroke-width="1.5" fill="none">
+        <path d="M342 114 L470 152"/>
+        <path d="M342 172 L438 182"/>
+        <path d="M342 256 L457 290"/>
+        <path d="M342 379 L533 385"/>
+        <path d="M938 114 L810 152"/>
+        <path d="M938 172 L842 182"/>
+        <path d="M938 277 L837 290"/>
+        <path d="M938 394 L753 385"/>
+        <path d="M640 108 L640 222"/>
+      </g>
+      <g fill="#A078FA">
+        <circle cx="470" cy="152" r="4"/><circle cx="438" cy="182" r="4"/><circle cx="457" cy="290" r="4"/><circle cx="533" cy="385" r="4"/>
+        <circle cx="810" cy="152" r="4"/><circle cx="842" cy="182" r="4"/><circle cx="837" cy="290" r="4"/><circle cx="753" cy="385" r="4"/>
+        <circle cx="640" cy="222" r="4"/>
+      </g>
+
+      <!-- left callouts (right-aligned) -->
+      <g text-anchor="end" font-size="19">
+        <text x="330" y="120"><tspan fill="#A078FA" font-weight="700">LT </tspan>On-screen keyboard</text>
+        <text x="330" y="178"><tspan fill="#A078FA" font-weight="700">LB </tspan>Browser back</text>
+        <text x="330" y="262"><tspan fill="#A078FA" font-weight="700">Left stick </tspan>Pointer</text>
+        <text x="330" y="286" font-size="15" fill="#A0A0AC">accelerates; hold at the edge for more</text>
+        <text x="330" y="385"><tspan fill="#A078FA" font-weight="700">D-pad </tspan>Arrow keys</text>
+        <text x="330" y="409" font-size="15" fill="#A0A0AC">hold to repeat</text>
+      </g>
+
+      <!-- right callouts -->
+      <g font-size="19">
+        <text x="950" y="120"><tspan fill="#A078FA" font-weight="700">RT </tspan>Hold to talk to Hex</text>
+        <text x="950" y="178"><tspan fill="#A078FA" font-weight="700">RB </tspan>Browser forward</text>
+        <text x="950" y="246"><tspan fill="#4ADE80" font-weight="700">A </tspan>Left click <tspan font-size="15" fill="#A0A0AC">(hold to drag)</tspan></text>
+        <text x="950" y="273"><tspan fill="#F87171" font-weight="700">B </tspan>Esc</text>
+        <text x="950" y="300"><tspan fill="#60A5FA" font-weight="700">X </tspan>Right click</text>
+        <text x="950" y="327"><tspan fill="#FACC15" font-weight="700">Y </tspan>Play / pause</text>
+        <text x="950" y="400"><tspan fill="#A078FA" font-weight="700">Right stick </tspan>Scroll</text>
+        <text x="950" y="424" font-size="15" fill="#A0A0AC">both directions, smooth</text>
+      </g>
+
+      <!-- guide, top centre -->
+      <g text-anchor="middle">
+        <text x="640" y="72" font-size="19"><tspan fill="#A078FA" font-weight="700">Guide </tspan>(the Xbox button)</text>
+        <text x="640" y="96" font-size="15" fill="#A0A0AC">double-tap = couch mode · + D-pad = volume and tracks · + LB / RB = move window</text>
+      </g>
+
+      <!-- bottom notes -->
+      <g text-anchor="middle">
+        <rect x="430" y="574" width="420" height="40" rx="20" fill="#1B1B21" stroke="#30303A"/>
+        <text x="640" y="600" font-size="18"><tspan fill="#A078FA" font-weight="700">View + Start </tspan>pad mouse on / off</text>
+        <text x="640" y="640" font-size="15" fill="#A0A0AC">View = Task View, hold it for the quick menu · Start = Start menu · L3 / R3 left free (stick clicks wear out)</text>
+      </g>
+    </g>
+  </g>
+</svg>

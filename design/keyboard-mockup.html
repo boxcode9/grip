@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Octo petal keyboard - now vs proposed</title>
+<style>
+  body { margin: 0; background: #0d0d10; font-family: "Segoe UI", sans-serif; color: #eee; }
+  .row { display: flex; gap: 24px; padding: 20px 24px 8px; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .cap { font: 600 20px "Segoe UI"; color: #ddd; }
+  svg { display: block; }
+</style></head>
+<body>
+<div class="row" id="r1"></div>
+<div class="row" id="r2"></div>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const PETALS = [["a","b","c","d"],["e","f","g","h"],["i","j","k","l"],["m","n","o","p"],["q","r","s","t"],["u","v","w","x"],["y","z",".",","],["?","!","'","-"]];
+const SEL = 1; // e-f-g-h petal selected
+function el(p, tag, a, txt) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; }
+function pol(cx, cy, r, deg) { const t = deg * Math.PI / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; }
+function wedge(cx, cy, ri, ro, a, half) {
+  const [x1,y1] = pol(cx,cy,ro,a-half), [x2,y2] = pol(cx,cy,ro,a+half), [x3,y3] = pol(cx,cy,ri,a+half), [x4,y4] = pol(cx,cy,ri,a-half);
+  return `M${x1},${y1} A${ro},${ro} 0 0 1 ${x2},${y2} L${x3},${y3} A${ri},${ri} 0 0 0 ${x4},${y4} Z`;
+}
+function panel(parent, caption, w, h, vb) {
+  const c = el(parent, "div", {class:"col"}); c.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
+  const d = document.createElement("div"); d.className = "col"; parent.appendChild(d); c.remove();
+  const t = document.createElement("div"); t.className = "cap"; t.textContent = caption; d.appendChild(t);
+  const s = document.createElementNS(NS, "svg"); s.setAttribute("width", w); s.setAttribute("height", h); s.setAttribute("viewBox", vb || `0 0 ${w} ${h}`); d.appendChild(s);
+  return s;
+}
+function backdrop(s, W, H, fs) {
+  // worst case: a bright window behind the keyboard, with a blue strip on the left
+  el(s, "rect", {x:0,y:0,width:W,height:H,fill:"#f3f3f5"});
+  el(s, "rect", {x:0,y:0,width:W*0.28,height:H,fill:"#3d6fb5"});
+  const lh = fs * 1.7;
+  for (let i = 0; i < Math.ceil(H/lh); i++) {
+    el(s, "text", {x:fs*0.6, y:lh*(i+0.9), "font-family":"Segoe UI", "font-size":fs, fill:"#fff"}, "Sample window text");
+    el(s, "text", {x:W*0.28+fs*0.6, y:lh*(i+0.9), "font-family":"Segoe UI", "font-size":fs, fill:"#555"}, "Sample window text behind the keyboard · claude.exe · 12:34 · more text here");
+  }
+}
+
+// ---- current design (values from PadKeyboard.cs), canvas 460x540 ----
+function drawNow(s) {
+  const CX = 230, CY = 232;
+  const g = el(s, "radialGradient", {id:"bd" + Math.random().toString(36).slice(2)}); el(g,"stop",{offset:"0.78","stop-color":"#0e0e12","stop-opacity":0.84}); el(g,"stop",{offset:"1","stop-color":"#0e0e12","stop-opacity":0});
+  el(s, "circle", {cx:CX, cy:CY, r:237, fill:`url(#${g.id})`});
+  PETALS.forEach((L, i) => {
+    const a = -90 + i*45, sel = i === SEL, ri = sel ? 78 : 72, ro = sel ? 202 : 186;
+    el(s, "path", {d: wedge(CX,CY,ri,ro,a,19.5), fill: sel ? "rgba(236,236,240,0.96)" : "rgba(44,44,50,0.80)", stroke: sel ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.22)", "stroke-width": 1.5});
+    const [mx,my] = pol(CX,CY,(ri+ro)/2,a), d = sel ? 28 : 21, pos = [[0,-d],[d,0],[0,d],[-d,0]];
+    L.forEach((ch, k) => {
+      const x = mx+pos[k][0], y = my+pos[k][1];
+      if (sel) el(s, "circle", {cx:x, cy:y, r:16, fill:"rgba(26,26,30,0.94)"});
+      el(s, "text", {x, y:y+6.5, "text-anchor":"middle", "font-family":"Segoe UI", "font-weight":600, "font-size": sel ? 21.5 : 18.5, fill: sel ? "#fff" : "rgba(226,226,232,0.92)"}, ch);
+    });
+  });
+  el(s, "circle", {cx:CX, cy:CY, r:58, fill:"rgba(22,22,27,0.93)", stroke:"rgba(63,63,70,0.6)", "stroke-width":1.5});
+  el(s, "text", {x:CX, y:CY+8, "text-anchor":"middle", "font-family":"Segoe UI", "font-weight":600, "font-size":22, fill:"#f4f4f5"}, "abc");
+  el(s, "rect", {x:14, y:440, width:432, height:90, rx:18, fill:"rgba(14,14,18,0.80)"});
+  el(s, "text", {x:CX, y:466, "text-anchor":"middle", "font-family":"Segoe UI", "font-weight":600, "font-size":13, fill:"#f4f4f5"}, "hello wor▏");
+  el(s, "text", {x:CX, y:494, "text-anchor":"middle", "font-family":"Segoe UI", "font-size":11.5, fill:"rgba(161,161,170,0.78)"}, "Point the stick at a petal, then press its button   LB ⌫   RB space   View 123");
+  el(s, "text", {x:CX, y:510, "text-anchor":"middle", "font-family":"Segoe UI", "font-size":11.5, fill:"rgba(161,161,170,0.78)"}, "Start enter   RT talk   LT close");
+}
+
+// ---- proposed design, canvas 600x560 (after design review) ----
+const T = {
+  plate: "rgba(12,12,16,0.94)", petal: "#33333d", petalRim: "rgba(255,255,255,0.40)",
+  selFill: "#f2f2f6", disc: "#17171d", hub: "#1b1b22", accent: "#8b5cf6",
+  keycap: "#3a3a46", keycapRim: "rgba(255,255,255,0.60)",
+  face: {Y:"#f2c94c", B:"#eb5757", A:"#3fb950", X:"#4c8df6"}
+};
+const PUNCT = ".,'-;:\"~_^|`";
+function cornerPlate(s, x, y, rows, alignRight) {
+  // one plate per corner, each row = dark keycap + white action word
+  const h = 40, gap = 6, pad = 6;
+  const widths = rows.map(([key, act]) => (key.length > 2 ? 58 : 40) + 12 + act.length * 11 + 14);
+  const w = Math.max(...widths) + pad * 2, H = rows.length * h + (rows.length - 1) * gap + pad * 2;
+  const x0 = alignRight ? x - w : x;
+  el(s, "rect", {x:x0, y, width:w, height:H, rx:14, fill:T.plate, stroke:"rgba(255,255,255,0.16)", "stroke-width":1});
+  rows.forEach(([key, act], r) => {
+    const kw = key.length > 2 ? 58 : 40, ry = y + pad + r * (h + gap);
+    el(s, "rect", {x:x0+pad+4, y:ry+5, width:kw, height:h-10, rx:7, fill:T.keycap, stroke:T.keycapRim, "stroke-width":1.5});
+    el(s, "text", {x:x0+pad+4+kw/2, y:ry+h/2+6, "text-anchor":"middle", "font-family":"Segoe UI", "font-weight":700, "font-size":18, fill:"#fff"}, key);
+    el(s, "text", {x:x0+pad+4+kw+12, y:ry+h/2+6.5, "font-family":"Segoe UI", "font-weight":600, "font-size":18, fill:"#fff"}, act);
+  });
+}
+function letter(s, x, y, ch, size) {
+  const big = PUNCT.includes(ch), fs = big ? size * 1.5 : size;
+  el(s, "text", {x, y, "text-anchor":"middle", "dominant-baseline":"central", "font-family":"Segoe UI", "font-weight": big ? 700 : 600, "font-size": fs, fill:"#fff"}, ch);
+}
+function drawNew(s, st) {
+  st = st || {};
+  const sel = st.sel === undefined ? 1 : st.sel, CX = 300, CY = 246;
+  el(s, "circle", {cx:CX, cy:CY, r:210, fill:T.plate});
+  const order = PETALS.map((_, i) => i).filter(i => i !== sel); if (sel >= 0) order.push(sel); // selected drawn last
+  order.forEach(i => {
+    const L = st.numbers ? NUMS[i] : PETALS[i], a = -90 + i*45, on = i === sel;
+    const ri = on ? 74 : 70, ro = on ? 206 : 198, half = on ? 26 : 20.5;
+    el(s, "path", {d: wedge(CX,CY,ri,ro,a,half), fill: on ? T.selFill : T.petal, stroke: on ? "#fff" : T.petalRim, "stroke-width": on ? 3 : 2, "stroke-linejoin":"round"});
+    const [mx,my] = pol(CX,CY,(ri+ro)/2,a), d = on ? 36 : 30, pos = [[0,-d],[d,0],[0,d],[-d,0]], keys = ["Y","B","A","X"];
+    L.forEach((ch, k) => {
+      const x = mx+pos[k][0], y = my+pos[k][1];
+      if (on) {
+        el(s, "circle", {cx:x, cy:y, r:24, fill:T.disc});
+        el(s, "circle", {cx:x, cy:y, r:19.75, fill:"none", stroke:T.face[keys[k]], "stroke-width":4.5});
+      }
+      letter(s, x, y, ch, on ? 34 : 30);
+    });
+  });
+  const mode = st.numbers ? "123" : "abc";
+  if (sel < 0) {
+    // stick centred: the hub is the live target, same treatment as a selected petal
+    el(s, "circle", {cx:CX, cy:CY, r:66, fill:T.selFill, stroke:"#fff", "stroke-width":3});
+    const g = ["⇧","✕","␣","⌫"], keys = ["Y","B","A","X"], o = 34, pos = [[0,-o],[o,0],[0,o],[-o,0]];
+    g.forEach((gl, k) => {
+      const x = CX+pos[k][0], y = CY+pos[k][1];
+      el(s, "circle", {cx:x, cy:y, r:21, fill:T.disc});
+      el(s, "circle", {cx:x, cy:y, r:17, fill:"none", stroke:T.face[keys[k]], "stroke-width":4});
+      el(s, "text", {x, y, "text-anchor":"middle", "dominant-baseline":"central", "font-family":"Segoe UI Symbol", "font-size":22, fill:"#fff"}, gl);
+    });
+  } else {
+    el(s, "circle", {cx:CX, cy:CY, r:58, fill:T.hub, stroke:"rgba(255,255,255,0.40)", "stroke-width":2});
+    el(s, "text", {x:CX, y:CY, "text-anchor":"middle", "dominant-baseline":"central", "font-family":"Segoe UI", "font-weight":600, "font-size":28, fill:"#fff"}, mode);
+  }
+  cornerPlate(s, 8, 8, [["LT","close"],["LB","delete"]]);
+  cornerPlate(s, 592, 8, [["RT","talk"],["RB","space"]], true);
+  cornerPlate(s, 8, 414, [["View", st.numbers ? "abc" : "123"]]);
+  cornerPlate(s, 592, 414, [["Start","enter"]], true);
+  // input bar: one big line, shows the end of long text with a "…" marker
+  const bx = 14, by = 484, bw = 572, bh = 68;
+  el(s, "rect", {x:bx, y:by, width:bw, height:bh, rx:16, fill:T.plate, stroke:"rgba(255,255,255,0.16)", "stroke-width":1});
+  const txt = st.text || "hello wor", cid = "c" + Math.random().toString(36).slice(2);
+  const probe = el(s, "text", {x:0, y:-100, "font-family":"Segoe UI", "font-weight":600, "font-size":30}, txt);
+  const tw = probe.getComputedTextLength(); probe.remove();
+  const room = bw - 20 - 24 - 8, over = tw > room;
+  const clipL = over ? bx + 44 : bx + 8;
+  const cp = el(s, "clipPath", {id:cid}); el(cp, "rect", {x:clipL, y:by, width:bx + bw - 24 - clipL, height:bh});
+  const tx = el(s, "text", {x: over ? bx + bw - 24 - 8 : bx + 20, y:by+bh/2, "text-anchor": over ? "end" : "start", "dominant-baseline":"central", "font-family":"Segoe UI", "font-weight":600, "font-size":30, fill:"#fff", "clip-path":`url(#${cid})`}, txt);
+  if (over) el(s, "text", {x:bx+16, y:by+bh/2, "dominant-baseline":"central", "font-family":"Segoe UI", "font-weight":600, "font-size":30, fill:"#9a9aa6"}, "…");
+  const caretX = over ? bx + bw - 24 - 4 : bx + 20 + tw + 5;
+  el(s, "rect", {x:caretX, y:by+16, width:4, height:36, rx:2, fill:T.accent});
+}
+const NUMS = [["1","2","3","4"],["5","6","7","8"],["9","0","@","#"],["$","%","&","*"],["(",")","+","="],["/",":",";","\""],["<",">","_","~"],["^","|","`","\\"]];
+
+// Row 1: same desktop pixels
+const r1 = document.getElementById("r1");
+let s = panel(r1, "Now", 460, 540); backdrop(s, 460, 540, 14); drawNow(s);
+s = panel(r1, "Proposed: petal picked", 600, 560); backdrop(s, 600, 560, 14); drawNew(s, {sel: 1});
+s = panel(r1, "Proposed: stick centred", 600, 560); backdrop(s, 600, 560, 14); drawNew(s, {sel: -1});
+
+// Row 2: what the phone gets - a 1920x1080 stream frame, shown at 1/3 size
+function frame(caption, draw, cw, ch, k, cy) {
+  const f = panel(document.getElementById("r2"), caption, 640, 360, "0 0 1920 1080");
+  backdrop(f, 1920, 1080, 20);
+  const w = cw * k, h = ch * k, x = 960 - w / 2, y = cy === undefined ? 540 - h / 2 : cy;
+  const inner = el(f, "svg", {x, y, width:w, height:h, viewBox:`0 0 ${cw} ${ch}`, overflow:"visible"});
+  draw(inner);
+}
+frame("Phone now (size 1.12)", s => drawNow(s), 460, 540, 1.12);
+frame("Phone proposed (size 1.5, bottom)", s => drawNew(s, {sel: 0, text: "hello from the couch, typing on the phone"}), 600, 560, 1.5, 1080 - 54 - 560 * 1.5);
+frame("Phone proposed: 123 mode", s => drawNew(s, {sel: 2, numbers: true}), 600, 560, 1.5, 1080 - 54 - 560 * 1.5);</script>
+</body></html>

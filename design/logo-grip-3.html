@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grip logo, round 3: glass marks from H9's own pad (mockup)</title>
+<style>
+  :root { --bg:#16171d; --card:#1f2129; --line:rgba(255,255,255,.09); --t1:#f2f2f5; --t2:rgba(242,242,245,.62); --blue:#0a84ff; }
+  body { margin:0; background:var(--bg); color:var(--t1); font:14px/1.45 "Segoe UI Variable Text","Segoe UI",sans-serif; padding:22px 28px 50px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .lead { margin:2px 0 8px; color:var(--t2); max-width:1250px; }
+  .pad { margin:0 0 8px; padding:9px 14px; border-radius:10px; background:rgba(10,132,255,.1); border:1px solid rgba(10,132,255,.35); font-size:12.8px; max-width:1236px; }
+  .pad b { font-weight:600; }
+  .rules { display:grid; grid-template-columns:repeat(3,1fr); gap:3px 22px; max-width:1236px; margin:0 0 14px; padding:10px 14px; background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:12px; font-size:12.3px; color:var(--t2); }
+  .rules b { color:var(--t1); font-weight:600; }
+  .rules div::before { content:"\2022"; color:var(--blue); margin-right:7px; }
+  .grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; max-width:1264px; align-items:start; }
+  .opt { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px; }
+  .opt.pick { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue) inset; }
+  .opt .name { font-size:15px; font-weight:600; }
+  .opt .tag { float:right; font-size:11px; color:var(--blue); font-weight:700; letter-spacing:.3px; margin-top:2px; }
+  .opt .why { color:var(--t2); font-size:12.2px; margin:2px 0 8px; min-height:54px; }
+  .wall { height:196px; border-radius:12px; overflow:hidden; }
+  .wall svg { display:block; width:100%; height:100%; }
+  .row { display:flex; gap:6px; margin-top:6px; align-items:center; }
+  .row .lab { width:12px; writing-mode:vertical-rl; transform:rotate(180deg); font-size:9.5px; color:var(--t2); text-align:center; }
+  .sz { flex:1; display:flex; align-items:center; justify-content:space-around; height:58px; border-radius:10px; padding:0 4px; }
+  .sz svg { display:block; }
+  .sz.d { background:#202020; } .sz.l { background:#f3f3f3; }
+  .bar { margin-top:7px; height:40px; border-radius:10px; background:rgba(255,255,255,.06); display:flex; align-items:center; gap:9px; padding:0 12px; font-weight:600; font-size:15px; }
+  .bar small { margin-left:auto; font-weight:400; color:var(--t2); font-size:11px; }
+  .dots { margin-top:6px; display:flex; gap:6px; }
+  .dots .sz { height:44px; }
+  .k { font-size:10px; color:var(--t2); }
+  .pickwhy { margin-top:8px; font-size:12.2px; color:var(--t1); background:rgba(10,132,255,.12); border-radius:8px; padding:7px 9px; }
+</style>
+</head>
+<body>
+<h1>Grip, round 3: glass logos drawn from your GameSir X5s</h1>
+<p class="lead">All eight are built from the X5s silhouette: two short sculpted halves, the phone gap between them, and the offset sticks. Each is shown in smoke glass, which matches your grey pad; five of them also come in violet, side by side. Each card shows the big render over a busy wall, then 48 / 32 / 24 / 16 px on dark and light taskbars, then the Settings bar. 24 and 16 px are separate, simplified drawings.</p>
+<div class="pad"><b>Your X5s, front view:</b> two halves on a telescopic bridge (105&ndash;213 mm phone gap) with an Xbox-style offset layout. Left half: stick on top, d-pad below. Right half: ABXY on top, stick below and inboard. On top: LB/RB and Hall triggers. Grips are short and sculpted, with padded, textured bottoms; small home button lower-right; dark grey plastic (ZZZ editions in Veil White / Phantom Black); no RGB or back buttons. <b>Silhouette only:</b> no GameSir logo, wordmark or trade dress is used.</div>
+<div class="rules">
+  <div><b>The X5s at a glance.</b> Split halves, a gap in the middle, and offset sticks (left high, right low) make it read as this pad.</div>
+  <div><b>Glass means refraction.</b> The wall is magnified through each half, not just shown through it.</div>
+  <div><b>Real 3D.</b> Each half has a glass side wall (thickness), a floor shadow and a caustic where light exits.</div>
+  <div><b>One light, top-left.</b> Bright inner edge top-left, coloured caustic bottom-right, sticks with their own specular.</div>
+  <div><b>Layers, Liquid Glass style.</b> Bridge, body, controls and highlights are separate layers with crisp edges.</div>
+  <div><b>Small sizes are redrawn.</b> At 24 px and below: front-on, no shadows, solid body plus white sticks. ABXY and d-pad appear only at 24 px.</div>
+  <div><b>Smoke first, violet optional.</b> Mid-grey smoke holds contrast on #202020 and #f3f3f3; violet #8B5CF6 is the brand option.</div>
+  <div><b>Quiet bottom-right.</b> Room for the tray's mode dot.</div>
+  <div><b>Silhouette, not trade dress.</b> No brand text, logo glyphs or exact styling.</div>
+</div>
+<div class="grid" id="grid"></div>
+<script>
+let uid = 0;
+const PAL = {
+  violet: { hi:"#f5f3ff", l:"#c4b5fd", m:"#8b5cf6", d:"#6d28d9", dd:"#2e1065", sh:"#14082e" },
+  ice:    { hi:"#f0f9ff", l:"#bae6fd", m:"#38bdf8", d:"#2563eb", dd:"#0c1f4f", sh:"#071026" },
+  rose:   { hi:"#fdf4ff", l:"#f5c2f0", m:"#d946ef", d:"#9333ea", dd:"#3b0a45", sh:"#22062b" },
+};
+const V = PAL.violet;
+const R2 = n => Math.round(n * 100) / 100;
+
+// ---------- filters ----------
+const F = {
+  blur: (id, s) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${s}"/></filter>`,
+  inner: (id, dx, dy, s, col, op) => `<filter id="${id}" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+    <feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
+    <feGaussianBlur in="inv" stdDeviation="${s}"/><feOffset dx="${dx}" dy="${dy}" result="o"/>
+    <feFlood flood-color="${col}" flood-opacity="${op}"/><feComposite in2="o" operator="in"/>
+    <feComposite in2="SourceAlpha" operator="in"/></filter>`,
+  refr: (id, s) => `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${s}"/><feColorMatrix type="saturate" values="1.4"/></filter>`,
+};
+
+// ---------- the busy wall (px space 290x200), logo placed at 65,20 scale 1.6 ----------
+function wallShapes(g) {
+  let lines = "";
+  for (let y = 18; y < 200; y += 13) lines += `<line x1="0" y1="${y}" x2="290" y2="${y}" stroke="#fff" stroke-opacity=".13" stroke-width="1"/>`;
+  return `<rect x="-200" y="-200" width="700" height="600" fill="url(#${g})"/>
+    <circle cx="52" cy="60" r="36" fill="#ff6b6b"/><circle cx="252" cy="150" r="44" fill="#ffd166"/>
+    <polygon points="92,220 134,220 210,-20 168,-20" fill="#06d6a0"/>
+    <rect x="214" y="22" width="34" height="34" rx="5" transform="rotate(18 231 39)" fill="#4cc9f0"/>
+    <circle cx="96" cy="176" r="15" fill="#f72585"/>${lines}`;
+}
+function wallDefs(g) {
+  return `<linearGradient id="${g}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#1b2a4a"/><stop offset=".6" stop-color="#3a1f4f"/><stop offset="1" stop-color="#0f3d3e"/></linearGradient>`;
+}
+function makeCtx(g) {
+  return {
+    // backdrop seen through glass: magnified (m>1) or shrunk (m<1) about (cx,cy), slightly blurred
+    bd: (cx, cy, m, filt) => `<g filter="url(#${filt})"><g transform="translate(${cx} ${cy}) scale(${m}) translate(${-cx} ${-cy})"><g transform="translate(-40.625 -12.5) scale(.625)">${wallShapes(g)}</g></g></g>`,
+  };
+}
+
+// ---------- helpers ----------
+function knurl(cx, cy, r, amp, n) {
+  if (!amp) return `M${cx - r} ${cy} A${r} ${r} 0 1 1 ${cx + r} ${cy} A${r} ${r} 0 1 1 ${cx - r} ${cy} Z`;
+  let d = "";
+  const N = n * 8;
+  for (let i = 0; i <= N; i++) {
+    const a = i / N * Math.PI * 2, rr = r - amp + amp * Math.cos(a * n);
+    d += (i ? "L" : "M") + R2(cx + rr * Math.cos(a)) + " " + R2(cy + rr * Math.sin(a));
+  }
+  return d + "Z";
+}
+const arcPt = (cx, cy, r, deg) => [R2(cx + r * Math.cos(deg * Math.PI / 180)), R2(cy + r * Math.sin(deg * Math.PI / 180))];
+function arcPath(cx, cy, r, a0, a1) {
+  const [x0, y0] = arcPt(cx, cy, r, a0), [x1, y1] = arcPt(cx, cy, r, a1);
+  return `M${x0} ${y0} A${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${x1} ${y1}`;
+}
+
+// ---------- the glass stick cap from above (shared by several concepts) ----------
+// o: cx, cy, R, pal, mode ('big'|'mid'), ctx, dish (ratio), amp, n, shadow, inner (markup inside dish), ticks
+function capTop(o) {
+  const id = ++uid, { cx, cy, R, pal: p, mode, ctx } = o, big = mode === "big";
+  const rd = R * (o.dish ?? .64), amp = o.amp ?? R * .02, n = o.n ?? 56;
+  const kp = knurl(cx, cy, R, amp, n);
+  const op = (a, b) => big ? (o.solid ? Math.min(1, a + .22) : a) : b;
+  let s = `<defs>
+    <clipPath id="ck${id}"><path d="${kp}"/></clipPath>
+    <clipPath id="cd${id}"><circle cx="${cx}" cy="${cy}" r="${rd}"/></clipPath>
+    <radialGradient id="tb${id}" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="${p.hi}" stop-opacity="${op(.42,.95)}"/><stop offset=".5" stop-color="${p.m}" stop-opacity="${op(.42,.95)}"/><stop offset="1" stop-color="${p.dd}" stop-opacity="${op(.78,1)}"/></radialGradient>
+    <radialGradient id="td${id}" cx=".64" cy=".72" r=".9"><stop offset="0" stop-color="${p.l}" stop-opacity="${op(.4,.95)}"/><stop offset=".55" stop-color="${p.m}" stop-opacity="${op(.45,.95)}"/><stop offset="1" stop-color="${p.dd}" stop-opacity="${op(.8,1)}"/></radialGradient>
+    <linearGradient id="rim${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="${p.l}" stop-opacity=".9"/></linearGradient>
+    <linearGradient id="tor${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="${p.dd}" stop-opacity=".3"/></linearGradient>
+    <linearGradient id="dl${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.dd}" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient>
+    ${F.inner("ie" + id, 0, 0, R * .1, p.dd, .6)}
+    ${F.inner("ic" + id, -R * .05, -R * .07, R * .05, "#fff", .6)}
+    ${F.inner("ids" + id, R * .06, R * .08, R * .07, p.dd, .8)}
+    ${F.inner("idc" + id, -R * .04, -R * .05, R * .035, "#fff", .85)}
+    ${F.blur("b" + id, R * .13)}${F.blur("bs" + id, R * .018)}
+    ${big ? F.refr("rf" + id, .45) + F.refr("rg" + id, .3) : ""}</defs>`;
+  if (o.shadow !== false) {
+    s += `<circle cx="${cx + R * .12}" cy="${cy + R * .18}" r="${R * .96}" fill="${p.sh}" opacity="${op(.55, .45)}" filter="url(#b${id})"/>`;
+    s += `<ellipse cx="${cx + R * .6}" cy="${cy + R * .78}" rx="${R * .46}" ry="${R * .2}" transform="rotate(-40 ${cx + R * .6} ${cy + R * .78})" fill="${p.l}" opacity="${op(.75, .45)}" filter="url(#b${id})"/>`;
+  }
+  // body (refracts the wall, magnified)
+  s += `<g clip-path="url(#ck${id})">${big ? ctx.bd(cx, cy, 1.38, "rf" + id) : ""}<path d="${kp}" fill="url(#tb${id})"/></g>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${(R + rd) / 2}" fill="none" stroke="url(#tor${id})" stroke-width="${R - rd}"/>`;
+  // grip ridges: catch light top-left only
+  if (o.ticks !== false && amp) {
+    const nt = n;
+    for (let i = 0; i < nt; i++) {
+      const a = (i + .5) / nt * 360, lit = Math.max(0, Math.cos((a - 225) * Math.PI / 180));
+      const [x0, y0] = arcPt(cx, cy, R * .8, a), [x1, y1] = arcPt(cx, cy, R * .93, a);
+      s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#fff" stroke-opacity="${R2(.07 + .45 * lit)}" stroke-width="${R * .028}" stroke-linecap="round"/>`;
+    }
+  }
+  s += `<path d="${kp}" fill="#000" filter="url(#ie${id})"/><path d="${kp}" fill="#000" filter="url(#ic${id})"/>`;
+  // concave dish (shrinks the wall)
+  s += `<g clip-path="url(#cd${id})">${big ? ctx.bd(cx, cy, .7, "rg" + id) : ""}<circle cx="${cx}" cy="${cy}" r="${rd}" fill="url(#td${id})"/></g>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${rd}" fill="#000" filter="url(#ids${id})"/><circle cx="${cx}" cy="${cy}" r="${rd}" fill="#000" filter="url(#idc${id})"/>`;
+  if (o.inner) s += o.inner;
+  s += `<circle cx="${cx}" cy="${cy}" r="${rd}" fill="none" stroke="url(#dl${id})" stroke-width="${R * .03}"/>`;
+  s += `<path d="${kp}" fill="none" stroke="url(#rim${id})" stroke-width="${R * .028}"/>`;
+  // specular
+  s += `<path d="${arcPath(cx, cy, R * .87, 196, 252)}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="${R * .055}" stroke-linecap="round" filter="url(#bs${id})"/>`;
+  s += `<circle cx="${arcPt(cx, cy, R * .87, 222)[0]}" cy="${arcPt(cx, cy, R * .87, 222)[1]}" r="${R * .04}" fill="#fff"/>`;
+  s += `<path d="${arcPath(cx, cy, rd * .84, 20, 70)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${R * .03}" stroke-linecap="round" filter="url(#bs${id})"/>`;
+  return s;
+}
+
+// ---------- the glass stick cap in 3/4 view (a short cylinder with a concave top) ----------
+function cap34(o) {
+  const id = ++uid, { cx, cy, rx, ry, h, pal: p, mode, ctx } = o, rot = o.rot || 0, big = mode === "big";
+  const T = `rotate(${rot} ${cx} ${cy + h / 2})`;
+  const sil = `M${cx - rx} ${cy} A${rx} ${ry} 0 0 1 ${cx + rx} ${cy} L${cx + rx} ${cy + h} A${rx} ${ry} 0 0 1 ${cx - rx} ${cy + h} Z`;
+  const side = `M${cx - rx} ${cy} L${cx - rx} ${cy + h} A${rx} ${ry} 0 0 0 ${cx + rx} ${cy + h} L${cx + rx} ${cy} A${rx} ${ry} 0 0 1 ${cx - rx} ${cy} Z`;
+  if (mode === "small") {
+    return `<g transform="${T}"><path d="${side}" fill="${o.sideC || p.d}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${o.topC || "#fff"}"/>
+      <ellipse cx="${cx}" cy="${cy + ry * .08}" rx="${rx * .56}" ry="${ry * .5}" fill="${o.dishC || p.l}"/></g>`;
+  }
+  const clear = o.clear, op = (a, b) => big ? a : b;
+  let s = `<defs><clipPath id="cs${id}"><path d="${sil}" transform="${T}"/></clipPath><clipPath id="cside${id}"><path d="${side}"/></clipPath>
+    <linearGradient id="sg${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.dd}" stop-opacity="${clear ? .45 : op(.75,1)}"/><stop offset=".22" stop-color="${clear ? "#fff" : p.l}" stop-opacity="${clear ? .5 : op(.55,1)}"/><stop offset=".5" stop-color="${p.m}" stop-opacity="${clear ? .12 : op(.4,1)}"/><stop offset=".86" stop-color="${p.dd}" stop-opacity="${clear ? .35 : op(.7,1)}"/><stop offset="1" stop-color="${clear ? "#fff" : p.l}" stop-opacity="${clear ? .7 : op(.7,1)}"/></linearGradient>
+    <linearGradient id="tg${id}" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${clear ? .42 : op(.45,.95)}"/><stop offset="1" stop-color="${clear ? "#fff" : p.m}" stop-opacity="${clear ? .12 : op(.38,.95)}"/></linearGradient>
+    <linearGradient id="dg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.dd}" stop-opacity="${clear ? .55 : op(.7,1)}"/><stop offset=".55" stop-color="${p.m}" stop-opacity="${clear ? .15 : op(.4,1)}"/><stop offset="1" stop-color="${clear ? "#fff" : p.l}" stop-opacity="${clear ? .55 : op(.55,1)}"/></linearGradient>
+    <linearGradient id="dlg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.dd}" stop-opacity=".6"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient>
+    <linearGradient id="trg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".5" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></linearGradient>
+    <linearGradient id="spk${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient>
+    ${F.blur("bb" + id, .5)}${big ? F.refr("rf" + id, .5) : ""}</defs>`;
+  if (big && ctx && !clear) s += `<g clip-path="url(#cs${id})">${ctx.bd(cx, cy + h / 2, 1.3, "rf" + id)}</g>`;
+  s += `<g transform="${T}">`;
+  s += `<path d="${side}" fill="url(#sg${id})"/>`;
+  for (let k = 1; k < 26; k++) {
+    const t = Math.PI * k / 26, x = R2(cx - rx * Math.cos(t)), yt = cy + ry * Math.sin(t);
+    s += `<line x1="${x}" y1="${R2(yt + .6)}" x2="${x}" y2="${R2(yt + h - .4)}" stroke="#fff" stroke-opacity="${R2(.08 + .3 * Math.sin(t) * (k < 13 ? 1 : .5))}" stroke-width=".7"/>`;
+  }
+  s += `<g clip-path="url(#cside${id})"><rect x="${cx - rx * .7}" y="${cy - ry}" width="${rx * .13}" height="${h + ry * 2}" fill="url(#spk${id})"/></g>`;
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#tg${id})"/>`;
+  s += `<ellipse cx="${cx}" cy="${cy + ry * .06}" rx="${rx * .64}" ry="${ry * .6}" fill="url(#dg${id})"/>`;
+  s += `<ellipse cx="${cx}" cy="${cy + ry * .06}" rx="${rx * .64}" ry="${ry * .6}" fill="none" stroke="url(#dlg${id})" stroke-width=".9"/>`;
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="url(#trg${id})" stroke-width=".9"/>`;
+  s += `<path d="${sil}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".6"/>`;
+  s += `<path d="M${cx - rx * .82} ${cy - ry * .3} A${rx} ${ry} 0 0 1 ${cx - rx * .25} ${cy - ry * .96}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" filter="url(#bb${id})"/>`;
+  s += `</g>`;
+  return s;
+}
+
+
+// ================= round 3: the GameSir X5s silhouette =================
+PAL.smoke = { hi:"#f6f7f9", l:"#d3d7de", m:"#8d949f", d:"#4d5461", dd:"#1c2028", sh:"#07090d", s1:"#a6acb6", s2:"#525966" };
+PAL.violet.s1 = "#9f7aea"; PAL.violet.s2 = "#6d28d9";
+PAL.clear = { hi:"#ffffff", l:"#ffffff", m:"#eef0f4", d:"#b6bcc6", dd:"#2b3038", sh:"#05060a", s1:"#ffffff", s2:"#e6e8ee" };
+const SM = PAL.smoke, VI = PAL.violet;
+
+// path mapper: every absolute x,y pair in an M/L/C/Z path goes through f
+const xf = (d, f) => d.replace(/(-?\d*\.?\d+)[ ,]+(-?\d*\.?\d+)/g, (m, a, b) => { const [x, y] = f(+a, +b); return R2(x) + " " + R2(y); });
+// one X5s half (the left one) in local units ~mm: inner phone edge at x=46, top at y=3, padded grip bottom to y=88
+const HALF = "M41 3 C44.6 3 46 4.6 46 8 L46 55 C46 69.5 40 84 27 87.6 C12 91.4 -2.6 84.5 -3 66 C-3.3 51 -0.4 27 1.8 13.5 C2.9 6.4 6.4 3 12.5 3 Z";
+const BUMP = "M4.5 7 C5.4 2.2 8.4 0.2 14 0.2 L31 0.2 C34 0.2 35.2 2.4 35.2 7 Z";
+const PADSTRIP = "M42.6 11 L45.2 11 L45.2 55 L42.6 55 Z";
+// local -> logo mapping for a half at (x0,y0) scale s; mirror = right half (inner edge on its left)
+const mapper = (x0, y0, s, mirror, k = 1, Y = 0) => (x, y) => [x0 + s * (mirror ? 46 - x : x + 3), Y + k * (y0 + s * y - Y)];
+
+// generic glass body: el(paint) returns the shape element painted with `paint`
+function glassBody(o) {
+  const id = ++uid, p = o.pal, big = o.mode === "big", op = (a, b) => (big || o.clear) ? a : b;
+  const [dx, dy] = o.depth || [0, 0];
+  let s = `<defs><mask id="mk${id}" maskUnits="userSpaceOnUse" x="-30" y="-30" width="160" height="160">${o.el("#fff")}</mask>
+    <linearGradient id="tg${id}" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${p.hi}" stop-opacity="${op(o.clear ? .3 : .42, .95)}"/><stop offset=".5" stop-color="${p.m}" stop-opacity="${op(o.clear ? .14 : .4, .95)}"/><stop offset="1" stop-color="${p.dd}" stop-opacity="${op(o.clear ? .32 : .78, 1)}"/></linearGradient>
+    <linearGradient id="sd${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.d}" stop-opacity="${op(.45, 1)}"/><stop offset="1" stop-color="${p.dd}" stop-opacity="${op(.6, 1)}"/></linearGradient>
+    <linearGradient id="rim${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="${p.l}" stop-opacity=".85"/></linearGradient>
+    ${F.inner("ie" + id, 0, 0, o.edge || 2.4, p.dd, .6)}${F.inner("it" + id, 1.3, 1.7, 1, "#fff", op(.85, .6))}${F.inner("ic" + id, -1.3, -1.8, 1.5, p.l, .85)}
+    ${F.blur("b" + id, 3.2)}${F.blur("b2" + id, 2.2)}${big ? F.refr("rf" + id, .5) : ""}</defs>`;
+  if (big && o.shadow !== false) {
+    const [sx, sy] = o.shadowOff || [2.5, 5];
+    s += `<g transform="translate(${sx} ${sy})" filter="url(#b${id})" opacity=".55">${o.el(p.sh)}</g>`;
+    if (o.caustic) { const [cx, cy, rx, ry] = o.caustic; s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${p.l}" opacity=".6" filter="url(#b2${id})"/>`; }
+  }
+  if (dx || dy) for (const t of [1, .75, .5, .25]) s += `<g transform="translate(${R2(dx * t)} ${R2(dy * t)})">${o.el(`url(#sd${id})`)}</g>`;
+  const [mx, my] = o.mc || [50, 50];
+  s += `<g mask="url(#mk${id})">${big ? o.ctx.bd(mx, my, o.m || 1.25, "rf" + id) : ""}${o.el(`url(#tg${id})`)}</g>`;
+  s += `<g filter="url(#ie${id})">${o.el("#000")}</g><g filter="url(#it${id})">${o.el("#000")}</g><g filter="url(#ic${id})">${o.el("#000")}</g>`;
+  if (o.d) s += `<path d="${o.d}" fill="none" stroke="url(#rim${id})" stroke-width="${o.rimW || .8}"/>`;
+  return s;
+}
+const pathEl = d => paint => `<path d="${d}" fill="${paint}"/>`;
+const strokeEl = (d, w) => paint => `<path d="${d}" fill="none" stroke="${paint}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+// the controls on one half (left: stick + d-pad; right: ABXY + stick), drawn through mapper M at scale s
+function controls(side, M, s, p, mode, ctx, px, o = {}) {
+  const small = mode === "small", k = px <= 16;
+  const C = (x, y) => M(x, y);
+  let out = "";
+  const stickAt = side === "L" ? (o.stickL || [23, 25]) : (o.stickR || [27, 54]);
+  const [sx, sy] = C(...stickAt);
+  if (small) {
+    const r = (o.smallStick || 8.4) * s;
+    out += `<circle cx="${R2(sx)}" cy="${R2(sy)}" r="${R2(r)}" fill="${o.stickC || "#fff"}"/>`;
+    if (!k && o.detail !== false) {
+      if (side === "L") { const [x, y] = C(23, 54), a = 7 * s, w = 2.4 * s; out += `<path d="M${R2(x - w)} ${R2(y - a)}h${R2(2 * w)}v${R2(a - w)}h${R2(a - w)}v${R2(2 * w)}h${R2(w - a)}v${R2(a - w)}h${R2(-2 * w)}v${R2(w - a)}h${R2(w - a)}v${R2(-2 * w)}h${R2(a - w)}z" fill="${o.markC || p.l}"/>`; }
+      else { const [x, y] = C(23, 25); for (const [ox, oy] of [[0, -6.4], [6.4, 0], [0, 6.4], [-6.4, 0]]) out += `<circle cx="${R2(x + ox * s)}" cy="${R2(y + oy * s)}" r="${R2(2.5 * s)}" fill="${o.markC || p.l}"/>`; }
+    }
+    return out;
+  }
+  const big = mode === "big";
+  if (side === "L") {
+    const [x, y] = C(23, 54), a = 7.6 * s, w = 2.8 * s;
+    const dp = `M${R2(x - w)} ${R2(y - a)}h${R2(2 * w)}v${R2(a - w)}h${R2(a - w)}v${R2(2 * w)}h${R2(w - a)}v${R2(a - w)}h${R2(-2 * w)}v${R2(w - a)}h${R2(w - a)}v${R2(-2 * w)}h${R2(a - w)}z`;
+    out += `<path d="${dp}" transform="translate(${R2(.5 * s)} ${R2(.8 * s)})" fill="${p.sh}" opacity=".45"/><path d="${dp}" fill="${p.dd}" fill-opacity="${big ? .55 : .8}" stroke="#fff" stroke-opacity=".45" stroke-width="${R2(.35 * s + .2)}"/>`;
+    out += `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(1.4 * s)}" fill="#fff" fill-opacity=".25"/>`;
+    const [bx, by] = C(37, 75); out += `<circle cx="${R2(bx)}" cy="${R2(by)}" r="${R2(1.7 * s)}" fill="${p.dd}" fill-opacity=".6" stroke="#fff" stroke-opacity=".35" stroke-width=".4"/>`;
+  } else {
+    const [x, y] = C(23, 25);
+    for (const [ox, oy] of [[0, -6.6], [6.6, 0], [0, 6.6], [-6.6, 0]]) {
+      const cx = R2(x + ox * s), cy = R2(y + oy * s), r = R2(3.1 * s);
+      out += `<circle cx="${cx}" cy="${R2(cy + .6 * s)}" r="${r}" fill="${p.sh}" opacity=".45"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${p.dd}" fill-opacity="${big ? .6 : .85}" stroke="#fff" stroke-opacity=".45" stroke-width="${R2(.3 * s + .2)}"/>
+        <circle cx="${R2(cx - .9 * s)}" cy="${R2(cy - 1 * s)}" r="${R2(.9 * s)}" fill="#fff" fill-opacity=".8"/>`;
+    }
+    const [hx, hy] = C(12, 74); out += `<circle cx="${R2(hx)}" cy="${R2(hy)}" r="${R2(2.3 * s)}" fill="${p.dd}" fill-opacity=".55" stroke="#fff" stroke-opacity=".4" stroke-width=".45"/>`;
+  }
+  out += capTop({ cx: R2(sx), cy: R2(sy), R: R2((o.stickR_ || 9.6) * s), n: 30, amp: R2(.3 * s), dish: .6, pal: o.stickPal || p, mode, ctx, shadow: true, solid: true, ticks: s > .5 });
+  return out;
+}
+
+// one complete half: bumper, glass body, silicone pad strip, controls
+function half(side, x0, y0, s, p, mode, ctx, px, o = {}) {
+  const M = mapper(x0, y0, s, side === "R");
+  const d = xf(HALF, M);
+  if (mode === "small") {
+    const id = ++uid;
+    return `<defs><linearGradient id="hs${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.s1}"/><stop offset="1" stop-color="${p.s2}"/></linearGradient></defs>
+      <path d="${d}" fill="url(#hs${id})"/>${controls(side, M, s, p, mode, ctx, px, o)}`;
+  }
+  const big = mode === "big";
+  let out = `<path d="${xf(BUMP, M)}" fill="${p.d}" fill-opacity="${big ? .6 : 1}" stroke="#fff" stroke-opacity=".4" stroke-width=".5"/>`;
+  const cb = M(side === "L" ? 30 : 20, 89.5), caus = o.caustic ? [cb[0], cb[1] + 1.2 * s, 9 * s, 2 * s] : null;
+  out += glassBody({ el: pathEl(d), d, pal: p, mode, ctx, depth: o.depth || [1.1 * s, 2.2 * s], mc: M(23, 45), m: 1.25, shadow: o.shadow, caustic: caus, clear: o.clear, shadowOff: o.shadowOff });
+  out += `<path d="${xf(PADSTRIP, M)}" fill="${p.dd}" fill-opacity="${big ? .45 : .6}"/>`;
+  out += controls(side, M, s, p, mode, ctx, px, o);
+  return out;
+}
+
+// the telescopic rails behind the phone gap
+function rails(x1, x2, ys, w, p, mode) {
+  return ys.map(y => `<path d="M${x1} ${y} L${x2} ${y}" stroke="${p.d}" stroke-opacity="${mode === "big" ? .55 : .9}" stroke-width="${w}" stroke-linecap="round"/>
+    <path d="M${x1} ${R2(y - w * .22)} L${x2} ${R2(y - w * .22)}" stroke="#fff" stroke-opacity=".6" stroke-width="${R2(w * .22)}" stroke-linecap="round"/>`).join("");
+}
+
+// ---------- 1. Glass X5s: the whole pad, front view, phone gap as negative space ----------
+function x1(mode, px, ctx, p = SM) {
+  if (mode === "small") {
+    const s = .76, g = 15, x0 = 50 - (49 * s * 2 + g) / 2;
+    return half("L", x0, 13, s, p, mode, ctx, px) + half("R", x0 + 49 * s + g, 13, s, p, mode, ctx, px);
+  }
+  const s = .64, g = 24, x0 = 50 - (49 * .64 * 2 + 24) / 2, y0 = 21, xr = x0 + 49 * s + g;
+  let out = rails(x0 + 43 * s, xr + 6 * s, [y0 + 20 * s, y0 + 31 * s], 3.2, p, mode);
+  out += half("L", x0, y0, s, p, mode, ctx, px, { caustic: true });
+  out += half("R", xr, y0, s, p, mode, ctx, px, { caustic: true });
+  return out;
+}
+
+// ---------- 2. Brackets: the two grips alone, ( ), with the offset sticks ----------
+function x2(mode, px, ctx, p = SM) {
+  const BL = "M38 13 L26 13 C17 13 13.4 19 12.7 30 C12 46 12.5 62 15 72 C17.5 82 24 88 34 88";
+  const BR = xf(BL, (x, y) => [100 - x, y]);
+  if (mode === "small") {
+    const id = ++uid, k = px <= 16, W = k ? 17 : 15;
+    return `<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.s1}"/><stop offset="1" stop-color="${p.s2}"/></linearGradient></defs>
+      <path d="${BL}" fill="none" stroke="url(#g${id})" stroke-width="${W}" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${BR}" fill="none" stroke="url(#g${id})" stroke-width="${W}" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="21" cy="30" r="${k ? 10.5 : 9.5}" fill="#fff" stroke="${p.dd}" stroke-width="${k ? 3.5 : 3}"/><circle cx="80" cy="56" r="${k ? 10.5 : 9.5}" fill="#fff" stroke="${p.dd}" stroke-width="${k ? 3.5 : 3}"/>
+      ${k ? "" : `<g fill="${p.l}"><circle cx="86" cy="25" r="2.2"/><circle cx="86" cy="35" r="2.2"/><circle cx="81" cy="30" r="2.2"/><circle cx="91" cy="30" r="2.2"/></g><path d="M12.4 57h3.2v-3.2h3.2v3.2h3.2v3.2h-3.2v3.2h-3.2v-3.2h-3.2z" transform="translate(-1.5 0)" fill="${p.l}"/>`}`;
+  }
+  let out = "";
+  out += glassBody({ el: strokeEl(BL, 15), pal: p, mode, ctx, depth: [1.2, 2.4], mc: [18, 50], m: 1.25, caustic: [30, 92, 10, 3] });
+  out += glassBody({ el: strokeEl(BR, 15), pal: p, mode, ctx, depth: [1.2, 2.4], mc: [82, 50], m: 1.25, caustic: [76, 92, 10, 3] });
+  // d-pad (left, low) and ABXY (right, high)
+  out += `<path d="M10.6 55.6h3.6v-3.6h3.6v3.6h3.6v3.6h-3.6v3.6h-3.6v-3.6h-3.6z" fill="${p.dd}" fill-opacity=".6" stroke="#fff" stroke-opacity=".45" stroke-width=".4"/>`;
+  for (const [x, y] of [[86, 24], [86, 35], [80.5, 29.5], [91.5, 29.5]]) out += `<circle cx="${x}" cy="${y}" r="2.5" fill="${p.dd}" fill-opacity=".6" stroke="#fff" stroke-opacity=".45" stroke-width=".4"/><circle cx="${x - .7}" cy="${y - .8}" r=".7" fill="#fff" fill-opacity=".8"/>`;
+  out += capTop({ cx: 21, cy: 30, R: 10.5, n: 30, amp: .35, dish: .6, pal: p, mode, ctx, shadow: true, solid: true });
+  out += capTop({ cx: 80, cy: 57, R: 10.5, n: 30, amp: .35, dish: .6, pal: p, mode, ctx, shadow: true, solid: true });
+  return out;
+}
+
+// ---------- 3. One Grip: the left half alone, stick and d-pad, a single object ----------
+function x3(mode, px, ctx, p = SM) {
+  if (mode === "small") {
+    const s = px <= 16 ? 1 : .96, x0 = 50 - 24.5 * s - 1;
+    return half("L", x0, 50 - 45.5 * s, s, p, mode, ctx, px, { smallStick: px <= 16 ? 11 : 10, markC: "#fff" });
+  }
+  const s = .93, x0 = 50 - 24.5 * .93 - 1, y0 = 50 - 45.5 * s;
+  return half("L", x0, y0, s, p, mode, ctx, px, { depth: [2.2, 3.4], stickR_: 11, caustic: true });
+}
+
+// ---------- 4. Stretch: the halves pulled apart on the telescopic bridge ----------
+function x4(mode, px, ctx, p = SM) {
+  if (mode === "small") {
+    const k = px <= 16, s = k ? .62 : .58, w = 49 * s, xl = 1, xr = 99 - w, y0 = 50 - 45.5 * s;
+    return `<path d="M${xl + w - 2} 44 L${xr + 2} 44" stroke="${p.s2}" stroke-width="${k ? 7 : 6}" stroke-linecap="round"/>
+      <path d="M41 34 L33 44 L41 54 M59 34 L67 44 L59 54" fill="none" stroke="${p.s2}" stroke-width="${k ? 6 : 5}" stroke-linecap="round" stroke-linejoin="round"/>` +
+      half("L", xl, y0, s, p, mode, ctx, px, { detail: false }) + half("R", xr, y0, s, p, mode, ctx, px, { detail: false });
+  }
+  const s = .48, w = 49 * .48, xl = 3, xr = 97 - w, y0 = 50 - 45.5 * s;
+  let out = rails(xl + 20, xr + 3, [y0 + 20 * s], 3.4, p, mode) + rails(xl + 20, xr + 3, [y0 + 32 * s], 2.2, p, mode);
+  // segment joints of the telescopic bar
+  for (const x of [38, 62]) out += `<rect x="${x - 1.4}" y="${R2(y0 + 20 * s - 3)}" width="2.8" height="6" rx="1" fill="#fff" fill-opacity=".55"/>`;
+  out += `<path d="M44 ${R2(y0 + 45 * s)} L39 ${R2(y0 + 51 * s)} L44 ${R2(y0 + 57 * s)} M56 ${R2(y0 + 45 * s)} L61 ${R2(y0 + 51 * s)} L56 ${R2(y0 + 57 * s)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  out += half("L", xl, y0, s, p, mode, ctx, px, { caustic: true });
+  out += half("R", xr, y0, s, p, mode, ctx, px, { caustic: true });
+  return out;
+}
+
+// ---------- 5. Grip G: a G drawn as the X5s half's outline, the right stick as its crossbar ----------
+function x5(mode, px, ctx, p = SM) {
+  const G = "M76 21 C70 14.5 62 12.5 50 12.5 L34 12.5 C22 12.5 16 19.5 15 32 C14 48 14 62 17 72 C20 83 29 89 42 89 C60 89 76 80 77 61 L77 57 L62 57";
+  if (mode === "small") {
+    const id = ++uid, k = px <= 16;
+    return `<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.s1}"/><stop offset="1" stop-color="${p.s2}"/></linearGradient></defs>
+      <path d="${G}" fill="none" stroke="url(#g${id})" stroke-width="${k ? 18 : 16}" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="56" cy="57" r="${k ? 13 : 12}" fill="#fff" stroke="${p.dd}" stroke-width="${k ? 4.5 : 4}"/>`;
+  }
+  let out = `<path d="M22 13 C23 8 27 6.5 33 6.5 L44 6.5 C47 6.5 48 8.5 48 12.5 L22 12.5 Z" fill="${p.d}" fill-opacity="${mode === "big" ? .6 : 1}" stroke="#fff" stroke-opacity=".4" stroke-width=".5"/>`;
+  out += glassBody({ el: strokeEl(G, 15), pal: p, mode, ctx, depth: [1.3, 2.6], mc: [46, 50], m: 1.22, caustic: [56, 94, 16, 3.5] });
+  out += capTop({ cx: 56, cy: 57, R: 13, n: 34, amp: .4, dish: .6, pal: p, mode, ctx, shadow: true, solid: true });
+  return out;
+}
+
+// ---------- 6. Liquid Glass tile: clear glass X5s on a frosted tile ----------
+function x6(mode, px, ctx, p = SM) {
+  const id = ++uid, big = mode === "big", op = (a, b) => big ? a : b;
+  const SQ = "M50 5 C85 5 95 15 95 50 C95 85 85 95 50 95 C15 95 5 85 5 50 C5 15 15 5 50 5 Z";
+  const t1 = p === SM ? "#6b7280" : "#8b5cf6", t2 = p === SM ? "#262a32" : "#3b0ca3";
+  if (mode === "small") {
+    const k = px <= 16, s = k ? .6 : .56, g = k ? 7 : 8, x0 = 50 - (49 * s * 2 + g) / 2, y0 = 50 - 45.5 * s + 1;
+    return `<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t1}"/><stop offset="1" stop-color="${t2}"/></linearGradient></defs><path d="${SQ}" fill="url(#g${id})"/>` +
+      half("L", x0, y0, s, PAL.clear, mode, ctx, px, { stickC: t2, markC: "#9aa1ac", smallStick: 8.8 }) + half("R", x0 + 49 * s + g, y0, s, PAL.clear, mode, ctx, px, { stickC: t2, markC: "#9aa1ac", smallStick: 8.8 });
+  }
+  let out = `<defs><clipPath id="ct${id}"><path d="${SQ}"/></clipPath>
+    <linearGradient id="tt${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t1}" stop-opacity="${op(.72, 1)}"/><stop offset="1" stop-color="${t2}" stop-opacity="${op(.9, 1)}"/></linearGradient>
+    <radialGradient id="tl${id}" cx=".3" cy="0" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rim${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient>
+    ${F.inner("it" + id, 0, 2, 2, "#fff", .5)}${F.inner("ib" + id, 0, -2.5, 3, "#000", .5)}${F.blur("b" + id, 3.5)}
+    ${big ? `<filter id="fr${id}" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3.2"/></filter>` : ""}</defs>`;
+  if (big) out += `<path d="${SQ}" transform="translate(0 4)" fill="#05060a" opacity=".55" filter="url(#b${id})"/>`;
+  out += `<g clip-path="url(#ct${id})">${big ? ctx.bd(50, 50, 1.05, "fr" + id) : ""}<path d="${SQ}" fill="url(#tt${id})"/><path d="${SQ}" fill="url(#tl${id})"/></g>`;
+  out += `<path d="${SQ}" fill="#000" filter="url(#it${id})"/><path d="${SQ}" fill="#000" filter="url(#ib${id})"/><path d="${SQ}" fill="none" stroke="url(#rim${id})" stroke-width="1.1"/>`;
+  const s = .55, g = 11, x0 = 50 - (49 * s * 2 + g) / 2, y0 = 50 - 45.5 * s + 2;
+  const cl = PAL.clear, sp = { ...PAL.clear, dd: t2 };
+  out += `<ellipse cx="52" cy="${R2(y0 + 90 * s)}" rx="38" ry="4" fill="#000" opacity=".4" filter="url(#b${id})"/>`;
+  out += rails(x0 + 43 * s, x0 + 49 * s + g + 6 * s, [y0 + 20 * s], 2.6, cl, "mid");
+  out += half("L", x0, y0, s, sp, "mid", ctx, px, { clear: true, stickPal: sp });
+  out += half("R", x0 + 49 * s + g, y0, s, sp, "mid", ctx, px, { clear: true, stickPal: sp });
+  return out;
+}
+
+// ---------- 7. Turned: the X5s in a 3/4 product view, turned on its vertical axis ----------
+function x7(mode, px, ctx, p = SM) {
+  if (mode === "small" && px <= 16) return x1(mode, px, ctx, p);   // 16 px: front-on (Microsoft guidance)
+  const small = mode === "small", big = mode === "big", id = ++uid;
+  const a = 30 * Math.PI / 180, D = 150, T = small ? 9 : 11;
+  const s = small ? .8 : .72, g = small ? 9 : 18, W = 49 * s, x0 = 50 - (2 * W + g) / 2, y0 = 50 - 45.5 * s;
+  const proj = (x, y, z = 0) => { const X = x - 50, Y = y - 50, Xr = X * Math.cos(a) + z * Math.sin(a), Zr = -X * Math.sin(a) + z * Math.cos(a), f = D / (D - Zr); return [50 + Xr * f + 5, 50 + Y * f]; };
+  const scaleAt = (x, y) => { const X = x - 50, f = D / (D + X * Math.sin(a)); return [Math.cos(a) * f, f]; };
+  const halves = [["L", mapper(x0, y0, s, false)], ["R", mapper(x0 + W + g, y0, s, true)]];
+  let out = `<defs><linearGradient id="sw${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.d}" stop-opacity="${big ? .55 : 1}"/><stop offset="1" stop-color="${p.dd}" stop-opacity="${big ? .7 : 1}"/></linearGradient>
+    <linearGradient id="tp${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.s1}"/><stop offset="1" stop-color="${p.s2}"/></linearGradient>${F.blur("b" + id, 3)}</defs>`;
+  if (big) out += `<ellipse cx="50" cy="${R2(y0 + 92 * s)}" rx="44" ry="5" fill="${p.sh}" opacity=".55" filter="url(#b${id})"/>`;
+  // rails behind the gap
+  if (!small) { const [ra, rb] = [proj(x0 + 44 * s, y0 + 20 * s, -T * .6), proj(x0 + W + g + 6 * s, y0 + 20 * s, -T * .6)]; out += `<path d="M${R2(ra[0])} ${R2(ra[1])} L${R2(rb[0])} ${R2(rb[1])}" stroke="${p.d}" stroke-opacity=".7" stroke-width="2.6" stroke-linecap="round"/><path d="M${R2(ra[0])} ${R2(ra[1] - .6)} L${R2(rb[0])} ${R2(rb[1] - .6)}" stroke="#fff" stroke-opacity=".55" stroke-width=".6"/>`; }
+  for (const [side, M] of halves) {
+    // side wall: stacked slices from the back face forward
+    for (let z = -T; z < 0; z += small ? 1.5 : .8) out += `<path d="${xf(HALF, (x, y) => proj(...M(x, y), z))}" fill="url(#sw${id})"/>`;
+    const d = xf(HALF, (x, y) => proj(...M(x, y), 0));
+    if (small) {
+      out += `<path d="${d}" fill="url(#tp${id})"/>`;
+      const [sx, sy] = proj(...M(...(side === "L" ? [23, 25] : [27, 54])), 0), [kx, ky] = scaleAt(...M(...(side === "L" ? [23, 25] : [27, 54])));
+      out += `<ellipse cx="${R2(sx)}" cy="${R2(sy)}" rx="${R2(8.6 * s * kx)}" ry="${R2(8.6 * s * ky)}" fill="#fff"/>`;
+      continue;
+    }
+    out += glassBody({ el: pathEl(d), d, pal: p, mode, ctx, mc: proj(...M(23, 45)), m: 1.22, shadow: false });
+    // controls, drawn flat at the origin and placed with the local scale of the turned face
+    const place = (lx, ly, z, inner) => { const [qx, qy] = proj(...M(lx, ly), z), [kx, ky] = scaleAt(...M(lx, ly)); return `<g transform="translate(${R2(qx)} ${R2(qy)}) scale(${R2(kx)} ${R2(ky)})">${inner(qx, qy, kx, ky)}</g>`; };
+    const wrapCtx = (qx, qy, kx, ky) => big ? { bd: (cx, cy, m, f) => `<g transform="scale(${R2(1 / kx)} ${R2(1 / ky)}) translate(${R2(-qx)} ${R2(-qy)})">${ctx.bd(qx, qy, m, f)}</g>` } : null;
+    if (side === "L") {
+      const a2 = 7.6 * s, w = 2.8 * s;
+      out += place(23, 54, 0, () => `<path d="M${-w} ${-a2}h${2 * w}v${a2 - w}h${a2 - w}v${2 * w}h${w - a2}v${a2 - w}h${-2 * w}v${w - a2}h${w - a2}v${-2 * w}h${a2 - w}z" fill="${p.dd}" fill-opacity=".65" stroke="#fff" stroke-opacity=".5" stroke-width=".5"/>`);
+    } else {
+      out += place(23, 25, 0, () => [[0, -6.6], [6.6, 0], [0, 6.6], [-6.6, 0]].map(([ox, oy]) => `<circle cx="${R2(ox * s)}" cy="${R2(oy * s)}" r="${R2(3.1 * s)}" fill="${p.dd}" fill-opacity=".65" stroke="#fff" stroke-opacity=".5" stroke-width=".4"/><circle cx="${R2((ox - .9) * s)}" cy="${R2((oy - 1) * s)}" r="${R2(.9 * s)}" fill="#fff" fill-opacity=".8"/>`).join(""));
+    }
+    const st = side === "L" ? [23, 25] : [27, 54];
+    // stick shaft stands out of the face toward the viewer, cap on top
+    const [b0x, b0y] = proj(...M(...st), 0), [b1x, b1y] = proj(...M(...st), 5);
+    out += `<path d="M${R2(b0x)} ${R2(b0y)} L${R2(b1x)} ${R2(b1y)}" stroke="${p.dd}" stroke-opacity=".8" stroke-width="${R2(5 * s)}" stroke-linecap="round"/>`;
+    out += place(st[0], st[1], 5, (qx, qy, kx, ky) => capTop({ cx: 0, cy: 0, R: R2(10 * s), n: 30, amp: .3, dish: .6, pal: p, mode, ctx: wrapCtx(qx, qy, kx, ky), shadow: true, solid: true }));
+  }
+  return out;
+}
+
+// ---------- 8. Cradle: the X5s holding a glowing screen (the pad drives the PC) ----------
+function x8(mode, px, ctx, p = SM) {
+  const id = ++uid, big = mode === "big", small = mode === "small", k = px <= 16;
+  const s = small ? .7 : .58, g = small ? 18 : 28, x0 = 50 - (49 * s * 2 + g) / 2, y0 = 50 - 45.5 * s - (small ? 3 : 0), xr = x0 + 49 * s + g;
+  const vio = p === VI, c1 = vio ? "#ffffff" : "#a78bfa", c2 = vio ? "#e9e3ff" : "#6d28d9", c3 = vio ? "#b9a6f7" : "#2e1065", arC = vio ? "#5b21b6" : "#fff";
+  const sx1 = x0 + 47 * s, sx2 = xr + 2 * s, sy1 = y0 + 8 * s, sy2 = y0 + 58 * s;
+  const AR = "M0 0 L0 23 L5.6 17.6 L9.4 26.4 L13.4 24.7 L9.7 16.1 L17 16.1 Z";
+  let out = `<defs><linearGradient id="sc${id}" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></linearGradient>
+    <linearGradient id="gl${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>${F.blur("b" + id, 4)}</defs>`;
+  if (small) {
+    out += `<rect x="${R2(sx1)}" y="${R2(sy1)}" width="${R2(sx2 - sx1)}" height="${R2(sy2 - sy1)}" rx="3" fill="url(#sc${id})"/>`;
+    if (!k) out += `<path d="${AR}" transform="translate(${R2((sx1 + sx2) / 2 - 4)} ${R2((sy1 + sy2) / 2 - 7)}) scale(.55)" fill="${arC}"/>`;
+    return out + half("L", x0, y0, s, p, mode, ctx, px) + half("R", xr, y0, s, p, mode, ctx, px);
+  }
+  if (big) out += `<rect x="${R2(sx1 - 6)}" y="${R2(sy1 - 4)}" width="${R2(sx2 - sx1 + 12)}" height="${R2(sy2 - sy1 + 8)}" rx="8" fill="${vio ? "#fff" : "#8b5cf6"}" opacity="${vio ? .35 : .55}" filter="url(#b${id})"/>`;
+  out += `<rect x="${R2(sx1)}" y="${R2(sy1)}" width="${R2(sx2 - sx1)}" height="${R2(sy2 - sy1)}" rx="3" fill="url(#sc${id})" fill-opacity="${big ? .82 : 1}" stroke="#fff" stroke-opacity=".5" stroke-width=".6"/>`;
+  out += `<path d="${AR}" transform="translate(${R2((sx1 + sx2) / 2 - 3.5)} ${R2((sy1 + sy2) / 2 - 7)}) scale(.55)" fill="${arC}" stroke="${arC}" stroke-width=".6" stroke-linejoin="round"/>`;
+  out += `<path d="M${R2(sx1 + 1)} ${R2(sy1 + 1)} L${R2(sx1 + (sx2 - sx1) * .6)} ${R2(sy1 + 1)} L${R2(sx1 + 1)} ${R2(sy1 + (sy2 - sy1) * .7)} Z" fill="url(#gl${id})"/>`;
+  out += half("L", x0, y0, s, p, mode, ctx, px, { caustic: true }) + half("R", xr, y0, s, p, mode, ctx, px, { caustic: true });
+  return out;
+}
+
+// ================= page =================
+const CONCEPTS = [
+  ["1. Glass X5s", x1, true, "Your whole pad, front-on, in glass. The empty phone gap is the negative space; only the bridge rails show through it."],
+  ["2. Brackets ( )", x2, true, "Just the two grips, as a pair of glass brackets. The offset sticks (left high, right low) are what make it your pad and not any pad."],
+  ["3. One Grip", x3, false, "The left half on its own, with its stick and d-pad: the half under your thumb, as a single chunky glass object."],
+  ["4. Stretch", x4, false, "The halves pulled apart on the telescopic bridge, with chevrons showing the stretch. It's the X5s's party trick."],
+  ["5. Grip G", x5, true, "A G drawn along the outline of an X5s half: flat top, bumper, padded grip bottom. The right stick caps its crossbar."],
+  ["6. Liquid Glass Tile", x6, true, "An iOS 26-style layered icon: clear glass X5s halves on a frosted tile, smoke to match your pad or violet for the brand."],
+  ["7. Turned", x7, false, "A 3/4 product shot: the X5s turned on its axis, so you see each half's glass side wall and the sticks standing off the face. At 16 px it switches to front-on."],
+  ["8. Cradle", x8, true, "Your X5s as you actually use it: grips around a glowing screen, with a pointer on the screen because the pad drives the PC. Violet pad gets a white screen."],
+];
+const PICK = 7;
+const PICK_WHY = "Why this one: it's the one that most looks like your pad. Grips around a screen is the X5s as you hold it, and a screen with a pointer is what Grip does. At 16 px it's still grey grips plus a violet screen, clear on both taskbars, and the smoke version keeps a brand-violet accent. The mode dot sits on the curve of the right grip. Risk: the grips-plus-screen shape is close to a Switch, so the offset sticks and short grips have to stay. Runner-up: 2. Brackets, the most logo-like, at the cost of looking less like your pad.";
+
+let wid = 0;
+function makeCtx2(g, X, Y, S) {
+  return { bd: (cx, cy, m, filt) => `<g filter="url(#${filt})"><g transform="translate(${cx} ${cy}) scale(${m}) translate(${-cx} ${-cy})"><g transform="translate(${R2(-X / S)} ${R2(-Y / S)}) scale(${R2(1 / S)})">${wallShapes(g)}</g></g></g>` };
+}
+function bigSvg(fn, dual) {
+  const g = "wg" + (++wid);
+  let body = "";
+  if (!dual) body = `<g transform="translate(65 20) scale(1.6)">${fn("big", 160, makeCtx2(g, 65, 20, 1.6), SM)}</g>`;
+  else {
+    body = `<g transform="translate(16 30) scale(1.22)">${fn("big", 122, makeCtx2(g, 16, 30, 1.22), SM)}</g><g transform="translate(152 30) scale(1.22)">${fn("big", 122, makeCtx2(g, 152, 30, 1.22), VI)}</g>
+      <text x="77" y="190" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity=".75" font-family="Segoe UI, sans-serif">smoke</text><text x="213" y="190" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity=".75" font-family="Segoe UI, sans-serif">violet</text>`;
+  }
+  return `<svg viewBox="0 0 290 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>${wallDefs(g)}</defs>${wallShapes(g)}${body}</svg>`;
+}
+function icon(fn, px, pal, dot, bg) {
+  const mode = px >= 28 ? "mid" : "small";
+  const d = dot ? `<circle cx="82" cy="82" r="${px <= 16 ? 18 : 15}" fill="${dot}" stroke="${bg}" stroke-width="${px <= 16 ? 8 : 6}"/>` : "";
+  return `<svg width="${px}" height="${px}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" overflow="visible">${fn(mode, px, null, pal)}${d}</svg>`;
+}
+const DOTS = ["#8b5cf6", "#f59e0b", "#14b8a6", "#8a8a8a"];
+const grid = document.getElementById("grid");
+CONCEPTS.forEach(([name, fn, dual, why], i) => {
+  const pick = i === PICK;
+  const sizes = pal => [48, 32, 24, 16].map(px => icon(fn, px, pal)).join("");
+  const row = (pal, lab) => `<div class="row">${dual ? `<span class="lab">${lab}</span>` : ""}<div class="sz d">${sizes(pal)}</div><div class="sz l">${sizes(pal)}</div></div>`;
+  let dots = "";
+  if (pick) {
+    const one = (px, bg, cls) => `<div class="sz ${cls}">${DOTS.map(c => icon(fn, px, SM, c, bg)).join("")}</div>`;
+    dots = `<div class="dots">${one(24, "#202020", "d")}${one(24, "#f3f3f3", "l")}</div><div class="dots">${one(16, "#202020", "d")}${one(16, "#f3f3f3", "l")}</div>
+      <div class="k" style="margin-top:4px">Tray with mode dot, 24 and 16 px: dictation, scaling, pad, paused</div>`;
+  }
+  grid.insertAdjacentHTML("beforeend", `<div class="opt ${pick ? "pick" : ""}"><span class="tag">${pick ? "RECOMMENDED" : ""}</span><div class="name">${name}</div><div class="why">${why}</div>
+    <div class="wall">${bigSvg(fn, dual)}</div>
+    ${row(SM, "smoke")}${dual ? row(VI, "violet") : ""}
+    <div class="bar">${icon(fn, 26, SM)}${dual ? icon(fn, 26, VI) : ""} Grip <small>Mouse Buttons · Gamepad · …</small></div>${dots}${pick ? `<div class="pickwhy">${PICK_WHY}</div>` : ""}</div>`);
+});
+</script>
+</body>
+</html>

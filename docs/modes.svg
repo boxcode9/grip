@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 500" width="1280" height="500" role="img" aria-label="Side button modes: dictation and scaling, picked per app">
+  <title>Side button modes</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#131317"/>
+      <stop offset="1" stop-color="#0E0E11"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B5CF6" stop-opacity="0.20"/>
+      <stop offset="0.5" stop-color="#8B5CF6" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F59E0B" stop-opacity="0.18"/>
+      <stop offset="0.5" stop-color="#F59E0B" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#F59E0B" stop-opacity="0"/>
+    </linearGradient>
+    <symbol id="mic" viewBox="0 0 100 100">
+      <rect x="4" y="4" width="92" height="92" rx="26" fill="currentColor" fill-opacity="0.16"/>
+      <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="39" y="20" width="22" height="40" rx="11"/>
+        <path d="M28 50 a22 22 0 0 0 44 0"/>
+        <path d="M50 72 V82 M39 82 H61"/>
+      </g>
+    </symbol>
+    <symbol id="scale" viewBox="0 0 100 100">
+      <rect x="4" y="4" width="92" height="92" rx="26" fill="currentColor" fill-opacity="0.16"/>
+      <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M30 70 L70 30 M50 28 H72 V50 M28 50 V72 H50"/>
+      </g>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 40 16"><path d="M2 8 H34 M27 2 L35 8 L27 14" fill="none" stroke="#6E6E7A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+
+  <rect width="1280" height="500" rx="24" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="498.5" rx="23.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5"/>
+
+  <g font-family="'Segoe UI Variable Text','Segoe UI',Inter,'Helvetica Neue',Arial,sans-serif" fill="#F0F0F5">
+    <text x="48" y="64" font-size="30" font-weight="700">The side buttons follow the app in front</text>
+    <text x="48" y="96" font-size="19" fill="#A0A0AC">Two modes. Grip picks one per app, and the tray icon wears its colour.</text>
+
+    <!-- Dictation -->
+    <g transform="translate(40 124)">
+      <rect width="584" height="262" rx="20" fill="#17171C" stroke="#2A2A33"/>
+      <rect width="584" height="262" rx="20" fill="url(#violet)"/>
+      <use xlink:href="#mic" href="#mic" x="26" y="22" width="64" height="64" color="#8B5CF6"/>
+      <text x="104" y="56" font-size="28" font-weight="700">Dictation</text>
+      <text x="104" y="84" font-size="17" fill="#A0A0AC">claude.exe and everything else</text>
+
+      <g transform="translate(28 118)">
+        <rect y="4" width="120" height="38" rx="9" fill="#0B0B0E"/>
+        <rect width="120" height="38" rx="9" fill="#2B2B35" stroke="#40404D"/>
+        <text x="60" y="25" font-size="17" text-anchor="middle">Forward</text>
+        <use xlink:href="#arrow" href="#arrow" x="136" y="11" width="40" height="16"/>
+        <text x="192" y="18" font-size="19" font-weight="600">Hold to talk to Hex</text>
+        <text x="192" y="42" font-size="16" fill="#A0A0AC">let go and it pastes; a tap under 0.25 s cancels</text>
+      </g>
+      <g transform="translate(28 186)">
+        <rect y="4" width="120" height="38" rx="9" fill="#0B0B0E"/>
+        <rect width="120" height="38" rx="9" fill="#2B2B35" stroke="#40404D"/>
+        <text x="60" y="25" font-size="17" text-anchor="middle">Back</text>
+        <use xlink:href="#arrow" href="#arrow" x="136" y="11" width="40" height="16"/>
+        <text x="192" y="18" font-size="19" font-weight="600">Enter</text>
+        <text x="192" y="42" font-size="16" fill="#A0A0AC">sends, but only after Hex has finished pasting</text>
+      </g>
+    </g>
+
+    <!-- Scaling -->
+    <g transform="translate(656 124)">
+      <rect width="584" height="262" rx="20" fill="#17171C" stroke="#2A2A33"/>
+      <rect width="584" height="262" rx="20" fill="url(#amber)"/>
+      <use xlink:href="#scale" href="#scale" x="26" y="22" width="64" height="64" color="#F59E0B"/>
+      <text x="104" y="56" font-size="28" font-weight="700">Scaling</text>
+      <text x="104" y="84" font-size="17" fill="#A0A0AC">games: Steam, Epic, GOG, EA, Ubisoft, Xbox folders</text>
+
+      <g transform="translate(28 118)">
+        <rect y="4" width="120" height="38" rx="9" fill="#0B0B0E"/>
+        <rect width="120" height="38" rx="9" fill="#2B2B35" stroke="#40404D"/>
+        <text x="60" y="25" font-size="17" text-anchor="middle">Forward</text>
+        <use xlink:href="#arrow" href="#arrow" x="136" y="11" width="40" height="16"/>
+        <text x="192" y="18" font-size="19" font-weight="600">Ctrl+Alt+S</text>
+        <text x="192" y="42" font-size="16" fill="#A0A0AC">Lossless Scaling on / off</text>
+      </g>
+      <g transform="translate(28 186)">
+        <rect y="4" width="120" height="38" rx="9" fill="#0B0B0E"/>
+        <rect width="120" height="38" rx="9" fill="#2B2B35" stroke="#40404D"/>
+        <text x="60" y="25" font-size="17" text-anchor="middle">Back</text>
+        <use xlink:href="#arrow" href="#arrow" x="136" y="11" width="40" height="16"/>
+        <text x="192" y="18" font-size="19" font-weight="600">Back</text>
+        <text x="192" y="42" font-size="16" fill="#A0A0AC">the button's normal job</text>
+      </g>
+    </g>
+
+    <!-- switching -->
+    <g transform="translate(48 418)" font-size="17">
+      <rect width="84" height="36" rx="8" fill="#2B2B35" stroke="#40404D"/>
+      <text x="42" y="24" text-anchor="middle">Insert</text>
+      <text x="98" y="24" fill="#6E6E7A">or</text>
+      <rect x="126" width="166" height="36" rx="8" fill="#2B2B35" stroke="#40404D"/>
+      <text x="209" y="24" text-anchor="middle">Left + Right click</text>
+      <text x="308" y="24" fill="#A0A0AC">flip the mode for this app, until you switch apps</text>
+
+      <rect x="760" width="176" height="36" rx="8" fill="#2B2B35" stroke="#40404D"/>
+      <text x="848" y="24" text-anchor="middle">Ctrl+Shift+Insert</text>
+      <text x="952" y="24" fill="#A0A0AC">keep it for this app</text>
+    </g>
+  </g>
+</svg>

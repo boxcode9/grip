@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Octo logo: glass, 3D (mockup)</title>
+<style>
+  :root { --bg:#16171d; --card:#1f2129; --line:rgba(255,255,255,.09); --t1:#f2f2f5; --t2:rgba(242,242,245,.6); --blue:#0a84ff; }
+  body { margin:0; background:var(--bg); color:var(--t1); font:14px/1.45 "Segoe UI Variable Text","Segoe UI",sans-serif; padding:28px 32px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:30px 0 4px; }
+  p { margin:4px 0 10px; color:var(--t2); max-width:900px; }
+  .opts { display:flex; gap:18px; flex-wrap:wrap; }
+  .opt { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; width:400px; }
+  .opt.pick { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue) inset; }
+  .opt .name { font-size:16px; font-weight:600; }
+  .opt .tag { float:right; font-size:11px; color:var(--blue); font-weight:600; }
+  .opt .why { color:var(--t2); font-size:12.5px; margin:4px 0 12px; }
+  /* a busy backdrop, so you can see the glass is see-through */
+  .wall { height:250px; border-radius:12px; display:grid; place-items:center; position:relative; overflow:hidden;
+          background:
+            radial-gradient(circle at 18% 30%, #ff6b6b 0 38px, transparent 39px),
+            radial-gradient(circle at 80% 72%, #ffd166 0 46px, transparent 47px),
+            linear-gradient(115deg, transparent 0 46%, #06d6a0 46% 54%, transparent 54%),
+            linear-gradient(160deg, #1b2a4a, #3a1f4f 60%, #0f3d3e); }
+  .light { background:linear-gradient(160deg,#f4f4f7,#e3e5ea); }
+  .sizes { display:flex; align-items:flex-end; gap:14px; margin-top:12px; padding:12px; border-radius:12px; }
+  .sizes.dark { background:#202020; } .sizes.lightbar { background:#f3f3f3; }
+  .sizes span { font-size:10px; color:var(--t2); display:block; text-align:center; margin-top:3px; }
+  .lightbar span { color:#666; }
+  .ctx { display:flex; gap:12px; margin-top:12px; flex-wrap:wrap; }
+  .topbar { flex:1; min-width:180px; height:44px; border-radius:10px; background:rgba(255,255,255,.06); display:flex; align-items:center; gap:9px; padding:0 12px; font-weight:600; }
+  .topbar .tabs { margin-left:auto; font-weight:400; font-size:12px; color:var(--t2); }
+  .tray { height:44px; border-radius:10px; background:#1c1c1c; display:flex; align-items:center; gap:10px; padding:0 12px; font-size:12px; color:#ddd; }
+  .tray.l { background:#eeeeee; color:#222; }
+  .ic { position:relative; display:inline-block; line-height:0; }
+  .ic i { position:absolute; right:-1px; bottom:-1px; width:6px; height:6px; border-radius:50%; box-shadow:0 0 0 1.5px #1c1c1c; }
+  .tray.l .ic i { box-shadow:0 0 0 1.5px #eee; }
+  .note { color:var(--t2); font-size:12.5px; }
+  .now { display:flex; gap:16px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px; width:max-content; }
+  .now img { image-rendering:auto; }
+  .flat { display:inline-block; }
+</style>
+</head>
+<body>
+<h1>Octo logo: one glass octopus, everywhere</h1>
+<p>Today Settings shows a violet glass box with a white octopus in it, and the tray shows a flat white octopus. Below are three 3D glass versions. Whichever you pick replaces <b>both</b>: the tray icon, the Settings top bar, the taskbar/Alt+Tab icon and the popup chip.</p>
+
+<h2>Today</h2>
+<div class="now">
+  <span class="note">Settings:</span><span id="nowSettings"></span>
+  <span class="note" style="margin-left:18px">Tray:</span><span id="nowTray"></span>
+</div>
+
+<h2>Options</h2>
+<div class="opts" id="opts"></div>
+
+<h2>How the mode shows in the tray</h2>
+<p>The octopus stays the same violet glass in every mode, so it always reads as Octo. The mode is the small dot (violet = dictation, amber = scaling, teal = pad). When Octo is paused the glass turns grey and the eyes close. Shown with my pick:</p>
+<div class="ctx" id="modes"></div>
+
+<script>
+// Octopus geometry (the same as brand/octo.svg): head + four arms, in a 100 x 100 box
+const ARMS = ["M31 58 C22 73 10 79 7 67","M42 64 C40 79 34 90 25 89","M58 64 C60 79 66 90 75 89","M69 58 C78 73 90 79 93 67"];
+let uid = 0;
+function shape(fill, extra) {
+  return `<g ${extra||""}><g fill="none" stroke="${fill}" stroke-width="12" stroke-linecap="round">${ARMS.map(d=>`<path d="${d}"/>`).join("")}</g>` +
+         `<ellipse cx="50" cy="38" rx="31" ry="30" fill="${fill}"/></g>`;
+}
+function eyes(closed, small) {
+  if (closed) return `<g stroke="#1e1b2e" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M33 45 q6 4 12 0"/><path d="M55 45 q6 4 12 0"/></g>`;
+  const ball = (x) => `<circle cx="${x}" cy="44" r="7" fill="url(#eye${uid})"/><circle cx="${x}" cy="46" r="3.3" fill="#1e1b2e"/>` +
+                      (small ? "" : `<circle cx="${x-1.6}" cy="44.4" r="1.2" fill="#fff"/>`);
+  return ball(39) + ball(61);
+}
+// hue: [light, mid, deep] of the glass; grey when paused
+const VIOLET = ["#d9c8ff","#8b5cf6","#4c1d95"], GREY = ["#e4e4e7","#8e8e96","#3f3f46"];
+
+// A - the octopus itself is a piece of tinted glass
+function optA(px, hue, closed) {
+  const id = ++uid, small = px < 28, h = hue||VIOLET;
+  const blur = small ? 1.6 : 2.6;
+  return `<svg width="${px}" height="${px}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>
+    <linearGradient id="body${id}" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="${h[0]}" stop-opacity="${small?.95:.78}"/><stop offset=".55" stop-color="${h[1]}" stop-opacity="${small?.95:.62}"/><stop offset="1" stop-color="${h[2]}" stop-opacity="${small?1:.88}"/></linearGradient>
+    <radialGradient id="eye${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d8d4e8"/></radialGradient>
+    <filter id="f${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="${blur}" result="b"/>
+      <feSpecularLighting in="b" surfaceScale="${small?4:7}" specularConstant="1.25" specularExponent="${small?14:30}" lighting-color="#fff" result="s"><fePointLight x="18" y="-30" z="${small?90:70}"/></feSpecularLighting>
+      <feComposite in="s" in2="SourceAlpha" operator="in" result="si"/>
+      <feOffset in="SourceAlpha" dy="-4" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="edge"/>
+      <feGaussianBlur in="edge" stdDeviation="2.2" result="eb"/><feFlood flood-color="${h[2]}" flood-opacity=".9"/><feComposite in2="eb" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="shade"/>
+      <feMorphology in="SourceAlpha" operator="erode" radius="1.3" result="er"/><feComposite in="SourceAlpha" in2="er" operator="out" result="rim"/>
+      <feFlood flood-color="#fff" flood-opacity="${small?.35:.55}"/><feComposite in2="rim" operator="in" result="rimc"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="rimc"/><feMergeNode in="si"/></feMerge>
+    </filter>
+    <filter id="d${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  ${small ? "" : `<ellipse cx="52" cy="95" rx="34" ry="4.5" fill="${h[2]}" opacity=".45" filter="url(#d${id})"/>`}
+  <g transform="translate(0 -2)">${shape(`url(#body${id})`, `filter="url(#f${id})"`)}
+  ${small ? "" : `<path d="M30 22 Q42 10 60 12" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>`}
+  ${eyes(closed, small)}</g></svg>`;
+}
+
+// B - a clear glass marble with the violet octopus inside it
+function optB(px, hue, closed) {
+  const id = ++uid, small = px < 28, h = hue||VIOLET;
+  return `<svg width="${px}" height="${px}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>
+    <radialGradient id="orb${id}" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".6" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="${h[1]}" stop-opacity=".45"/></radialGradient>
+    <linearGradient id="oc${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h[0]}"/><stop offset="1" stop-color="${h[1]}"/></linearGradient>
+    <radialGradient id="eye${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d8d4e8"/></radialGradient>
+    <linearGradient id="hl${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="d${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
+  </defs>
+  ${small ? "" : `<ellipse cx="50" cy="95" rx="30" ry="4" fill="${h[2]}" opacity=".5" filter="url(#d${id})"/>`}
+  <circle cx="50" cy="49" r="45" fill="url(#orb${id})" stroke="#fff" stroke-opacity="${small?.5:.38}" stroke-width="${small?3:1.6}"/>
+  <g transform="translate(19 20) scale(.62)">${shape(`url(#oc${id})`)}${eyes(closed, true)}</g>
+  <ellipse cx="40" cy="20" rx="24" ry="11" fill="url(#hl${id})" transform="rotate(-18 40 20)"/>
+  ${small ? "" : `<path d="M22 72 Q50 94 80 70" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/>`}
+  </svg>`;
+}
+
+// C - solid violet candy glass: deep colour, strong gloss, like a glass figurine
+function optC(px, hue, closed) {
+  const id = ++uid, small = px < 28, h = hue||VIOLET;
+  return `<svg width="${px}" height="${px}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>
+    <radialGradient id="body${id}" cx=".38" cy=".25" r=".9"><stop offset="0" stop-color="${h[0]}"/><stop offset=".45" stop-color="${h[1]}"/><stop offset="1" stop-color="${h[2]}"/></radialGradient>
+    <radialGradient id="eye${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d8d4e8"/></radialGradient>
+    <filter id="f${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="${small?1.5:3}" result="b"/>
+      <feSpecularLighting in="b" surfaceScale="${small?5:9}" specularConstant="1.5" specularExponent="${small?16:40}" lighting-color="#fff" result="s"><fePointLight x="20" y="-25" z="60"/></feSpecularLighting>
+      <feComposite in="s" in2="SourceAlpha" operator="in" result="si"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="si"/></feMerge>
+    </filter>
+    <filter id="d${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  ${small ? "" : `<ellipse cx="52" cy="95" rx="34" ry="4.5" fill="${h[1]}" opacity=".6" filter="url(#d${id})"/>`}
+  <g transform="translate(0 -2)">${shape(`url(#body${id})`, `filter="url(#f${id})"`)}${eyes(closed, small)}</g></svg>`;
+}
+
+// today's logos, roughly: the violet box with a white octopus; the flat white tray octopus
+function nowSettings(px) {
+  const id = ++uid;
+  return `<svg width="${px}" height="${px}" viewBox="0 0 100 100"><defs><linearGradient id="nb${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>
+    <rect x="4" y="4" width="92" height="92" rx="30" fill="url(#nb${id})"/><g transform="translate(17 17) scale(.66)">${shape("#fff")}<circle cx="39" cy="46" r="4" fill="#6d28d9"/><circle cx="61" cy="46" r="4" fill="#6d28d9"/></g></svg>`;
+}
+function nowTray(px) { return `<svg width="${px}" height="${px}" viewBox="0 0 100 100"><g transform="translate(0 -2)">${shape("#fff")}<circle cx="39" cy="46" r="5" fill="#1c1c1c"/><circle cx="61" cy="46" r="5" fill="#1c1c1c"/></g></svg>`; }
+document.getElementById("nowSettings").innerHTML = nowSettings(48);
+document.getElementById("nowTray").innerHTML = `<span style="background:#1c1c1c;padding:8px;border-radius:8px;display:inline-block;line-height:0">${nowTray(24)}</span>`;
+
+const OPTS = [
+  ["A", "Glass Octopus", true, optA, "The octopus itself is a piece of violet glass: see-through, lit from the top left, a bright rim, glossy eyes, a soft violet shadow under it. No box. My pick: one clear shape that still reads at 16 px."],
+  ["B", "Glass Marble", false, optB, "A clear glass marble with the violet octopus floating inside. The most obviously glass, but at 16 px the octopus inside gets tiny."],
+  ["C", "Candy Glass", false, optC, "A solid violet glass figurine: deep colour, strong gloss. The most 3D, but less see-through, so it reads less like glass."],
+];
+const box = document.getElementById("opts");
+for (const [k, name, pick, fn, why] of OPTS) {
+  const sizes = [256, 64, 48, 32, 24, 20, 16];
+  box.insertAdjacentHTML("beforeend", `<div class="opt ${pick?"pick":""}">
+    <span class="tag">${pick?"RECOMMENDED":""}</span><div class="name">${k}. ${name}</div><div class="why">${why}</div>
+    <div class="wall">${fn(200)}</div>
+    <div class="sizes dark">${[64,48,32,24,20,16].map(s=>`<div>${fn(s)}<span>${s}</span></div>`).join("")}</div>
+    <div class="sizes lightbar">${[64,48,32,24,20,16].map(s=>`<div>${fn(s)}<span>${s}</span></div>`).join("")}</div>
+    <div class="ctx">
+      <div class="topbar">${fn(28)} Octo <span class="tabs">Mouse Buttons · Gamepad · …</span></div>
+    </div>
+    <div class="ctx">
+      <div class="tray">Tray ${fn(16)} <span class="note" style="font-size:10px">100%</span> ${fn(24)} <span class="note" style="font-size:10px">150%</span></div>
+      <div class="tray l">${fn(16)} ${fn(24)}</div>
+    </div>
+  </div>`);
+}
+const modes = document.getElementById("modes");
+const M = [["Dictation","#8b5cf6",false],["Scaling","#f59e0b",false],["Pad mouse on","#14b8a6",false],["Paused",null,true]];
+for (const [label, dot, paused] of M) {
+  const ic = (px) => `<span class="ic">${optA(px, paused?GREY:VIOLET, paused)}${dot?`<i style="background:${dot}"></i>`:""}</span>`;
+  modes.insertAdjacentHTML("beforeend", `<div class="tray">${ic(16)} ${ic(24)} <span>${label}</span></div><div class="tray l">${ic(16)} ${ic(24)}</div>`);
+}
+</script>
+</body>
+</html>

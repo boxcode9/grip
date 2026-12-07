@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grip logo: glass, 3D (mockup)</title>
+<style>
+  :root { --bg:#16171d; --card:#1f2129; --line:rgba(255,255,255,.09); --t1:#f2f2f5; --t2:rgba(242,242,245,.6); --blue:#0a84ff; }
+  body { margin:0; background:var(--bg); color:var(--t1); font:14px/1.45 "Segoe UI Variable Text","Segoe UI",sans-serif; padding:24px 28px 50px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  p { margin:4px 0 14px; color:var(--t2); max-width:1000px; }
+  .grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; max-width:1260px; }
+  .opt { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
+  .opt.pick { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue) inset; }
+  .opt .name { font-size:15px; font-weight:600; }
+  .opt .tag { float:right; font-size:11px; color:var(--blue); font-weight:600; }
+  .opt .why { color:var(--t2); font-size:12.5px; margin:3px 0 10px; min-height:38px; }
+  .wall { height:200px; border-radius:12px; display:grid; place-items:center; overflow:hidden;
+          background:
+            radial-gradient(circle at 18% 30%, #ff6b6b 0 34px, transparent 35px),
+            radial-gradient(circle at 82% 74%, #ffd166 0 40px, transparent 41px),
+            linear-gradient(115deg, transparent 0 46%, #06d6a0 46% 54%, transparent 54%),
+            linear-gradient(160deg, #1b2a4a, #3a1f4f 60%, #0f3d3e); }
+  .row { display:flex; gap:8px; margin-top:8px; }
+  .sz { flex:1; display:flex; align-items:center; justify-content:space-around; height:56px; border-radius:10px; }
+  .sz.d { background:#202020; } .sz.l { background:#f3f3f3; }
+  .k { font-size:10px; color:var(--t2); } .sz.l .k { color:#777; }
+  .bar { margin-top:8px; height:40px; border-radius:10px; background:rgba(255,255,255,.06); display:flex; align-items:center; gap:9px; padding:0 12px; font-weight:600; font-size:15px; }
+  .bar small { margin-left:auto; font-weight:400; color:var(--t2); font-size:11.5px; }
+</style>
+</head>
+<body>
+<h1>Grip: six glass logos</h1>
+<p>Each is shown big over a busy background (so you can see it's glass), at 32 / 24 / 16 px on a dark and a light taskbar, and in the Settings top bar with the new name. The one you pick becomes the tray icon, the Settings logo, the taskbar icon and the popup chip, the same everywhere. The colour stays violet for now; it can change too.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+let uid = 0;
+const svg = (px, body) => `<svg width="${px}" height="${px}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+const SQ = "M50 3 C88 3 97 12 97 50 C97 88 88 97 50 97 C12 97 3 88 3 50 C3 12 12 3 50 3 Z";
+const PAD = "M24 30 C33 25 67 25 76 30 C87 36 95 58 94 71 C93 82 83 85 77 78 L69 68 C63 64 37 64 31 68 L23 78 C17 85 7 82 6 71 C5 58 13 36 24 30 Z";
+const soft = (id, d) => `<filter id="${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${d}"/></filter>`;
+// glass edge: specular from the top left, a bright rim, a coloured lower edge
+function glass(id, o) {
+  return `<filter id="${id}" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="${o.blur}" result="b"/>
+    <feSpecularLighting in="b" surfaceScale="${o.scale}" specularConstant="${o.spec||1.3}" specularExponent="${o.exp}" lighting-color="#fff" result="s"><fePointLight x="15" y="-35" z="${o.z||68}"/></feSpecularLighting>
+    <feComposite in="s" in2="SourceAlpha" operator="in" result="si"/>
+    <feMorphology in="SourceAlpha" operator="erode" radius="${o.rimW}" result="er"/><feComposite in="SourceAlpha" in2="er" operator="out" result="rim"/>
+    <feFlood flood-color="${o.rimC||"#fff"}" flood-opacity="${o.rim}"/><feComposite in2="rim" operator="in" result="rimc"/>
+    <feMorphology in="SourceAlpha" operator="erode" radius="${o.edgeW||3.5}" result="er2"/><feComposite in="SourceAlpha" in2="er2" operator="out" result="band"/>
+    <feGaussianBlur in="band" stdDeviation="1.6" result="bb"/><feOffset in="bb" dy="1.5" result="bbo"/>
+    <feFlood flood-color="${o.edgeC||"#000"}" flood-opacity="${o.edge||0}"/><feComposite in2="bbo" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="edge"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="edge"/><feMergeNode in="rimc"/><feMergeNode in="si"/></feMerge></filter>`;
+}
+// the pad's face: two sticks, a d-pad and four buttons (fewer at small sizes)
+function face(sm, ink, stick) {
+  if (sm) return `<circle cx="34" cy="45" r="7" fill="${stick}"/><circle cx="62" cy="55" r="7" fill="${stick}"/>`;
+  return `<circle cx="33" cy="44" r="8.5" fill="${stick}"/><circle cx="33" cy="44" r="4.2" fill="${ink}" opacity=".35"/>
+    <circle cx="61" cy="56" r="8.5" fill="${stick}"/><circle cx="61" cy="56" r="4.2" fill="${ink}" opacity=".35"/>
+    <path d="M39 55 h6 v-5 h4 v5 h6 v4 h-6 v5 h-4 v-5 h-6 z" transform="translate(-9 0)" fill="${ink}" opacity=".55"/>
+    ${[[68,38],[74,44],[62,44],[68,50]].map(([x,y])=>`<circle cx="${x+2}" cy="${y-3}" r="2.8" fill="${ink}" opacity=".6"/>`).join("")}`;
+}
+
+// A - a clear glass gamepad, violet light inside
+function gA(px) {
+  const id = ++uid, sm = px < 28;
+  return svg(px, `<defs><linearGradient id="g${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#ede9fe" stop-opacity="${sm?.9:.42}"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="${sm?.95:.5}"/></linearGradient>
+    ${glass("f"+id, {blur:sm?1.3:2.4, scale:sm?3:7, exp:sm?12:30, rimW:sm?1.6:1.4, rim:.9, edgeC:"#4c1d95", edge:.7})}${soft("s"+id, 4.5)}</defs>
+    ${sm ? "" : `<ellipse cx="50" cy="92" rx="34" ry="4" fill="#8b5cf6" opacity=".6" filter="url(#s${id})"/>`}
+    <path d="${PAD}" fill="url(#g${id})" filter="url(#f${id})"/>${face(sm, "#2e1065", sm ? "#2e1065" : "rgba(255,255,255,.75)")}`);
+}
+
+// B - iOS 26 style app icon: violet tile, clear glass gamepad standing on it
+function gB(px) {
+  const id = ++uid, sm = px < 28;
+  return svg(px, `<defs>
+    <linearGradient id="t${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#3b0ca3"/></linearGradient>
+    <radialGradient id="th${id}" cx=".3" cy="0" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${sm?.92:.45}"/><stop offset="1" stop-color="#fff" stop-opacity="${sm?.8:.18}"/></linearGradient>
+    ${glass("f"+id, {blur:sm?1.3:2.4, scale:sm?3:6, exp:sm?12:28, rimW:1.4, rim:sm?.5:.9, edgeC:"#2e1065", edge:.5})}${soft("s"+id, 3)}</defs>
+    <path d="${SQ}" fill="url(#t${id})"/><path d="${SQ}" fill="url(#th${id})"/><path d="${SQ}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/>
+    <g transform="translate(13 16) scale(.74)">${sm ? "" : `<path d="${PAD}" transform="translate(2 5)" fill="#1a0640" opacity=".45" filter="url(#s${id})"/>`}
+    <path d="${PAD}" fill="url(#g${id})" filter="url(#f${id})"/>${face(sm, "#3b0ca3", sm ? "#3b0ca3" : "rgba(76,29,149,.55)")}</g>`);
+}
+
+// C - a thick glass "G" whose bar ends in a thumbstick
+function gC(px) {
+  const id = ++uid, sm = px < 28;
+  const G = `<path d="M71 26 A31 31 0 1 0 81 52 L58 52" fill="none" stroke="url(#g${id})" stroke-width="${sm?17:15}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return svg(px, `<defs><linearGradient id="g${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#ddd6fe" stop-opacity="${sm?1:.8}"/><stop offset=".5" stop-color="#8b5cf6" stop-opacity="${sm?1:.7}"/><stop offset="1" stop-color="#4c1d95" stop-opacity="${sm?1:.9}"/></linearGradient>
+    <radialGradient id="k${id}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c4b5fd"/></radialGradient>
+    ${glass("f"+id, {blur:sm?1.3:2.4, scale:sm?3:7, exp:sm?12:30, rimW:1.4, rim:.85, edgeC:"#2e1065", edge:.6})}${soft("s"+id, 4.5)}</defs>
+    ${sm ? "" : `<ellipse cx="50" cy="93" rx="32" ry="4" fill="#8b5cf6" opacity=".6" filter="url(#s${id})"/>`}
+    <g filter="url(#f${id})">${G}</g>
+    <circle cx="56" cy="52" r="${sm?10:11}" fill="url(#k${id})" stroke="#4c1d95" stroke-opacity=".5" stroke-width="1.5"/>
+    ${sm ? "" : `<circle cx="56" cy="52" r="5.5" fill="none" stroke="#7c3aed" stroke-opacity=".45" stroke-width="1.5"/><circle cx="53" cy="48.5" r="2.2" fill="#fff"/>`}`);
+}
+
+// D - a glass thumbstick seen from above: the cap your thumb grips, with its ridged rim
+function gD(px) {
+  const id = ++uid, sm = px < 28;
+  const ridges = sm ? "" : Array.from({length:36}, (_, i) => { const a = i * Math.PI * 2 / 36, c = Math.cos(a), s = Math.sin(a);
+    return `<line x1="${50+36*c}" y1="${50+36*s}" x2="${50+43*c}" y2="${50+43*s}" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round"/>`; }).join("");
+  return svg(px, `<defs>
+    <radialGradient id="g${id}" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#ddd6fe" stop-opacity="${sm?1:.75}"/><stop offset=".55" stop-color="#8b5cf6" stop-opacity="${sm?1:.62}"/><stop offset="1" stop-color="#3b0ca3" stop-opacity="${sm?1:.9}"/></radialGradient>
+    <radialGradient id="dish${id}" cx=".6" cy=".7" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".7" stop-color="#2e1065" stop-opacity=".25"/><stop offset="1" stop-color="#2e1065" stop-opacity=".55"/></radialGradient>
+    ${glass("f"+id, {blur:sm?1.4:3, scale:sm?3:8, exp:sm?12:34, rimW:1.5, rim:.9, edgeC:"#2e1065", edge:.6})}${soft("s"+id, 5)}</defs>
+    ${sm ? "" : `<ellipse cx="52" cy="94" rx="30" ry="4" fill="#8b5cf6" opacity=".6" filter="url(#s${id})"/>`}
+    <circle cx="50" cy="50" r="45" fill="url(#g${id})" filter="url(#f${id})"/>${ridges}
+    <circle cx="50" cy="50" r="${sm?18:27}" fill="url(#dish${id})" stroke="#fff" stroke-opacity="${sm?.85:.5}" stroke-width="${sm?4:1.6}"/>`);
+}
+
+// E - a frosted glass tile with a glossy violet G on it
+function gE(px) {
+  const id = ++uid, sm = px < 28;
+  return svg(px, `<defs>
+    <linearGradient id="t${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
+    <radialGradient id="o${id}" cx=".38" cy=".22" r=".9"><stop offset="0" stop-color="#c4b5fd"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4c1d95"/></radialGradient>
+    <linearGradient id="hl${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    ${glass("f"+id, {blur:sm?1.2:2.4, scale:sm?3:7, exp:sm?12:32, z:60, rimW:1, rim:.35})}${soft("s"+id, 3)}</defs>
+    <path d="${SQ}" fill="url(#t${id})" stroke="${sm?"#8b5cf6":"#fff"}" stroke-opacity="${sm?.6:.7}" stroke-width="${sm?4:1.8}"/>
+    ${sm ? "" : `<path d="M14 10 C30 5 70 5 86 10 C84 22 16 22 14 10 Z" fill="url(#hl${id})"/>`}
+    <g transform="translate(16 16) scale(.68)">
+      ${sm ? "" : `<path d="M71 26 A31 31 0 1 0 81 52 L58 52" transform="translate(2 6)" fill="none" stroke="#2e1065" stroke-opacity=".35" stroke-width="16" stroke-linecap="round" filter="url(#s${id})"/>`}
+      <g filter="url(#f${id})"><path d="M71 26 A31 31 0 1 0 81 52 L58 52" fill="none" stroke="url(#o${id})" stroke-width="${sm?20:16}" stroke-linecap="round" stroke-linejoin="round"/></g></g>`);
+}
+
+// F - the pad's two handles only, as one glass loop: an abstract grip
+function gF(px) {
+  const id = ++uid, sm = px < 28;
+  const LOOP = "M20 64 C10 64 8 46 16 36 C22 28 34 27 50 27 C66 27 78 28 84 36 C92 46 90 64 80 64 C72 64 68 52 50 52 C32 52 28 64 20 64 Z";
+  return svg(px, `<defs><linearGradient id="g${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#ddd6fe" stop-opacity="${sm?1:.75}"/><stop offset=".5" stop-color="#8b5cf6" stop-opacity="${sm?1:.62}"/><stop offset="1" stop-color="#4c1d95" stop-opacity="${sm?1:.9}"/></linearGradient>
+    ${glass("f"+id, {blur:sm?1.3:2.6, scale:sm?3:8, exp:sm?12:32, rimW:1.4, rim:.9, edgeC:"#2e1065", edge:.6})}${soft("s"+id, 4.5)}</defs>
+    ${sm ? "" : `<ellipse cx="50" cy="84" rx="34" ry="4" fill="#8b5cf6" opacity=".6" filter="url(#s${id})"/>`}
+    <g transform="translate(0 6)"><path d="${LOOP}" fill="url(#g${id})" filter="url(#f${id})"/>
+    <circle cx="33" cy="40" r="${sm?6:5.5}" fill="#fff" opacity="${sm?.95:.85}"/><circle cx="67" cy="40" r="${sm?6:5.5}" fill="#fff" opacity="${sm?.95:.85}"/></g>`);
+}
+
+const V = [
+  ["A. Glass Gamepad", gA, false, "A clear glass controller with violet light inside: sticks, d-pad and buttons. Says what Grip does at a glance."],
+  ["B. Liquid Glass App Icon", gB, true, "Apple's iOS 26 icon style: a violet tile with a clear glass controller standing on it. The clearest at 16 px on both taskbars. My pick."],
+  ["C. Glass G + Thumbstick", gC, false, "A thick glass G whose bar ends in a thumbstick cap. A monogram: the name and the pad in one mark."],
+  ["D. Thumbstick Cap", gD, false, "The glass stick your thumb grips, from above, with its ridged rim. The simplest shape; reads as a dot-in-a-ring at 16 px."],
+  ["E. Glass Tile, Violet G", gE, false, "A frosted clear glass tile with a glossy violet G. Calm and Apple-like, letter-only."],
+  ["F. Abstract Grip", gF, false, "Just the controller's two handles as one glass loop. The most minimal and logo-like, less literal."],
+];
+const grid = document.getElementById("grid");
+for (const [name, fn, pick, why] of V) {
+  grid.insertAdjacentHTML("beforeend", `<div class="opt ${pick?"pick":""}"><span class="tag">${pick?"RECOMMENDED":""}</span><div class="name">${name}</div><div class="why">${why}</div>
+    <div class="wall">${fn(160)}</div>
+    <div class="row"><div class="sz d">${fn(32)}${fn(24)}${fn(16)}<span class="k">tray</span></div><div class="sz l">${fn(32)}${fn(24)}${fn(16)}<span class="k">tray</span></div></div>
+    <div class="bar">${fn(26)} Grip <small>Mouse Buttons · Gamepad · …</small></div></div>`);
+}
+</script>
+</body>
+</html>
