@@ -6,9 +6,14 @@
 //   2. the UI thread's continuous execution state, as before.
 //   3. a heartbeat every 30 s that resets Windows' idle timers (works from any thread), in case the
 //      first two were dropped by something else in the process.
+// 12-08: the holds stop Windows sleeping, but not a script that shuts the PC down after an hour without
+// input (H9's AutoShutdown-IdleCheck, which only knew PowerToys Awake). So the resident app also publishes
+// its hold as HKCU\Software\Octo "KeepAwake" (DWORD 1 = held, 0 = not) for such scripts. A reader must
+// also check that Octo.exe is running: a crash leaves the last value behind.
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
+using Microsoft.Win32;
 
 static class Awake
 {
@@ -27,6 +32,12 @@ static class Awake
     [DllImport("kernel32.dll", SetLastError = true)] static extern bool PowerClearRequest(IntPtr h, int type);
     const int DisplayRequired = 0, SystemRequired = 1;
     internal const int BeatMs = 30000;
+    public const string StateValue = "KeepAwake";
+
+    /// Only the resident app publishes (the self-test and --settings never touch the live value).
+    internal static bool Publish;
+    internal static string StateKey = @"Software\Octo";
+    static int shown = -1;
 
     static readonly object gate = new object();
     static bool user, couch, applied;
@@ -46,9 +57,16 @@ static class Awake
     internal static bool RequestHeld { get { lock (gate) return displayHeld && systemHeld; } }
     internal static int Beats { get { return beats; } }
 
+    /// On exit: release every hold and publish 0, so nothing reads a stale "on".
+    public static void Exit() { user = false; couch = false; Apply(); }
+
+    /// Selftest: publish to another key from a clean slate.
+    internal static void UseStateKey(string key) { lock (gate) { StateKey = key; shown = -1; } }
+
     static void Apply()
     {
         bool on = On;
+        PublishState(on);              // also at start-up, when nothing else changes: clears a crashed run's 1
         if (on == applied) return;
         applied = on;
         string how;
@@ -60,6 +78,22 @@ static class Awake
         try { SetThreadExecutionState(on ? ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED : ES_CONTINUOUS); } catch (Exception fx) { Fault.Note("keep awake", fx); }
         Heartbeat(on);
         Log.Write("awake", on ? "keeping the PC awake" + (couch ? " (couch mode)" : "") + " - " + how : "normal sleep allowed again - " + how);
+    }
+
+    static void PublishState(bool on)
+    {
+        if (!Publish) return;
+        lock (gate)
+        {
+            int v = on ? 1 : 0;
+            if (v == shown) return;
+            try
+            {
+                using (var k = Registry.CurrentUser.CreateSubKey(StateKey)) k.SetValue(StateValue, v, RegistryValueKind.DWord);
+                shown = v;
+            }
+            catch (Exception fx) { Fault.Note("keep awake state", fx); }
+        }
     }
 
     // gate held

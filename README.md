@@ -8,7 +8,7 @@
   <img alt="C# 5, in-box compiler" src="https://img.shields.io/badge/C%23%205-in--box%20csc-1B1B21?style=for-the-badge">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-14B8A6?style=for-the-badge">
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1B1B21?style=for-the-badge">
-  <img alt="Self-test" src="https://img.shields.io/badge/self--test-1204%20passing-4ADE80?style=for-the-badge">
+  <img alt="Self-test" src="https://img.shields.io/badge/self--test-1206%20passing-4ADE80?style=for-the-badge">
 </p>
 
 <p align="center">
@@ -200,7 +200,7 @@ Default rules: `claude.exe` gets dictation; anything run from a game library fol
 |---|---|
 | **Quick menu** | **Hold View** (about 0.35 s), point the **right stick** at a slot, let go of View to run it. A quick View press is still Task View. Default slots, clockwise from the top: Screenshot, Record clip, Lossless Scaling, Mute mics, Close window, Show desktop, Switch window, Couch mode |
 | **Couch mode** | **Double-tap Guide**, the quick menu, or the tray. It starts or focuses Playnite Fullscreen and keeps the PC awake; doing it again closes Playnite Fullscreen. Quit Playnite yourself and couch mode turns off on its own |
-| **Keep the PC awake** | A tray switch, saved as `[general] keep_awake`. Replaces PowerToys Awake |
+| **Keep the PC awake** | A tray switch, saved as `[general] keep_awake`. Replaces PowerToys Awake. It stops Windows sleeping; for your own scripts (an idle auto-shutdown, say) Grip also publishes it as `HKCU\Software\Octo` `KeepAwake` = 1 while it holds (couch mode too) and 0 otherwise. Check that `Octo.exe` is running as well |
 | **Mute all mics** | Tray, quick menu, or the optional hotkey `[general] mute_key`. Mutes every active microphone, or unmutes them all if they're already muted |
 | **Lossless Scaling indicator** | The tray header and tooltip show "LS on", with a short popup when it changes |
 

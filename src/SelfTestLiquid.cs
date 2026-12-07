@@ -433,8 +433,35 @@ static partial class SelfTest
             Check("keep awake: on holds a power request of Octo's own for the display and the system (not only the thread's execution state); off releases it",
                   off0 && on && held && off1, "off " + off0 + " on " + on + " held " + held + " released " + off1);
             Check("keep awake: the idle timers are also reset on a heartbeat well inside the shortest sleep timeout", Awake.BeatMs >= 5000 && Awake.BeatMs <= 45000, Awake.BeatMs.ToString());
+            // 12-08: the hold is published for idle-shutdown scripts (a test key, never the live one)
+            const string TestKey = @"Software\Octo-SelfTest-Awake";
+            Check("keep awake: the self-test never publishes to the live key unless asked", !Awake.Publish, null);
+            Awake.Publish = true;
+            Awake.UseStateKey(TestKey);
+            Awake.SetUser(false);
+            object v0 = R12AwakeValue(TestKey);
+            Awake.SetUser(true);
+            object v1 = R12AwakeValue(TestKey);
+            Awake.SetCouch(true); Awake.SetUser(false);
+            object vc = R12AwakeValue(TestKey);
+            Awake.Exit();
+            object vx = R12AwakeValue(TestKey);
+            Check("keep awake: published as KeepAwake (0 off, 1 on, 1 in couch mode, 0 after exit) for idle-shutdown scripts",
+                  Equals(v0, 0) && Equals(v1, 1) && Equals(vc, 1) && Equals(vx, 0), v0 + " " + v1 + " " + vc + " " + vx);
         }
-        finally { Awake.SetUser(was); }
+        finally
+        {
+            Awake.Publish = false;
+            Awake.UseStateKey(@"Software\Octo");
+            try { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\Octo-SelfTest-Awake", false); } catch (Exception) { }
+            Awake.SetCouch(false);
+            Awake.SetUser(was);
+        }
+    }
+
+    static object R12AwakeValue(string key)
+    {
+        using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(key)) return k == null ? null : k.GetValue(Awake.StateValue);
     }
 
     static void ChecksLiquidTouches()

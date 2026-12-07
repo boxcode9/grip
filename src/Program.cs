@@ -211,6 +211,7 @@ static class Program
             RetireOldToggle();
             RetirePrevious();
             GpuHost.Background = true;          // shaders compile off the UI thread; glass is drawn on the CPU until they are ready
+            Awake.Publish = true;               // HKCU\Software\Octo KeepAwake for idle-shutdown scripts
             var resident = new Resident(dir, quiet);
             GpuHost.WarmAsync();
             Application.Run(resident);
@@ -1034,6 +1035,7 @@ sealed class Resident : ApplicationContext
         hook.Stop();
         lsTimer.Stop();                // nothing new may start while we shut down
         couch.Dispose();
+        Awake.Exit();                  // release the holds and publish KeepAwake = 0
         HexPtt.BeforeStart = null;
         if (streamMic != null) streamMic.Dispose();   // before the audio queue closes
         audioQ.CompleteAdding();
