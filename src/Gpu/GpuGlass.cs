@@ -1,4 +1,4 @@
-// Octo GPU glass - one static Liquid Glass piece on the GPU (piece.hlsl): the per-pixel half of
+// Grip GPU glass - one static Liquid Glass piece on the GPU (piece.hlsl): the per-pixel half of
 // LiquidEngine.Build. The CPU engine still makes the shape (coverage mask, exact distance transform,
 // smoothed distance - cached per shape) and still owns the piece cache; this only replaces the remap /
 // tint / light loop, so a GPU piece has exactly the CPU piece's outline and alpha, and every caller of

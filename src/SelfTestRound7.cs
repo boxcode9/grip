@@ -1,7 +1,7 @@
 // Grip - round 7 checks (H9, 12-06): liquid glass. The quick menu as beads of clear crystal round a
 // plain centre bead (opens from a drop, the picked one swells and keeps jiggling, its name bounces up in
 // the centre), the keyboard's picked petal jiggling with its letters, two separate value sets in
-// octo.ini [glass], and the tray's cards / menu as clear as the beads.
+// grip.ini [glass], and the tray's cards / menu as clear as the beads.
 // Offline where it can be (no window shown); the pictures go to %TEMP% for a look, never the repo.
 using System;
 using System.Drawing;
@@ -51,7 +51,7 @@ static partial class SelfTest
               Math.Abs(k.Glint - 1) < 1e-5 && k.Omega < m.Omega && k.Zeta > m.Zeta, k.Omega + " " + m.Omega);
         GlassValues.Load(Ini.Parse(""));
         Check("glass values: an empty file means every default", m.V[GlassSet.Jiggle] == 50 && k.V[GlassSet.Texture] == 20, null);
-        Check("glass values: a new octo.ini has the [glass] section", DefaultIni.Text.Contains("[glass]") && DefaultIni.Text.Contains("keyboard_highlight = 60")
+        Check("glass values: a new grip.ini has the [glass] section", DefaultIni.Text.Contains("[glass]") && DefaultIni.Text.Contains("keyboard_highlight = 60")
               && Ini.Parse(DefaultIni.Text).Get("glass", "menu_texture", null) == "20", null);
     }
 

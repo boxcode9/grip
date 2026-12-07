@@ -1,4 +1,4 @@
-// Octo - one frame clock for everything Windows-drawn that moves (Settings, menus): a tick on the UI
+// Grip - one frame clock for everything Windows-drawn that moves (Settings, menus): a tick on the UI
 // thread once per frame the compositor shows, on the display's own rhythm (180 Hz on a 180 Hz screen),
 // instead of a WM_TIMER (64 Hz at best, late and uneven: H9, 12-05, "jittery").
 //   - A small thread waits for the compositor (DwmFlush) and posts ONE message per frame to a
@@ -134,7 +134,7 @@ static class FrameClock
             int gen = generation;
             thread = new Thread(delegate() { Pace(gen); });
             thread.IsBackground = true;
-            thread.Name = "octo-frames";
+            thread.Name = "grip-frames";
             thread.Start();
         }
         if (!wanted.WaitOne(0))

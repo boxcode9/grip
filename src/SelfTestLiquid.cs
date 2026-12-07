@@ -1,4 +1,4 @@
-// Octo - self-test checks for the liquid motion (Liquid, Pour, LiquidGhost, WindowPour), the frame
+// Grip - self-test checks for the liquid motion (Liquid, Pour, LiquidGhost, WindowPour), the frame
 // clock and the keep-awake holds. Nothing is shown: ghosts stay hidden, and the one window that is
 // "shown" is cloaked, off every screen, not in the taskbar and never activated.
 using System;
@@ -430,11 +430,11 @@ static partial class SelfTest
             bool on = Awake.On, held = Awake.RequestHeld;
             Awake.SetUser(false);
             bool off1 = !Awake.On && !Awake.RequestHeld;
-            Check("keep awake: on holds a power request of Octo's own for the display and the system (not only the thread's execution state); off releases it",
+            Check("keep awake: on holds a power request of Grip's own for the display and the system (not only the thread's execution state); off releases it",
                   off0 && on && held && off1, "off " + off0 + " on " + on + " held " + held + " released " + off1);
             Check("keep awake: the idle timers are also reset on a heartbeat well inside the shortest sleep timeout", Awake.BeatMs >= 5000 && Awake.BeatMs <= 45000, Awake.BeatMs.ToString());
             // 12-08: the hold is published for idle-shutdown scripts (a test key, never the live one)
-            const string TestKey = @"Software\Octo-SelfTest-Awake";
+            const string TestKey = @"Software\Grip-SelfTest-Awake";
             Check("keep awake: the self-test never publishes to the live key unless asked", !Awake.Publish, null);
             Awake.Publish = true;
             Awake.UseStateKey(TestKey);
@@ -452,8 +452,8 @@ static partial class SelfTest
         finally
         {
             Awake.Publish = false;
-            Awake.UseStateKey(@"Software\Octo");
-            try { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\Octo-SelfTest-Awake", false); } catch (Exception) { }
+            Awake.UseStateKey(GripName.RegKey);
+            try { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\Grip-SelfTest-Awake", false); } catch (Exception) { }
             Awake.SetCouch(false);
             Awake.SetUser(was);
         }

@@ -1,4 +1,4 @@
-// Octo - couch mode: one switch (double-tap Guide, quick menu, tray) for the TV-style setup.
+// Grip - couch mode: one switch (double-tap Guide, quick menu, tray) for the TV-style setup.
 //   on : start/focus Playnite Fullscreen (it brings an already-running copy to the front), keep the PC awake.
 //        The pad mouse pauses by itself there (Playnite Fullscreen is in [gamepad] auto_off_apps).
 //   off: close Playnite Fullscreen, allow sleep again.

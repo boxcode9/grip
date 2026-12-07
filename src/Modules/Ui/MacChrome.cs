@@ -1,4 +1,4 @@
-// Octo - window chrome for the Settings window (macOS Tahoe look, Windows behaviour underneath).
+// Grip - window chrome for the Settings window (macOS Tahoe look, Windows behaviour underneath).
 // - IMacFrame / MacChrome.Pass: child controls hand the points the window handles itself (resize
 //   edges, the empty top area = caption, the traffic lights) back to it (HTTRANSPARENT), so drag,
 //   Aero snap, resize and the Windows 11 snap-layouts flyout work over custom-painted children.

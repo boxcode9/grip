@@ -1,5 +1,5 @@
-// Octo GPU glass - the D3D11 device: shaders (HLSL built into the exe, compiled at run time with
-// D3DCompile, bytecode cached under %LOCALAPPDATA%\Octo\shader-cache by source hash), textures, and
+// Grip GPU glass - the D3D11 device: shaders (HLSL built into the exe, compiled at run time with
+// D3DCompile, bytecode cached under %LOCALAPPDATA%\Grip\shader-cache by source hash), textures, and
 // the small passes every glass surface shares (1/2 downsample, separable Gaussian, smoothed luminance).
 // Ported from trial\liquid-gpu\src\Gpu.cs; one device for the whole app instead of one per keyboard.
 // Nothing here locks: callers hold GpuHost.Sync (the immediate context is not thread-safe).
@@ -23,7 +23,7 @@ sealed unsafe class GpuDevice : IDisposable
     public IntPtr Device, Ctx, DxgiDevice, Adapter;
     public string AdapterName = "?";
     /// The Microsoft Basic Render Driver (WARP): full-window shaders on the CPU would be slower than
-    /// Octo's own CPU engine, so GpuHost treats it as "no GPU".
+    /// Grip's own CPU engine, so GpuHost treats it as "no GPU".
     public bool Software;
     IntPtr vs, psDown, psBlur, psLum;
     IntPtr samp, blendEma, blendOver, cbAux;
@@ -101,12 +101,12 @@ sealed unsafe class GpuDevice : IDisposable
     static readonly Dictionary<string, string> sources = new Dictionary<string, string>();
     static string cacheDir;
 
-    /// %LOCALAPPDATA%\Octo\shader-cache (never the repo / the exe's folder).
+    /// %LOCALAPPDATA%\Grip\shader-cache (never the repo / the exe's folder).
     public static string CacheDir
     {
         get
         {
-            if (cacheDir == null) cacheDir = Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Octo"), "shader-cache");
+            if (cacheDir == null) cacheDir = Path.Combine(GripName.DataDir, "shader-cache");
             return cacheDir;
         }
         set { cacheDir = value; }
@@ -180,7 +180,7 @@ sealed unsafe class GpuDevice : IDisposable
             foreach (var old in Directory.GetFiles(CacheDir, Path.GetFileNameWithoutExtension(name) + "-" + entry + "-*.cso")) File.Delete(old);
             foreach (var old in Directory.GetFiles(CacheDir, "*.tmp"))
                 if ((DateTime.UtcNow - File.GetLastWriteTimeUtc(old)).TotalMinutes > 10) File.Delete(old);
-            // whole or not at all: written beside it, then renamed (another Octo may be compiling the same one)
+            // whole or not at all: written beside it, then renamed (another Grip may be compiling the same one)
             string tmp = file + "." + System.Diagnostics.Process.GetCurrentProcess().Id + ".tmp";
             File.WriteAllBytes(tmp, b);
             if (File.Exists(file)) File.Delete(file);

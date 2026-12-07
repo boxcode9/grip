@@ -1,5 +1,5 @@
-// Octo - is every outside app Octo leans on still where Octo expects it?
-// Octo hard-codes a few integrations: Hex (found through its Start-menu shortcut / install folder),
+// Grip - is every outside app Grip leans on still where Grip expects it?
+// Grip hard-codes a few integrations: Hex (found through its Start-menu shortcut / install folder),
 // Playnite Fullscreen (couch mode), Rubylight's config files (the stream mic), the after-stream mic
 // by name, and Lossless Scaling (Ctrl+Alt+S + its overlay window). When one moves or is uninstalled the
 // feature just stops; this says so in the tray's Status submenu (one green / red line each) and in the
@@ -235,12 +235,12 @@ sealed class Integrations
     }
 
     /// --integrations [file]: the tray's integration lines for this PC, written to a text file (no window,
-    /// changes nothing). Reads octo.ini beside the exe for the Playnite path and the after-stream mic.
+    /// changes nothing). Reads grip.ini beside the exe for the Playnite path and the after-stream mic.
     public static int Report(string dir, string outFile)
     {
         Ini ini = null;
-        try { string p = Path.Combine(dir, "octo.ini"); if (File.Exists(p)) ini = Ini.Parse(File.ReadAllText(p)); }
-        catch (Exception ex) { Fault.Note("integrations octo.ini", ex); }
+        try { string p = GripName.IniPath(dir); if (File.Exists(p)) ini = Ini.Parse(File.ReadAllText(p)); }
+        catch (Exception ex) { Fault.Note("integrations grip.ini", ex); }
         string dflt = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Playnite", "Playnite.FullscreenApp.exe");
         string playnite = Environment.ExpandEnvironmentVariables(ini != null ? ini.Get("couch", "playnite", dflt) : dflt);
         string mic = ini != null ? ini.Get("general", "after_stream_mic", "none").Trim() : "none";

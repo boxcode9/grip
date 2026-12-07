@@ -1,4 +1,4 @@
-// Octo - self-test checks for the Liquid Glass petal keyboard (PetalArt).
+// Grip - self-test checks for the Liquid Glass petal keyboard (PetalArt).
 using System;
 using System.Drawing;
 using System.Drawing.Imaging;

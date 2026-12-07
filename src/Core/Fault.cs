@@ -1,4 +1,4 @@
-// Octo - swallowed errors, counted and logged without flooding log.txt.
+// Grip - swallowed errors, counted and logged without flooding log.txt.
 // Every catch that keeps going after a failure reports it here: a short tag + the exception type.
 // The same error (tag + type) is logged at most Burst times a minute; past that it is counted, and
 // one line says how many were left out. One that comes RepeatAt times inside a minute is "repeating":
@@ -150,7 +150,7 @@ static class Fault
         catch (Exception ex) { Sink("fault", "Changed handler threw " + ex.GetType().Name); }
     }
 
-    /// Octo's own method nearest the throw ("Preview.Shoot"), so two different bugs of one exception
+    /// Grip's own method nearest the throw ("Preview.Shoot"), so two different bugs of one exception
     /// type stay apart in the UI exception handler; "?" when none of the frames is ours.
     public static string Where(Exception ex)
     {

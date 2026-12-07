@@ -1,24 +1,30 @@
-# Grip: start with Windows. Registers the "Octo" scheduled task for you (no admin needed) and adds a
-# Start menu shortcut, both pointing at Octo.exe in this folder. Run it again after moving the folder.
+# Grip: start with Windows. Registers the "Grip" scheduled task for you (no admin needed) and adds a
+# Start menu shortcut, both pointing at Grip.exe in this folder. Run it again after moving the folder.
 #   powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1            # install
 #   powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -Remove    # undo
 # The task starts Grip 15 s after you sign in, on every unlock, and every 5 minutes if it isn't
-# running; only one copy ever runs, so the extra starts just exit. The task must be called "Octo":
+# running; only one copy ever runs, so the extra starts just exit. The task must be called "Grip":
 # --swap-in and --rollback start Grip again through it.
-param([switch]$Remove, [string]$TaskName = 'Octo')
+param([switch]$Remove, [string]$TaskName = 'Grip')
 $ErrorActionPreference = 'Stop'
 $dir = $PSScriptRoot
-$exe = Join-Path $dir 'Octo.exe'
+$exe = Join-Path $dir 'Grip.exe'
 $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Grip.lnk'
+
+$oldLink = Join-Path ([Environment]::GetFolderPath('Programs')) 'Octo.lnk'    # Grip was called Octo until 12-2026
 
 if ($Remove) {
     schtasks.exe /Delete /TN $TaskName /F 2>$null | Out-Null
     if (Test-Path $link) { Remove-Item $link }
+    # an install from before the rename: only if it starts the Octo.exe in this folder
+    $old = schtasks.exe /Query /TN Octo /XML 2>$null | Out-String
+    if ($old -match [regex]::Escape('<Command>' + (Join-Path $dir 'Octo.exe') + '</Command>')) { schtasks.exe /Delete /TN Octo /F 2>$null | Out-Null }
+    if (Test-Path $oldLink) { Remove-Item $oldLink }
     "Removed the '$TaskName' task and the Start menu shortcut. Grip itself is untouched: quit it from the tray."
     return
 }
 
-if (-not (Test-Path $exe)) { throw "Octo.exe is not in $dir. Unzip the release (or build it) first." }
+if (-not (Test-Path $exe)) { throw "Grip.exe is not in $dir. Unzip the release (or build it) first." }
 $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
 function X([string]$s) { [Security.SecurityElement]::Escape($s) }
 $xml = @"

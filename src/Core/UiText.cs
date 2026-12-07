@@ -1,8 +1,8 @@
-// Octo - casing for the words on screen (12-06, H9 #3: "where all words should start with Uppercase,
+// Grip - casing for the words on screen (12-06, H9 #3: "where all words should start with Uppercase,
 // do them uppercase"). Labels, rows, groups and menu items get Apple-style Title Case: every word
 // capitalized except short joining words in the middle ("Pause in Fullscreen Apps"). Hints and other
 // sentences start with a capital. Words that are names or code keep their own spelling: anything with
-// a dot (octo.ini, .exe), a digit, or a capital letter already inside it (QWERTY, Ctrl+Alt+S, iPhone).
+// a dot (grip.ini, .exe), a digit, or a capital letter already inside it (QWERTY, Ctrl+Alt+S, iPhone).
 using System;
 using System.Text;
 
@@ -70,7 +70,7 @@ static class UiText
             if (char.IsLetter(s[i]))
             {
                 if (!char.IsLower(s[i])) return s;
-                // a word that is code keeps its spelling ("octo.ini ...", "exe name")
+                // a word that is code keeps its spelling ("grip.ini ...", "exe name")
                 int end = s.IndexOf(' ', i);
                 string word = end < 0 ? s.Substring(i) : s.Substring(i, end - i);
                 if (word.IndexOf('.') >= 0) return s;

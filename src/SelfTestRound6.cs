@@ -1,4 +1,4 @@
-// Octo - round 6 checks (H9, 12-06): every glass window on the desktop follows what is behind it live
+// Grip - round 6 checks (H9, 12-06): every glass window on the desktop follows what is behind it live
 // (popups, the tray card, the quick menu, the pointer ring, the keyboard), with no rate cap from
 // Windows, so the glass keeps up with the display (H9: 120 Hz at least).
 using System;

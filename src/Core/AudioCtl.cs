@@ -1,4 +1,4 @@
-// Octo - Windows Core Audio (MMDevice API) through plain COM interop. No NuGet, no WinRT.
+// Grip - Windows Core Audio (MMDevice API) through plain COM interop. No NuGet, no WinRT.
 // Every public member is thread-safe, never throws, and releases every COM object it touches.
 // Nothing is cached: each call creates its own enumerator on the calling thread and releases it
 // before returning, so the same calls work from the WinForms STA thread and from MTA threads.

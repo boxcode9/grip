@@ -1,4 +1,4 @@
-// Octo GPU glass - a live overlay's link to the screen: a premultiplied-alpha swap chain shown through
+// Grip GPU glass - a live overlay's link to the screen: a premultiplied-alpha swap chain shown through
 // DirectComposition on the overlay's own window (WS_EX_NOREDIRECTIONBITMAP), drawn by the render thread.
 //
 // The UI thread owns the overlay's logic. It hands over, at any time and without waiting for the GPU:

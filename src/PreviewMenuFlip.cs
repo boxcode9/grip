@@ -1,4 +1,4 @@
-// Octo - --menutest: the tray's case of 12-05 (H9: "the last one pops up suddenly. No motion"): a root
+// Grip - --menutest: the tray's case of 12-05 (H9: "the last one pops up suddenly. No motion"): a root
 // menu near the right edge, its Gamepad submenu open to the RIGHT, and that one's keyboard-style
 // submenu with no room on the right, so it opens to the LEFT - on top of the root menu.
 // Real menu windows at opacity 0 with hidden ghosts: nothing is shown, no focus is taken.

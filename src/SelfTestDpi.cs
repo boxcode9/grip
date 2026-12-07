@@ -1,4 +1,4 @@
-// Octo - scale-aware fixture coordinates, exercised without changing monitor/DPI settings.
+// Grip - scale-aware fixture coordinates, exercised without changing monitor/DPI settings.
 using System;
 using System.Drawing;
 using System.Windows.Forms;

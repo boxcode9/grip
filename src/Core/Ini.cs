@@ -1,4 +1,4 @@
-// Octo - minimal ini reader plus a text-level writer that keeps comments and order.
+// Grip - minimal ini reader plus a text-level writer that keeps comments and order.
 using System;
 using System.Collections.Generic;
 using System.IO;

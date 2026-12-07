@@ -1,5 +1,5 @@
-// Octo - a read-only value on a Settings row: grey text, with an optional status dot before it
-// (green found / red missing). Used by the Shortcuts and Apps Octo Uses cards (12-06, #4, #5).
+// Grip - a read-only value on a Settings row: grey text, with an optional status dot before it
+// (green found / red missing). Used by the Shortcuts and Apps Grip Uses cards (12-06, #4, #5).
 using System;
 using System.Drawing;
 using System.Windows.Forms;

@@ -1,4 +1,4 @@
-// Octo - the petal keyboard in Apple's Liquid Glass (iOS 26 / macOS Tahoe 26, dark appearance).
+// Grip - the petal keyboard in Apple's Liquid Glass (iOS 26 / macOS Tahoe 26, dark appearance).
 // A Liquid Glass disc with 8 petals, two floating glass side panels saying what the shoulder buttons
 // do, and a glass capsule text field. The pick is a clear glass lens (iOS 26's selection lens): almost
 // no tint, a strong specular rim, a lift shadow, what is under it a little magnified, white labels.

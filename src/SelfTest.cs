@@ -1,4 +1,4 @@
-// Octo - offline self-test: rules, actions, key parsing, ini editing, shell detection.
+// Grip - offline self-test: rules, actions, key parsing, ini editing, shell detection.
 // Touches no input, shows no windows. Writes selftest.txt and uses temporary fixtures.
 using System;
 using System.Drawing;

@@ -1,4 +1,4 @@
-// Octo - Gamepad module settings: [gamepad] and [gamepad.map] in octo.ini.
+// Grip - Gamepad module settings: [gamepad] and [gamepad.map] in grip.ini.
 using System;
 using System.Collections.Generic;
 using System.Globalization;

@@ -1,4 +1,4 @@
-// Octo GPU glass - the live backdrop: Windows.Graphics.Capture of the top-level window under an overlay
+// Grip GPU glass - the live backdrop: Windows.Graphics.Capture of the top-level window under an overlay
 // (raw WinRT COM: RoGetActivationFactory + vtable calls, no projections). A per-window capture never
 // contains our overlay, so there is no feedback loop and the overlay stays visible to stream capture
 // (Rubylight). Outside that window's rect the open-time snapshot stands in.
@@ -202,7 +202,7 @@ sealed unsafe class GpuWindowCapture : IDisposable
             if (h == shell) return IntPtr.Zero;
             string cls = GpuW.ClassOf(h);
             if (cls == "Progman" || cls == "WorkerW" || cls == "Shell_TrayWnd") return IntPtr.Zero;
-            // never a window of Octo itself (Settings): its UI thread may be waiting for the render
+            // never a window of Grip itself (Settings): its UI thread may be waiting for the render
             // thread, which would be waiting for that window's frames. The snapshot stands in.
             if (Ours(h)) return IntPtr.Zero;
             return h;
@@ -244,7 +244,7 @@ sealed class GpuCaptureStart
             queue.Enqueue(r);
             if (thread == null)
             {
-                thread = new Thread(Run) { IsBackground = true, Name = "Octo capture starter", Priority = ThreadPriority.AboveNormal };
+                thread = new Thread(Run) { IsBackground = true, Name = "Grip capture starter", Priority = ThreadPriority.AboveNormal };
                 thread.Start();
             }
         }

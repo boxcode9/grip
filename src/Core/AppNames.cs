@@ -1,7 +1,7 @@
-// Octo - an app's name the way H9 reads it (#6, 12-06: "just name the program, .exe not needed"):
+// Grip - an app's name the way H9 reads it (#6, 12-06: "just name the program, .exe not needed"):
 // the exe's own description from its version info ("Claude", "Google Chrome"), else the file name
 // without ".exe", capitalized ("notepad.exe" -> "Notepad"). Shown in the hover card, the left-click
-// card, the tray and popups. octo.ini keeps the exe names: that's how the presets match.
+// card, the tray and popups. grip.ini keeps the exe names: that's how the presets match.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

@@ -1,4 +1,4 @@
-// Octo - a top-level window that pours open and drains shut (LiquidGhost). The window is cloaked
+// Grip - a top-level window that pours open and drains shut (LiquidGhost). The window is cloaked
 // (DWM: there, laid out, painted, taking input - but not shown) while the ghost plays its opening,
 // and again as soon as the ghost of its closing is up, so Windows never shows a frame of its own
 // open / close animation in between.

@@ -1,4 +1,4 @@
-// Octo - Hex launcher checks with fake installs and a stub process start.
+// Grip - Hex launcher checks with fake installs and a stub process start.
 using System;
 using System.IO;
 

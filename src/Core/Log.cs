@@ -1,4 +1,4 @@
-// Octo - queued log. Write() never touches the disk, so it is safe from the mouse hook.
+// Grip - queued log. Write() never touches the disk, so it is safe from the mouse hook.
 using System;
 using System.Collections.Concurrent;
 using System.IO;
@@ -20,7 +20,7 @@ static class Log
         t.Start();
     }
 
-    /// The folder log.txt lives in (next to Octo.exe), for small state files; null before Init.
+    /// The folder log.txt lives in (next to Grip.exe), for small state files; null before Init.
     public static string Folder { get { return path == null ? null : Path.GetDirectoryName(path); } }
 
     /// O(1), never blocks: drops the line if the queue is somehow full.

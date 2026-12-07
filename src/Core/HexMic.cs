@@ -1,4 +1,4 @@
-// Octo - Hex listens to the stream mic while a Rubylight stream is live, and goes back afterwards.
+// Grip - Hex listens to the stream mic while a Rubylight stream is live, and goes back afterwards.
 // Hex keeps its microphone as a setting: a mic by name, or "system-default" (or "none"), which
 // follows Windows' default input. A named mic does not follow anything: on 2026-12-05 Hex kept
 // listening to the desk mic while H9 was away on a stream, until he picked the stream mic by hand.
@@ -6,10 +6,10 @@
 // mic is switched to it (Follow), and when the stream is over it is put back (Restore).
 //
 // The prior and applied mic names plus an ownership phase are kept in a versioned file next to log.txt
-// (hex-mic-before-stream.txt), not in memory and not worked out again afterwards: Octo gets
+// (hex-mic-before-stream.txt), not in memory and not worked out again afterwards: Grip gets
 // restarted in the middle of streams (new builds are swapped in), and after a restart Hex's own
 // setting only says "the stream mic". Guessing from after_stream_mic would be wrong whenever that is
-// "none" or Hex was on another mic than Windows. Not octo.ini: writing it reloads every setting.
+// "none" or Hex was on another mic than Windows. Not grip.ini: writing it reloads every setting.
 //
 // Everything that talks to Hex or to Windows audio sits behind the delegates in Io, so the decisions
 // can be driven with fakes (SelfTestHexMic.cs). Hex's CLI answers in ~50 ms but can hang until its
@@ -34,7 +34,7 @@ static class HexMic
         public Func<bool> CanFollow = delegate { return true; }; // recheck session/config just before writing
         public Func<bool> CanRestore = delegate { return true; };
         /// Putting Hex back while a session is still live (Windows left the stream mic, or the option
-        /// was turned off): only Octo's own state is checked, not the session.
+        /// was turned off): only Grip's own state is checked, not the session.
         public Func<bool> CanLeave = delegate { return true; };
         public Func<bool> Busy;                 // Hex is recording / transcribing (null = never asked)
         public Func<string[]> DefaultMics;      // Windows' default mic per role (null where none); null = no answer
@@ -87,7 +87,7 @@ static class HexMic
     }
 
     /// A stream is live: a Hex mic picked by name moves to the stream mic. True if Hex was changed.
-    /// when = what set this off ("stream start", "Octo start"), for the log.
+    /// when = what set this off ("stream start", "Grip start"), for the log.
     public static bool Follow(Io io, bool on, string tag, string when)
     {
         lock (io)
@@ -144,7 +144,7 @@ static class HexMic
     /// Restore only our exact applied selection, never an unowned stream mic or a user's override.
     /// If the original device was removed, use system-default; a failed device query instead retries.
     /// windowsMustHaveLeft is an additional conservative guard for callers without a known end.
-    /// No stream is live here, so a stream mic on Hex goes back even if Octo didn't put it there (or
+    /// No stream is live here, so a stream mic on Hex goes back even if Grip didn't put it there (or
     /// the user picked it by hand during the stream): it hears nothing once the stream is over.
     public static bool Restore(Io io, bool on, string tag, string homeMic, bool windowsMustHaveLeft, string when)
     {
@@ -154,7 +154,7 @@ static class HexMic
 
     /// The same with its own guard (checked first and again right before the write): CanRestore after
     /// a session, CanLeave in the middle of one or when the option was just turned off.
-    /// Mid-session (Windows left the stream mic, or the option was turned off): only Octo's own
+    /// Mid-session (Windows left the stream mic, or the option was turned off): only Grip's own
     /// selection goes back, a stream mic the user picked stays.
     public static bool Restore(Io io, string tag, string homeMic, bool windowsMustHaveLeft, string when, Func<bool> guard)
     {
@@ -179,7 +179,7 @@ static class HexMic
         Memory saved = Memory.Parse(io.Recall());
         bool ours = saved != null && saved.Phase != "yielded" && Same(now, saved.Stream);
         // After the stream (offStream), Hex on any stream mic goes back: H9 picked it by hand during a
-        // stream, or Octo's record says "yielded" (12-06: he had to pick his USB mic by hand afterwards).
+        // stream, or Grip's record says "yielded" (12-06: he had to pick his USB mic by hand afterwards).
         bool orphan = !ours && offStream && Has(now, tag);
         if (!ours && !orphan)
         {
@@ -212,13 +212,13 @@ static class HexMic
     }
 
     /// E1, on every dictation press: from cheap facts only (is a stream live, is Windows' default mic
-    /// the stream mic, Octo's record), is Hex probably on the wrong mic right now? Then the press runs
+    /// the stream mic, Grip's record), is Hex probably on the wrong mic right now? Then the press runs
     /// the full check (which asks Hex) before dictating. A selection the user took over is left alone.
     internal static bool PressNeedsCheck(bool? live, bool windowsOnStream, string record)
     {
         if (!live.HasValue) return false;
         Memory m = Memory.Parse(record);
-        if (!live.Value) return m != null;                    // stream over, Octo's selection still there
+        if (!live.Value) return m != null;                    // stream over, Grip's selection still there
         if (m == null) return windowsOnStream;                // stream mic in use, Hex never followed
         if (m.Phase == "pending") return true;                // a switch that never confirmed
         return m.Phase == "owned" && !windowsOnStream;        // Windows went back to the desk mic

@@ -1,6 +1,6 @@
-// Octo - every shortcut in one list, for Settings > General > Shortcuts (12-06, H9 #4: no hints in the
+// Grip - every shortcut in one list, for Settings > General > Shortcuts (12-06, H9 #4: no hints in the
 // tray menu; "if you need to list out all the shortcuts you can do them inside Settings"). Built from
-// the live octo.ini, so it always says what the buttons really do. Pure: self-tested.
+// the live grip.ini, so it always says what the buttons really do. Pure: self-tested.
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -120,7 +120,7 @@ static class Shortcuts
         return sb.ToString();
     }
 
-    /// A hotkey as typed in octo.ini ("ctrl+alt+m") read back nicely; "" for none.
+    /// A hotkey as typed in grip.ini ("ctrl+alt+m") read back nicely; "" for none.
     internal static string Key(string v)
     {
         v = (v ?? "").Trim();

@@ -1,4 +1,4 @@
-// Octo - "--render": the Liquid Glass material itself (glass-material-*.png), over a sharp
+// Grip - "--render": the Liquid Glass material itself (glass-material-*.png), over a sharp
 // colourful backdrop so the lensing at the edges, the rim light and the tint levels are visible.
 using System;
 using System.Drawing;
@@ -64,7 +64,7 @@ static partial class Preview
                 for (int x = -h; x < w; x += (int)(26 * k)) g.DrawLine(pen, x, 0, x + h, h);
             using (var f = new Font("Segoe UI", 15 * k, FontStyle.Bold, GraphicsUnit.Pixel))
                 for (int y = (int)(10 * k), i = 0; y < h; y += (int)(30 * k), i++)
-                    g.DrawString("Liquid Glass  ·  octo  ·  refraction  ·  Liquid Glass  ·  octo  ·  refraction", f, i % 2 == 0 ? Brushes.White : Brushes.Black, -i * 40 * k % (200 * k), y);
+                    g.DrawString("Liquid Glass  ·  grip  ·  refraction  ·  Liquid Glass  ·  grip  ·  refraction", f, i % 2 == 0 ? Brushes.White : Brushes.Black, -i * 40 * k % (200 * k), y);
             g.FillEllipse(Brushes.White, 70 * k, 150 * k, 90 * k, 90 * k);
             g.FillRectangle(Brushes.Black, 520 * k, 30 * k, 60 * k, 220 * k);
         }

@@ -1,4 +1,4 @@
-// Octo - which real app is in front. Event-driven plus a 1 s poll (the event misses
+// Grip - which real app is in front. Event-driven plus a 1 s poll (the event misses
 // F11 fullscreen and some Store-app windows). Shell windows (Start, Alt-Tab, taskbar, tray,
 // desktop, menus, our own popup) never count as an app change.
 using System;

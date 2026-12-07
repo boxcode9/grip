@@ -1,4 +1,4 @@
-// Octo - alpha painting for a window that is real glass. OFF in the app since 12-05 (Settings went
+// Grip - alpha painting for a window that is real glass. OFF in the app since 12-05 (Settings went
 // opaque: a see-through window smeared while it scrolled and showed white edges while it was resized).
 // Kept, switched off by MacAlpha.Armed, for a glass Settings later; while it is off every paint here
 // costs one bool test (no walk up to the top window). What it does when armed:

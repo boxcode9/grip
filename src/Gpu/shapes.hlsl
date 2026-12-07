@@ -1,4 +1,4 @@
-// Octo GPU glass - a live overlay as a list of glass shapes, evaluated per pixel as SDFs (the generic
+// Grip GPU glass - a live overlay as a list of glass shapes, evaluated per pixel as SDFs (the generic
 // form of the approved petal trial's shader). Three layers, sorted by the C# side (GpuShapes.Pack):
 //   base  - the glass bodies (cards, capsules, discs, boards). `merge` > 0 fuses neighbours (smooth union).
 //   fill  - glass on glass (key caps, slots): a faint lift, a small lens and specular edge of their own.
@@ -40,7 +40,7 @@ float sdSquircle(float2 q, float2 hb, float r)
 }
 
 // ring sector in its own frame (axis = +x, y folded): straight sides `off` inside the half-angle rays,
-// every corner rounded by rr (Octo's PetalPath; the trial's sdPetalRest with the angle as a parameter)
+// every corner rounded by rr (Grip's PetalPath; the trial's sdPetalRest with the angle as a parameter)
 float sdSector(float2 q, float ro, float ri, float rr, float4 ax, float off)
 {
     float2 l = float2(dot(q, ax.xy), abs(ax.x * q.y - ax.y * q.x));

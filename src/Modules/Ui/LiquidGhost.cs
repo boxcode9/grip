@@ -1,4 +1,4 @@
-// Octo - liquid motion (12-05, H9 on the first GPU build: "you were focused too much on the glass
+// Grip - liquid motion (12-05, H9 on the first GPU build: "you were focused too much on the glass
 // side. Now I want you to focus on the liquid side of things"). Menus, submenus and the Settings
 // window do not fade on and off any more: they pour.
 // - Opening: a drop of glass (real refraction of what is behind it, grabbed before the thing shows)

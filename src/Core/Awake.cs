@@ -1,15 +1,15 @@
-// Octo - keep the PC (and screen) awake. Replaces PowerToys Awake's tray icon; needs nothing from it.
+// Grip - keep the PC (and screen) awake. Replaces PowerToys Awake's tray icon; needs nothing from it.
 // Three holds, so one failing alone cannot let the PC sleep (12-05: H9 saw the screen go off with the
 // switch on and PowerToys Awake off):
 //   1. a power request owned by the PROCESS (PowerCreateRequest: display + system). It does not depend
-//      on which thread asked, and "powercfg /requests" names Octo with the reason below.
+//      on which thread asked, and "powercfg /requests" names Grip with the reason below.
 //   2. the UI thread's continuous execution state, as before.
 //   3. a heartbeat every 30 s that resets Windows' idle timers (works from any thread), in case the
 //      first two were dropped by something else in the process.
 // 12-08: the holds stop Windows sleeping, but not a script that shuts the PC down after an hour without
 // input (H9's AutoShutdown-IdleCheck, which only knew PowerToys Awake). So the resident app also publishes
-// its hold as HKCU\Software\Octo "KeepAwake" (DWORD 1 = held, 0 = not) for such scripts. A reader must
-// also check that Octo.exe is running: a crash leaves the last value behind.
+// its hold as HKCU\Software\Grip "KeepAwake" (DWORD 1 = held, 0 = not) for such scripts. A reader must
+// also check that Grip.exe is running: a crash leaves the last value behind.
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -36,7 +36,7 @@ static class Awake
 
     /// Only the resident app publishes (the self-test and --settings never touch the live value).
     internal static bool Publish;
-    internal static string StateKey = @"Software\Octo";
+    internal static string StateKey = GripName.RegKey;
     static int shown = -1;
 
     static readonly object gate = new object();

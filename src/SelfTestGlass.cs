@@ -1,4 +1,4 @@
-// Octo - self-test checks for the Liquid Glass material (Core/Glass.cs).
+// Grip - self-test checks for the Liquid Glass material (Core/Glass.cs).
 using System;
 
 static partial class SelfTest

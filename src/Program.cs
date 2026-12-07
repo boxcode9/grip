@@ -1,4 +1,4 @@
-// Octo - one tray app for H9's small PC tools.
+// Grip - one tray app for H9's small PC tools (called Octo until 12-06 on screen, 12-08 in its files).
 // Phase 0: Keychron M6 side buttons per app (replaces the Keychron profile toggle).
 // Phase 2: gamepad mouse, on-screen keyboard, Guide layer, Settings window.
 using System;
@@ -12,12 +12,12 @@ using System.Windows.Forms;
 
 static class Program
 {
-    const string MutexName = "Local\\Octo";
+    const string MutexName = GripName.Mutex;
     const string OldMutexName = "Local\\KeychronToggleResident";
     const string OldQuitName = "Local\\KeychronToggleQuit";
-    // Octo was called "H9 Control" until 2026-12-03: retire that one too and keep its name taken.
+    // Grip (then Octo) was called "H9 Control" until 2026-12-03: retire that one too and keep its name taken.
     const string PrevMutexName = "Local\\H9Control", PrevQuitName = "Local\\H9ControlQuit";
-    static Mutex legacyMutex, prevMutex;   // held so neither the old Keychron toggle nor H9 Control can start alongside us
+    static Mutex legacyMutex, prevMutex, octoMutex;   // held so neither the old Keychron toggle, H9 Control nor Octo can start alongside us
 
     [STAThread]
     static int Main(string[] args)
@@ -55,8 +55,8 @@ static class Program
             // The automatic after-stream check, on demand: anything still on Rubylight's stream mic or
             // speakers goes back (see StreamMic). Exit code 0 = done or nothing to do, 1 = failed.
             string am = "";
-            try { am = Ini.Parse(File.ReadAllText(Path.Combine(dir, "octo.ini"))).Get("general", "after_stream_mic", "none").Trim(); }
-            catch (Exception fx) { Fault.Note("after-stream octo.ini", fx); }
+            try { am = Ini.Parse(File.ReadAllText(GripName.IniPath(dir))).Get("general", "after_stream_mic", "none").Trim(); }
+            catch (Exception fx) { Fault.Note("after-stream grip.ini", fx); }
             if (am.Length == 0 || am.Equals("none", StringComparison.OrdinalIgnoreCase))
             { Log.Write("stream", "--after-stream: after_stream_mic = none, nothing to do"); Log.Flush(1000); return 0; }
             string why = StreamMic.WhyNot(false);
@@ -137,13 +137,13 @@ static class Program
             Application.EnableVisualStyles();
             LiveShot.Go = args.Length > 2 && Array.IndexOf(args, "go", 2) >= 0;       // H9 said go: no wait for an idle PC
             LiveShot.OnPrimary = args.Length > 2 && Array.IndexOf(args, "primary", 2) >= 0;
-            return LiveShot.Settings(Path.Combine(dir, "octo.ini"), args.Length > 1 ? args[1] : Path.Combine(dir, "preview"));
+            return LiveShot.Settings(GripName.IniPath(dir), args.Length > 1 ? args[1] : Path.Combine(dir, "preview"));
         }
         if (mode == "--settings")
         {
             // Standalone Settings window (Start Menu / shortcut); the running app reloads the ini on save.
             Application.EnableVisualStyles();
-            string iniPath = Path.Combine(dir, "octo.ini");
+            string iniPath = GripName.IniPath(dir);
             Glass.BindUi();                    // first: the GPU engine coming up (warm-up thread) redraws the window on this thread
             GpuHost.Background = true;
             try
@@ -153,7 +153,7 @@ static class Program
                 GpuHost.Configure(sini.GetBool("general", "gpu", true));
                 GpuHost.LiveBackdrop = sini.GetBool("general", "glass_live", true);
             }
-            catch (Exception fx) { Fault.Note("settings octo.ini", fx); }
+            catch (Exception fx) { Fault.Note("settings grip.ini", fx); }
             GpuHost.WarmAsync();
             SettingsWindow.Standalone = true;
             var swin = new SettingsWindow(iniPath);
@@ -165,7 +165,7 @@ static class Program
         if (mode == "--stream")
         {
             // Phone-mic stream mode was removed 2026-12-03 (Nightjar + Rubylight carry the phone mic now).
-            // Kept as a no-op so a leftover host prep command can never start a second Octo.
+            // Kept as a no-op so a leftover host prep command can never start a second copy.
             Log.Write("app", "--stream is no longer used (phone mic removed); ignoring");
             Log.Flush(500);
             return 0;
@@ -180,7 +180,7 @@ static class Program
         }
         if (mode == "--swap-in")
         {
-            // Run by a new build: file the live pair in builds\, quit Octo, copy this build in, start the task.
+            // Run by a new build: file the live pair in builds\, quit the app, copy this build in, start the task.
             int rc = SwapIn(dir, args.Length > 1 ? args[1] : null);
             Log.Flush(1000);
             return rc;
@@ -210,8 +210,10 @@ static class Program
             }
             RetireOldToggle();
             RetirePrevious();
+            RetireOcto();
+            GripMigration.Run(dir, Application.ExecutablePath);   // grip.ini, HKCU\Software\Grip, the Grip task ... -> Grip (once)
             GpuHost.Background = true;          // shaders compile off the UI thread; glass is drawn on the CPU until they are ready
-            Awake.Publish = true;               // HKCU\Software\Octo KeepAwake for idle-shutdown scripts
+            Awake.Publish = true;               // HKCU\Software\Grip KeepAwake for idle-shutdown scripts
             var resident = new Resident(dir, quiet);
             GpuHost.WarmAsync();
             Application.Run(resident);
@@ -221,57 +223,78 @@ static class Program
             GC.KeepAlive(mutex);
             GC.KeepAlive(legacyMutex);
             GC.KeepAlive(prevMutex);
+            GC.KeepAlive(octoMutex);
         }
         return 0;
     }
 
     static int Rollback(string live)
     {
-        // both modes quit the running Octo (its quit event is per session, not per folder): only from the app's own folder
-        if (!File.Exists(Path.Combine(live, "octo.ini"))) { Say("rollback: " + live + " has no octo.ini, so it is not Octo's folder; nothing changed"); return 2; }
+        // both modes quit the running app (its quit event is per session, not per folder): only from the app's own folder
+        if (!GripName.IsAppFolder(live)) { Say("rollback: " + live + " has no grip.ini, so it is not Grip's folder; nothing changed"); return 2; }
         if (Builds.Entries(live, false).Count == 0)
         { Say("rollback: no earlier build in " + Path.Combine(live, Builds.Folder) + "; nothing changed"); return 2; }
         int rc = 0;
-        if (!Builds.QuitRunning(Resident.QuitEventName, MutexName, 15000)) { Say("rollback: Octo did not quit within 15 s; nothing changed"); return 1; }
-        Mutex hold = HoldInstance();       // the Octo task (every 5 min) can't start a copy mid-move
-        if (hold == null) { Say("rollback: another Octo started meanwhile; nothing changed"); return 1; }
+        if (!QuitAll(15000)) { Say("rollback: Grip did not quit within 15 s; nothing changed"); return 1; }
+        Mutex[] hold = HoldInstance();     // the task (every 5 min) can't start a copy mid-move
+        if (hold == null) { Say("rollback: another copy started meanwhile; nothing changed"); return 1; }
         try
         {
             string why;
             string back = Builds.Restore(live, out why);
             if (back == null) { Say("rollback: " + why); rc = 2; }
-            else Say("rollback: " + back + " is live again (the build it replaced is in builds\\...-rolledback)");
+            else
+            {
+                Say("rollback: " + back + " is live again (the build it replaced is in builds\\...-rolledback)");
+                if (Builds.ExeIn(live) == Builds.OldExe) GripMigration.Undo(live);   // a build from before the rename: its old names back
+            }
         }
         catch (Exception ex) { Say("rollback failed: " + ex.GetType().Name + ": " + ex.Message); rc = 1; }
-        finally { hold.ReleaseMutex(); hold.Dispose(); }
+        finally { Release(hold); }
         Builds.StartLive(live);
         return rc;
     }
 
-    /// Octo's single-instance mutex, owned by this command until it lets go; null if an Octo holds it.
-    static Mutex HoldInstance()
+    /// The single-instance mutexes (Grip's and the old Grip's), owned by this command until it lets go;
+    /// null if a running copy holds either.
+    static Mutex[] HoldInstance()
     {
-        bool created;
-        var m = new Mutex(true, MutexName, out created);
-        if (created) return m;
-        m.Dispose();
+        bool a, b;
+        var m = new Mutex(true, MutexName, out a);
+        var o = new Mutex(true, GripName.OldMutex, out b);
+        if (a && b) return new[] { m, o };
+        if (a) m.ReleaseMutex();
+        if (b) o.ReleaseMutex();
+        m.Dispose(); o.Dispose();
         return null;
+    }
+
+    static void Release(Mutex[] held)
+    {
+        foreach (var m in held) { try { m.ReleaseMutex(); } catch (Exception) { } m.Dispose(); }
+    }
+
+    /// Quit the running Grip, and an Octo from before the rename (swap-in over it, or a copy its old task started).
+    static bool QuitAll(int ms)
+    {
+        return Builds.QuitRunning(Resident.QuitEventName, MutexName, ms) && Builds.QuitRunning(GripName.OldQuit, GripName.OldMutex, ms);
     }
 
     static int SwapIn(string self, string live)
     {
         string me = Application.ExecutablePath;
-        if (string.IsNullOrEmpty(live) || !Directory.Exists(live) || !File.Exists(Path.Combine(live, "octo.ini"))) { Say("swap-in: give the live folder, e.g. --swap-in F:\\Other\\PC\\octo"); return 2; }
+        if (string.IsNullOrEmpty(live) || !Directory.Exists(live) || !GripName.IsAppFolder(live)) { Say("swap-in: give the live folder (the one with grip.ini), e.g. --swap-in C:\\Tools\\Grip"); return 2; }
         if (string.Equals(Path.GetFullPath(live).TrimEnd('\\'), Path.GetFullPath(self).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
         { Say("swap-in: run it from the new build's folder, not the live one"); return 2; }
         if (!Builds.HasPair(me)) { Say("swap-in: " + me + ".config is missing; nothing changed"); return 2; }
         int rc = 0;
-        if (!Builds.QuitRunning(Resident.QuitEventName, MutexName, 15000)) { Say("swap-in: Octo did not quit within 15 s; nothing changed"); return 1; }
-        Mutex hold = HoldInstance();       // the Octo task (every 5 min) can't start the old copy mid-copy
-        if (hold == null) { Say("swap-in: another Octo started meanwhile; nothing changed"); return 1; }
+        if (!QuitAll(15000)) { Say("swap-in: the running copy did not quit within 15 s; nothing changed"); return 1; }
+        Mutex[] hold = HoldInstance();     // the task (every 5 min) can't start the old copy mid-copy
+        if (hold == null) { Say("swap-in: another copy started meanwhile; nothing changed"); return 1; }
         try
         {
-            if (!Builds.WaitExit(Path.Combine(live, Builds.Exe), 5000)) { Say("swap-in: the old Octo.exe is still running; nothing changed"); rc = 1; }
+            if (!Builds.WaitExit(Path.Combine(live, Builds.Exe), 5000) || !Builds.WaitExit(Path.Combine(live, Builds.OldExe), 5000))
+            { Say("swap-in: the old build is still running; nothing changed"); rc = 1; }
             else
             {
                 string filed = Builds.SwapIn(live, me);
@@ -279,7 +302,7 @@ static class Program
             }
         }
         catch (Exception ex) { Say("swap-in failed: " + ex.GetType().Name + ": " + ex.Message); rc = 1; }
-        finally { hold.ReleaseMutex(); hold.Dispose(); }
+        finally { Release(hold); }
         Builds.StartLive(live);
         return rc;
     }
@@ -289,6 +312,47 @@ static class Program
     {
         Log.Write("builds", line);
         if (Native.AttachConsole(-1)) { Console.WriteLine(); Console.WriteLine(line); }
+    }
+
+    /// Octo (this app's file name until 12-08): ask a running Octo.exe to quit (its own quit event), end it
+    /// if it won't, then hold its mutex so its old scheduled task can't start it beside Grip.
+    static void RetireOcto()
+    {
+        Mutex m;
+        if (Mutex.TryOpenExisting(GripName.OldMutex, out m))
+        {
+            m.Dispose();
+            Log.Write("app", "Octo (old name) is running; asking it to quit");
+            EventWaitHandle ev;
+            if (EventWaitHandle.TryOpenExisting(GripName.OldQuit, out ev)) { using (ev) ev.Set(); }
+            var sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < 8000)
+            {
+                Mutex probe;
+                if (!Mutex.TryOpenExisting(GripName.OldMutex, out probe)) break;
+                probe.Dispose();
+                Thread.Sleep(100);
+            }
+            // still holding its mutex after the wait: end the Octo.exe of this folder only (a --settings
+            // window or a self-test of another copy is left alone)
+            Mutex still;
+            if (Mutex.TryOpenExisting(GripName.OldMutex, out still))
+            {
+                still.Dispose();
+                string mine = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), GripName.OldExe);
+                foreach (var p in Process.GetProcessesByName("Octo"))
+                {
+                    try
+                    {
+                        if (!string.Equals(p.MainModule.FileName, mine, StringComparison.OrdinalIgnoreCase)) continue;
+                        p.Kill(); p.WaitForExit(2000); Log.Write("app", "Octo did not quit; ended pid " + p.Id);
+                    }
+                    catch (Exception fx) { Fault.Note("end old Octo", fx); }
+                }
+            }
+        }
+        bool created;
+        octoMutex = new Mutex(true, GripName.OldMutex, out created);
     }
 
     /// "H9 Control" (this app before the rename): ask it to quit, wait for it to let go of its
@@ -369,7 +433,7 @@ sealed class HotWindow : NativeWindow
 
 sealed class Resident : ApplicationContext
 {
-    public const string QuitEventName = "Local\\OctoQuit";
+    public const string QuitEventName = GripName.Quit;
     const int HK_FLIP = 1, HK_PIN = 2, HK_PAD = 3, HK_MUTE = 4;
 
     readonly string dir, iniPath;
@@ -415,7 +479,7 @@ sealed class Resident : ApplicationContext
         this.dir = dir;
         Glass.BindUi();           // before the first glass is drawn (that starts the GPU warm-up, which ends with a redraw from its thread)
         var force = osd.Handle;   // popup window lives on the UI thread
-        iniPath = Path.Combine(dir, "octo.ini");
+        iniPath = Path.Combine(dir, GripName.Ini);
         EnsureIni();
 
         var force2 = kb.Handle;    // keyboard overlay too
@@ -507,7 +571,7 @@ sealed class Resident : ApplicationContext
         Fault.Changed += delegate { Ui(UpdateTray); };
 
         // Saved settings apply within a second.
-        watcher = new FileSystemWatcher(dir, "octo.ini");
+        watcher = new FileSystemWatcher(dir, GripName.Ini);
         watcher.NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size;
         watcher.SynchronizingObject = osd;
         FileSystemEventHandler kick = delegate { reload.Stop(); reload.Start(); };
@@ -600,13 +664,13 @@ sealed class Resident : ApplicationContext
         string old = Path.Combine(dir, "h9-control.ini");       // settings from before the rename
         if (!File.Exists(iniPath) && File.Exists(old))
         {
-            try { File.Move(old, iniPath); Log.Write("app", "moved h9-control.ini to octo.ini"); }
+            try { File.Move(old, iniPath); Log.Write("app", "moved h9-control.ini to grip.ini"); }
             catch (Exception ex) { Log.Write("app", "could not move h9-control.ini: " + ex.Message); }
         }
         if (!File.Exists(iniPath))
         {
             File.WriteAllText(iniPath, DefaultIni.Text, new UTF8Encoding(false));
-            Log.Write("app", "wrote default octo.ini");
+            Log.Write("app", "wrote default grip.ini");
             return;
         }
         // An ini from before the Gamepad module: add whichever of its sections is missing (with comments).
@@ -621,7 +685,7 @@ sealed class Resident : ApplicationContext
             if (!Ini.HasSection(text, "status")) add += "\r\n" + StatusChecks.DefaultIniText;
             if (add.Length == 0) return;
             Ini.WriteFile(iniPath, text.TrimEnd() + "\r\n\r\n" + add.Replace("\r\n", "\n").Replace("\n", "\r\n"));
-            Log.Write("app", "added missing section(s) to octo.ini");
+            Log.Write("app", "added missing section(s) to grip.ini");
         }
         catch (Exception ex) { Log.Write("app", "could not add [gamepad] sections: " + ex.Message); }
     }
@@ -634,7 +698,7 @@ sealed class Resident : ApplicationContext
             try { text = File.ReadAllText(iniPath); }
             catch (IOException) { Thread.Sleep(80); }
         }
-        if (text == null) { Log.Write("app", "could not read octo.ini"); return; }
+        if (text == null) { Log.Write("app", "could not read grip.ini"); return; }
         var ini = Ini.Parse(text);
         Hex.ExeOverride = ini.Get("general", "hex_exe", "");
         // before the first Load: the app in front at startup gets its kept mode, and kept entries that
@@ -662,7 +726,7 @@ sealed class Resident : ApplicationContext
         afterStreamMic = am.Equals("none", StringComparison.OrdinalIgnoreCase) ? "" : am;
         bool hexWas = hexFollowsStream;
         hexFollowsStream = ini.GetBool("general", "hex_follows_stream", true);
-        // turned off: a stream mic Octo picked for Hex goes back now (nothing looks after it any more)
+        // turned off: a stream mic Grip picked for Hex goes back now (nothing looks after it any more)
         if (hexWas && !hexFollowsStream && streamMic != null) streamMic.ReleaseHex();
         UpdateTray();                  // keep-awake / couch state in the tooltip after a reload
         chord.Enabled = ini.GetBool("general", "chord", true);
@@ -911,7 +975,7 @@ sealed class Resident : ApplicationContext
         var rules = buttons.Rules;
 
         // At most one red line on top, and only when something is wrong (12-06 #5, E6): errors that
-        // keep coming (see Fault), else an app Octo needs that is missing, else a [status] check down.
+        // keep coming (see Fault), else an app Grip needs that is missing, else a [status] check down.
         string faults = Fault.Summary;
         if (faults.Length > 0)
         {

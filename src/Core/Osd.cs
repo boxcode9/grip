@@ -1,4 +1,4 @@
-// Octo - the popup: an Apple Liquid Glass status HUD (iOS 26 / macOS Tahoe 26, dark). A glass capsule at
+// Grip - the popup: an Apple Liquid Glass status HUD (iOS 26 / macOS Tahoe 26, dark). A glass capsule at
 // the top-centre of the screen the pointer is on, a white symbol in a small glass chip, a Segoe UI Variable title
 // and a quiet grey subtitle; the state colour is only a small dot. Springs in and out, never takes
 // focus, click-through, always on top. Also: TrayArt, the tray icon art.
@@ -538,7 +538,7 @@ sealed class Osd : HudWindow
     }
 }
 
-/// Tray / window icon: the "Octo" logo, ported 1:1 from brand\make-logo.ps1 (Draw-Octo, Draw-Octo16),
+/// Tray / window icon: the octopus art (Grip's logo before round 5), ported 1:1 from brand\make-logo.ps1 (Draw-Octo, Draw-Octo16),
 /// plus the tray's Apple menu-bar "template" version of it.
 /// Keep the two in step: brand\out\octo-<mode>-<size>.png are the reference renders of the classic art.
 static class TrayArt
@@ -576,14 +576,14 @@ static class TrayArt
     }
 
     /// Old letter-icon API, kept for existing callers: now the octo, letter ignored. Caller owns the icon.
-    public static Icon Make(string letter, Color bg) { return Octo(bg, bg == Paused, Color.Empty); }
+    public static Icon Make(string letter, Color bg) { return Logo(bg, bg == Paused, Color.Empty); }
 
     /// Same, plus the gamepad dot unless dot is Color.Empty.
-    public static Icon Make(string letter, Color bg, Color dot) { return Octo(bg, bg == Paused, dot); }
+    public static Icon Make(string letter, Color bg, Color dot) { return Logo(bg, bg == Paused, dot); }
 
-    /// Octo at the small-icon size (16 px at 100 %, 20 at 125 %, ...). sleep = closed eyes (paused).
+    /// Grip at the small-icon size (16 px at 100 %, 20 at 125 %, ...). sleep = closed eyes (paused).
     /// dot != Color.Empty adds the gamepad dot, bottom-right, below the eyes. Caller owns the icon.
-    public static Icon Octo(Color tint, bool sleep, Color dot)
+    public static Icon Logo(Color tint, bool sleep, Color dot)
     {
         int s = Math.Max(16, SystemInformation.SmallIconSize.Width);
         using (var bmp = TrayBitmap(s, tint, sleep, dot))

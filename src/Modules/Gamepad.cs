@@ -1,4 +1,4 @@
-// Octo - Gamepad module: the pad drives the mouse, Controller Companion style.
+// Grip - Gamepad module: the pad drives the mouse, Controller Companion style.
 //   - View + Start turns the pad mouse on/off (one global switch, works in games too)
 //   - the physical mouse keeps working: the pointer position re-syncs whenever something else moved it
 //   - pauses itself in fullscreen apps and Playnite Fullscreen; View + Start overrides for that app

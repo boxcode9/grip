@@ -1,4 +1,4 @@
-// Octo - which screen is a game-streaming virtual display (Rubylight, Parsec): the phone or tablet
+// Grip - which screen is a game-streaming virtual display (Rubylight, Parsec): the phone or tablet
 // is looking at it, so overlays there use their own, bigger size.
 using System;
 using System.Runtime.InteropServices;

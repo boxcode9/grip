@@ -1,4 +1,4 @@
-// Octo - the Tahoe slider and the glass picker of General > Appearance.
+// Grip - the Tahoe slider and the glass picker of General > Appearance.
 // MacSlider: a thin capsule track, accent fill up to the knob, a white capsule knob that turns into a
 // clear glass lens (magnifying the track under it) while it is held, captions under the ends.
 // Mouse (click anywhere to jump, drag), keyboard (arrows +-1, Page Up / Down +-10, Home / End) and

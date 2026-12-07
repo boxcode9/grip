@@ -1,9 +1,9 @@
-# Build Octo.exe with the C# compiler that ships with Windows (.NET Framework 4.8). No SDK needed.
-# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 [-Out H9Control.new.exe] [-Badge [-Report <selftest.txt>]]
+# Build Grip.exe with the C# compiler that ships with Windows (.NET Framework 4.8). No SDK needed.
+# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 [-Out Grip.new.exe] [-Badge [-Report <selftest.txt>]]
 #   -Badge: after building, run "<Out> --selftest" and write its pass count into README.md's self-test
 #           badge (only when 0 failed), so the number is never a hand edit. -Report takes the count from
 #           an existing selftest.txt instead (e.g. the one port\settings-offline-tests.ps1 wrote).
-param([string]$Out = 'Octo.exe', [switch]$Badge, [string]$Report = '')
+param([string]$Out = 'Grip.exe', [switch]$Badge, [string]$Report = '')
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'

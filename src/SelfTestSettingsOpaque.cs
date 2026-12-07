@@ -1,4 +1,4 @@
-// Octo - opaque Settings contract. Hidden HWNDs and synthetic paint targets only.
+// Grip - opaque Settings contract. Hidden HWNDs and synthetic paint targets only.
 using System;
 using System.Drawing;
 using System.Drawing.Imaging;

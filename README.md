@@ -8,7 +8,7 @@
   <img alt="C# 5, in-box compiler" src="https://img.shields.io/badge/C%23%205-in--box%20csc-1B1B21?style=for-the-badge">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-14B8A6?style=for-the-badge">
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1B1B21?style=for-the-badge">
-  <img alt="Self-test" src="https://img.shields.io/badge/self--test-1206%20passing-4ADE80?style=for-the-badge">
+  <img alt="Self-test" src="https://img.shields.io/badge/self--test-1222%20passing-4ADE80?style=for-the-badge">
 </p>
 
 <p align="center">
@@ -103,7 +103,7 @@ Menus, the keyboard and every overlay are drawn as **Liquid Glass on the GPU** (
 ## Get it
 
 1. Download **`Grip-<date>.zip`** from [Releases](../../releases/latest) and unzip it to a folder you'll keep, for example `C:\Tools\Grip`.
-2. Run **`Octo.exe`**. (The exe still carries Grip's old name.) Windows SmartScreen may warn because the exe isn't signed: *More info → Run anyway*, or [build it yourself](#build-it-yourself) from this source.
+2. Run **`Grip.exe`**. Windows SmartScreen may warn because the exe isn't signed: *More info → Run anyway*, or [build it yourself](#build-it-yourself) from this source.
 3. To start Grip with Windows, run `install.ps1` in that folder (no admin needed):
 
    ```powershell
@@ -129,7 +129,7 @@ Menus, the keyboard and every overlay are drawn as **Liquid Glass on the GPU** (
 | **Forward**, scaling mode | **Ctrl+Alt+S** (Lossless Scaling on/off) |
 | **Back**, scaling mode | Normal browser Back |
 | **Insert** or **Left+Right click** | Switch the mode for the app in front. An app without a preset gets it back next time (**Auto**: also after a restart, in `kept-modes.txt`); in an app with a preset it's **For Now**: switching to another app and back brings the preset back |
-| **Ctrl+Shift+Insert** | **Save**: this app always gets the mode showing (a preset in `octo.ini`). Press it again within 5 s, or click *Undo Save*, to put back what it had |
+| **Ctrl+Shift+Insert** | **Save**: this app always gets the mode showing (a preset in `grip.ini`). Press it again within 5 s, or click *Undo Save*, to put back what it had |
 | Tray icon | The Grip logo with a mode dot: violet = dictation, amber = scaling, grey and dimmed = paused. A red dot means an error keeps repeating (see the tray menu's top line and `log.txt`). Left-click shows a card with the mode, the app and a **Save** button; right-click opens the menu. Hover for a one-line summary |
 
 Default rules: `claude.exe` gets dictation; anything run from a game library folder gets scaling (`steamapps\common`, Epic Games but not its launcher, GOG Galaxy\Games, EA Games, Ubisoft games, `XboxGames`); everything else gets dictation.
@@ -185,7 +185,7 @@ Default rules: `claude.exe` gets dictation; anything run from a game library fol
 - **LT** opens and closes it (B closes it too). It never takes focus, so the text lands in the app in front, and it's see-through.
 - **RT held = talk to Hex**, which types what you say straight into that app.
 - **View** = Shift (capitals and symbols), **Start** = Enter. Both act on release, so View + Start still turns the pad mouse off safely.
-- The size follows the screen's own scaling, times *Overlay size* in Settings. (The Spiral and QWERTY styles were retired; an `octo.ini` that still names one opens Petals.)
+- The size follows the screen's own scaling, times *Overlay size* in Settings. (The Spiral and QWERTY styles were retired; an `grip.ini` that still names one opens Petals.)
 
 ## Couch mode and the quick menu
 
@@ -200,7 +200,7 @@ Default rules: `claude.exe` gets dictation; anything run from a game library fol
 |---|---|
 | **Quick menu** | **Hold View** (about 0.35 s), point the **right stick** at a slot, let go of View to run it. A quick View press is still Task View. Default slots, clockwise from the top: Screenshot, Record clip, Lossless Scaling, Mute mics, Close window, Show desktop, Switch window, Couch mode |
 | **Couch mode** | **Double-tap Guide**, the quick menu, or the tray. It starts or focuses Playnite Fullscreen and keeps the PC awake; doing it again closes Playnite Fullscreen. Quit Playnite yourself and couch mode turns off on its own |
-| **Keep the PC awake** | A tray switch, saved as `[general] keep_awake`. Replaces PowerToys Awake. It stops Windows sleeping; for your own scripts (an idle auto-shutdown, say) Grip also publishes it as `HKCU\Software\Octo` `KeepAwake` = 1 while it holds (couch mode too) and 0 otherwise. Check that `Octo.exe` is running as well |
+| **Keep the PC awake** | A tray switch, saved as `[general] keep_awake`. Replaces PowerToys Awake. It stops Windows sleeping; for your own scripts (an idle auto-shutdown, say) Grip also publishes it as `HKCU\Software\Grip` `KeepAwake` = 1 while it holds (couch mode too) and 0 otherwise. Check that `Grip.exe` is running as well |
 | **Mute all mics** | Tray, quick menu, or the optional hotkey `[general] mute_key`. Mutes every active microphone, or unmutes them all if they're already muted |
 | **Lossless Scaling indicator** | The tray header and tooltip show "LS on", with a short popup when it changes |
 
@@ -231,12 +231,12 @@ Short labels, no hints: the modes for the app in front, then the everyday switch
   </tr>
 </table>
 
-**Tray → Settings…**, Guide + Start on the pad, or `Octo.exe --settings`. Four pages as tabs in the top bar (*Mouse Buttons*, *Gamepad*, *Pad Buttons*, *General*), each a stack of groups you can fold away; Grip remembers which are open. **Mouse Buttons** has the presets, the *Auto* list (save one as a preset, or forget it) and *Pause Side Buttons*; **General** starts with every shortcut and the apps Grip uses. **General › Appearance** sets the Liquid Glass look of the menus, keyboards and overlays: **Glass** (clear to tinted), **Frost** (sharp to frosted, or Auto) and whether to follow Windows' transparency setting. Every mapping is a dropdown: pick a preset or type your own, such as `tap Ctrl+Shift+T`. **Save** writes only what changed, keeps the file's comments, and applies within a second. A bad value takes you straight to its row.
+**Tray → Settings…**, Guide + Start on the pad, or `Grip.exe --settings`. Four pages as tabs in the top bar (*Mouse Buttons*, *Gamepad*, *Pad Buttons*, *General*), each a stack of groups you can fold away; Grip remembers which are open. **Mouse Buttons** has the presets, the *Auto* list (save one as a preset, or forget it) and *Pause Side Buttons*; **General** starts with every shortcut and the apps Grip uses. **General › Appearance** sets the Liquid Glass look of the menus, keyboards and overlays: **Glass** (clear to tinted), **Frost** (sharp to frosted, or Auto) and whether to follow Windows' transparency setting. Every mapping is a dropdown: pick a preset or type your own, such as `tap Ctrl+Shift+T`. **Save** writes only what changed, keeps the file's comments, and applies within a second. A bad value takes you straight to its row.
 
 <details>
-<summary><b>octo.ini by hand</b></summary>
+<summary><b>grip.ini by hand</b></summary>
 
-`octo.ini` sits next to the exe and hot-reloads. An inline comment needs a space before the `;`.
+`grip.ini` sits next to the exe and hot-reloads. An inline comment needs a space before the `;`.
 
 - **`[modes]`**: the action for each side button in each mode: `hex-hold`, `tap <keys>`, `hold <keys>`, `native` (the normal button), `none`.
 - **`[apps]`**: `exe name = mode`. `@games` covers the game folders and `*` everything else.
@@ -266,7 +266,7 @@ flowchart LR
   P --> KB[On-screen keyboard]
   P --> QG[Guide layer<br/>quick menu, couch mode]
   D & S & PM & KB & QG --> OUT[SendInput]
-  INI[(octo.ini)] -. hot reload .-> R
+  INI[(grip.ini)] -. hot reload .-> R
   INI -. hot reload .-> PM
 ```
 
@@ -282,34 +282,34 @@ No SDK, no NuGet, nothing to install. From the repo folder:
 powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 ```
 
-It uses the in-box .NET Framework 4.8 `csc.exe`, so C# 5 syntax only. `build.ps1 -Out Octo.new.exe` builds a new copy under another name. `Octo.new.exe --swap-in <the live folder>` swaps it in: it files the live `Octo.exe` + `Octo.exe.config` under `builds\`, quits Grip, copies itself in and starts the **Octo** task. `Octo.exe --rollback` goes back to the build before it. `builds\` keeps the last 3 builds that were swapped out.
+It uses the in-box .NET Framework 4.8 `csc.exe`, so C# 5 syntax only. `build.ps1 -Out Grip.new.exe` builds a new copy under another name. `Grip.new.exe --swap-in <the live folder>` swaps it in: it files the live `Grip.exe` + `Grip.exe.config` under `builds\`, quits Grip, copies itself in and starts the **Grip** task. `Grip.exe --rollback` goes back to the build before it. `builds\` keeps the last 3 builds that were swapped out.
 
 | Command | What |
 |---|---|
-| `Octo.exe` | The app. `--quiet` starts without the hello popup |
-| `Octo.exe --quit` / `--restart` | Stop or restart the running copy |
-| `Octo.new.exe --swap-in <folder>` | Make this build the live one (the old pair goes to `builds\`) |
-| `Octo.exe --rollback` | Quit, put the previous build back (exe + config together), start the task again. The build it replaces is kept as `builds\…-rolledback` |
-| `Octo.exe --settings` | The Settings window on its own |
-| `Octo.exe --selftest` | Offline checks of rules, keys, ini editing and the pad maps, written to `selftest.txt`. `build.ps1 -Badge` runs it and puts the pass count in the badge at the top of this page |
-| `Octo.exe --integrations [file]` | Writes the tray's integration lines for this PC to a text file. No window |
-| `Octo.exe --render <folder>` | Draws the Settings pages, tray menu, keyboards, quick menu and tray icons to PNGs. `python docs\make-screens.py` turns them into the screenshots on this page |
+| `Grip.exe` | The app. `--quiet` starts without the hello popup |
+| `Grip.exe --quit` / `--restart` | Stop or restart the running copy |
+| `Grip.new.exe --swap-in <folder>` | Make this build the live one (the old pair goes to `builds\`) |
+| `Grip.exe --rollback` | Quit, put the previous build back (exe + config together), start the task again. The build it replaces is kept as `builds\…-rolledback` |
+| `Grip.exe --settings` | The Settings window on its own |
+| `Grip.exe --selftest` | Offline checks of rules, keys, ini editing and the pad maps, written to `selftest.txt`. `build.ps1 -Badge` runs it and puts the pass count in the badge at the top of this page |
+| `Grip.exe --integrations [file]` | Writes the tray's integration lines for this PC to a text file. No window |
+| `Grip.exe --render <folder>` | Draws the Settings pages, tray menu, keyboards, quick menu and tray icons to PNGs. `python docs\make-screens.py` turns them into the screenshots on this page |
 
-**How it starts:** the Task Scheduler task **Octo** runs it at logon (+15 s), on every unlock, and every 5 minutes if it isn't running; `install.ps1` creates it, plus a Start menu shortcut. Only one copy runs.
+**How it starts:** the Task Scheduler task **Grip** runs it at logon (+15 s), on every unlock, and every 5 minutes if it isn't running; `install.ps1` creates it, plus a Start menu shortcut. Only one copy runs.
 
 <details>
 <summary><b>Files</b></summary>
 
 | File | What |
 |---|---|
-| `Octo.exe` | The app (built, not in git) |
-| `octo.ini` | Settings, created with defaults on first run (not in git: it's per machine) |
+| `Grip.exe` | The app (built, not in git) |
+| `grip.ini` | Settings, created with defaults on first run (not in git: it's per machine) |
 | `log.txt` | Starts, mode changes, Hex calls, errors. Rotates at 1 MB into `log.old.txt` |
 | `builds\` | The last 3 builds that were swapped out, for `--rollback` (not in git) |
 | `src\` | Source |
-| `brand\` | The logo; `build.ps1` needs `brand\octo.ico` |
+| `brand\` | The logo; `build.ps1` needs `brand\grip.ico` |
 | `docs\` | The graphics and screenshots on this page |
-| `install.ps1` | Registers the **Octo** scheduled task and a Start menu shortcut for this folder (`-Remove` undoes it) |
+| `install.ps1` | Registers the **Grip** scheduled task and a Start menu shortcut for this folder (`-Remove` undoes it) |
 | `design\` | The HTML mockups each round was built from |
 
 </details>
@@ -319,7 +319,11 @@ It uses the in-box .NET Framework 4.8 `csc.exe`, so C# 5 syntax only. `build.ps1
 - Injected keys can't reach an **admin window** in front, such as Task Manager (Windows UIPI). The side buttons and the pad do nothing there.
 - If Grip isn't running, the side buttons are plain Back/Forward.
 - If Hex isn't running, Forward starts it ("Starting Hex") and that press is lost: hold it again once Hex is up. Grip finds Hex through its Start menu shortcut or install folder. If it can't, the popup says "Hex Not Running" and the tray's Status line for Hex turns red. If Hex refuses the CLI call, Grip holds Ctrl+Win (Hex's own hotkey) instead.
-- A mode named `off` in `octo.ini` shows as **Pass-through**: Grip still applies it, and with both buttons `native` they do what the mouse sends.
+- A mode named `off` in `grip.ini` shows as **Pass-through**: Grip still applies it, and with both buttons `native` they do what the mouse sends.
+
+## Formerly Octo
+
+Grip was called **Octo** until December 2026. On its first start Grip.exe moves an Octo install over by itself: `octo.ini` becomes `grip.ini`, the **Octo** scheduled task and Start menu shortcut become **Grip**, and the settings under `HKCU\Software\Octo` are copied to `HKCU\Software\Grip`. Unzip the new release over the old folder, run `Grip.exe`, and delete the old `Octo.exe` if it's still there.
 
 ## License
 

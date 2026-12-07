@@ -1,4 +1,4 @@
-// Octo - "--render": every menu (tray menu + nested submenus, Settings pop-up, the long sectioned
+// Grip - "--render": every menu (tray menu + nested submenus, Settings pop-up, the long sectioned
 // pad-action list scrolled, the text-field menu) over a dark and a bright screen, at 100 % and 150 %,
 // at Glass.Level 0 / 0.35 / 1 and Solid. Composed the way the screen shows them: each menu window's
 // exact region over the backdrop, with its shadow window underneath. Nothing is shown on screen.
@@ -71,7 +71,7 @@ static partial class Preview
 
     /// The tray menu's items as Program.BuildMenu() makes them (round 4, 12-06), with sample state:
     /// claude.exe in front with no preset (so Save shows), pad mouse on, keep awake on. warn: the one
-    /// red line on top (an app Octo needs is missing).
+    /// red line on top (an app Grip needs is missing).
     static void SampleTray(ToolStripItemCollection items, bool warn, out ToolStripMenuItem couch, out ToolStripMenuItem more)
     {
         if (warn)
@@ -350,7 +350,7 @@ static partial class Preview
             using (var f = new Font("Segoe UI", 13f * k, GraphicsUnit.Pixel))
             using (var tb = new SolidBrush(Color.FromArgb(205, 205, 212)))
                 for (float y = win.Y + 12 * k; y < win.Bottom - 16 * k; y += 21 * k)
-                    g.DrawString("const glass = Liquid(path, backdrop);  // octo.exe", f, tb, win.X + 12 * k, y);
+                    g.DrawString("const glass = Liquid(path, backdrop);  // grip.exe", f, tb, win.X + 12 * k, y);
             using (var b = new LinearGradientBrush(new RectangleF(w * 0.60f, 0, w * 0.40f, h), Color.FromArgb(255, 196, 64), Color.FromArgb(20, 160, 170), 70f))
                 g.FillRectangle(b, w * 0.62f, h * 0.06f, w * 0.30f, h * 0.20f);
         }

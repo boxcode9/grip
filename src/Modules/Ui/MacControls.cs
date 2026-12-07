@@ -1,4 +1,4 @@
-// Octo - macOS Tahoe (System Settings, dark, Liquid Glass) controls for the Settings window: switch,
+// Grip - macOS Tahoe (System Settings, dark, Liquid Glass) controls for the Settings window: switch,
 // capsule push button, capsule pop-up button, combo box, text field, number field + capsule stepper,
 // remove button. Controls are capsules lit like glass (a soft fill, a top-left specular rim, a faint
 // sheen); a switch knob turns into a clear glass lens while it is held. Everything is custom-drawn
@@ -1185,7 +1185,7 @@ sealed class MacNumber : MacTextField
         set { Number = value; }
     }
 
-    /// The value as octo.ini spells it: "." as the point, DecimalPlaces digits ("2.2", "1.0", "1600").
+    /// The value as grip.ini spells it: "." as the point, DecimalPlaces digits ("2.2", "1.0", "1600").
     public string ValueText { get { return Format(Number, places); } }
 
     internal static string Format(decimal v, int places)

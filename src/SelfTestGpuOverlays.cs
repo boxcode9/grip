@@ -1,4 +1,4 @@
-// Octo self-test - the short-lived overlays on the GPU (C3): quick menu, status capsule (popup and
+// Grip self-test - the short-lived overlays on the GPU (C3): quick menu, status capsule (popup and
 // tray card), pointer ring. Frame contents, offscreen pictures against the CPU overlays' outlines, and
 // each overlay's own show / step / hide path on a window that is never shown.
 using System;

@@ -1,4 +1,4 @@
-// Octo - gamepad on-screen keyboard: layout logic (pure, self-tested) and the overlay.
+// Grip - gamepad on-screen keyboard: layout logic (pure, self-tested) and the overlay.
 // The overlay never takes focus, so typed text lands in the app in front.
 //
 // Petals is the one style: 8 petals round the left stick, each holding 4 characters picked with the
@@ -482,12 +482,12 @@ sealed class KeyboardOverlay : LayeredOverlay
         return (since - 0.6) % 1.06 < 0.53 ? 1f : 0f;
     }
 
-    /// The face-button map shows on the first 3 opens ever (counted in HKCU\Software\Octo).
+    /// The face-button map shows on the first 3 opens ever (counted in HKCU\Software\Grip).
     static bool HintOpen()
     {
         try
         {
-            using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Octo"))
+            using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(GripName.RegKey))
             {
                 int n = key.GetValue("KeyboardHintOpens") is int ? (int)key.GetValue("KeyboardHintOpens") : 0;
                 if (n >= 3) return false;

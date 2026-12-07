@@ -1,4 +1,4 @@
-// Octo - self-test checks for what the fresh-eyes review of the GPU port found (C5): a show right
+// Grip - self-test checks for what the fresh-eyes review of the GPU port found (C5): a show right
 // behind a hide, a failed GPU link, a device that is slow to come back, a damaged shader cache file,
 // ink for a new link, the gpu switch at run time, and what the live capture must never do.
 // No window is shown.
@@ -214,9 +214,9 @@ static partial class SelfTest
             GpuHost.Background = bg0;
             Check("gpu switch at run time: every surface redraws, both ways", v1 != v0 && v2 != v1 && GpuHost.Available, v0 + " " + v1 + " " + v2);
 
-            // ------------------------------------------------------------ the live capture never takes a window of Octo itself
+            // ------------------------------------------------------------ the live capture never takes a window of Grip itself
             using (var win = new GpuTestWindow())
-                Check("live glass: Octo's own windows are told apart (never captured)", GpuWindowCapture.Ours(win.Handle) && !GpuWindowCapture.Ours(GpuW.GetShellWindow()), null);
+                Check("live glass: Grip's own windows are told apart (never captured)", GpuWindowCapture.Ours(win.Handle) && !GpuWindowCapture.Ours(GpuW.GetShellWindow()), null);
         }
         catch (Exception ex) { Check("gpu qa", false, ex.ToString()); }
         finally

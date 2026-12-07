@@ -1,4 +1,4 @@
-// Octo - the popup falls from the top of the screen like a droplet (12-05, H9: "The notifications
+// Grip - the popup falls from the top of the screen like a droplet (12-05, H9: "The notifications
 // should look like it appeared from the top of the screen to say from the very top, and it should drop
 // down like a droplet, and then expand").
 // - Appearing: glass wells over the very top edge of the monitor, a bead swells out of it, hangs,

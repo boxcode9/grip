@@ -1,4 +1,4 @@
-// Octo - --gpulive <dir>: proof run of the GPU keyboard on the real screen, for the things a hidden
+// Grip - --gpulive <dir>: proof run of the GPU keyboard on the real screen, for the things a hidden
 // window cannot show: that the DirectComposition window is really on screen and click-through, that it
 // takes no focus, whether a plain screen grab leaves it out (the snapshot taken while it is visible
 // depends on that), and whether the live backdrop (Windows.Graphics.Capture) runs.

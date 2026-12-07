@@ -1,6 +1,6 @@
-// Octo - every face is Windows 11's own Segoe UI Variable (Segoe UI on Windows 10). Until round 5
+// Grip - every face is Windows 11's own Segoe UI Variable (Segoe UI on Windows 10). Until round 5
 // the popups and keyboards drew Inter from the fonts folder; H9 picked Segoe UI Variable from the
-// round-5 mockup (12-06), so Octo now ships no font files. Fonts are cached per size: do not dispose.
+// round-5 mockup (12-06), so Grip now ships no font files. Fonts are cached per size: do not dispose.
 using System;
 using System.Collections.Generic;
 using System.Drawing;

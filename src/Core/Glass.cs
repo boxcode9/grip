@@ -1,4 +1,4 @@
-// Octo - frosted glass for the overlays, done in GDI+ (Apple-style material).
+// Grip - frosted glass for the overlays, done in GDI+ (Apple-style material).
 // When an overlay opens (while it is still hidden) the screen behind it is snapshotted at 1/4 size,
 // blurred and saturated, then drawn under every glass piece with a grey tint, a faint top sheen
 // and a rim that is brighter at the top-left. The snapshot doesn't update live (that needs a

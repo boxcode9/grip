@@ -1,4 +1,4 @@
-// Octo - the only place that sends input. Runs on its own thread, never inside a hook
+// Grip - the only place that sends input. Runs on its own thread, never inside a hook
 // callback (SendInput from inside a low-level hook stalls until the hook times out).
 using System;
 using System.Collections.Concurrent;

@@ -1,4 +1,4 @@
-# Octo logo - renders the tray/app icon with GDI+ (the same engine the tray app uses at runtime).
+# The octopus art (the logo from when Grip was called Octo) - renders the tray/app icon with GDI+ (the same engine the tray app uses at runtime).
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File make-logo.ps1
 # Output (next to this script): out\octo-<mode>-<size>.png, octo.ico, preview.png, zoom.png
 $ErrorActionPreference = 'Stop'

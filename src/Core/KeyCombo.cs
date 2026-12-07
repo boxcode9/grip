@@ -1,4 +1,4 @@
-// Octo - key-combo text ("Ctrl+Alt+S", "Enter", "Ctrl+Win") to virtual-key codes.
+// Grip - key-combo text ("Ctrl+Alt+S", "Enter", "Ctrl+Win") to virtual-key codes.
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;

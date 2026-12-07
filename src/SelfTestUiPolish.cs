@@ -1,4 +1,4 @@
-// Octo - self-test checks for the UI polish pass (after H9's first look at the GPU build, 12-05):
+// Grip - self-test checks for the UI polish pass (after H9's first look at the GPU build, 12-05):
 // text that survives a page repainted in thin bands (the "stripes" in Settings), and what came after.
 // No window is shown.
 using System;

@@ -1,5 +1,5 @@
-// Octo - round 4 checks (H9's 12-06 requests): kept modes (#8), Save / Undo state (#9, E4), friendly
-// app names (#6), Title Case (#3), the left-click card's button. Fixtures only, never octo.ini.
+// Grip - round 4 checks (H9's 12-06 requests): kept modes (#8), Save / Undo state (#9, E4), friendly
+// app names (#6), Title Case (#3), the left-click card's button. Fixtures only, never grip.ini.
 using System;
 using System.Drawing;
 using System.IO;
@@ -105,17 +105,17 @@ static partial class SelfTest
         Check("casing: the first and last words always", UiText.Title("in front of") == "In Front Of", UiText.Title("in front of"));
         Check("casing: after a colon a new phrase starts", UiText.Title("Dictation: forward") == "Dictation: Forward", UiText.Title("Dictation: forward"));
         Check("casing: hyphen and slash parts", UiText.Title("pass-through on/off") == "Pass-Through On/Off", UiText.Title("pass-through on/off"));
-        Check("casing: names and code keep their spelling", UiText.Title("edit octo.ini via QWERTY and Ctrl+Alt+S") == "Edit octo.ini via QWERTY and Ctrl+Alt+S", UiText.Title("edit octo.ini via QWERTY and Ctrl+Alt+S"));
+        Check("casing: names and code keep their spelling", UiText.Title("edit grip.ini via QWERTY and Ctrl+Alt+S") == "Edit grip.ini via QWERTY and Ctrl+Alt+S", UiText.Title("edit grip.ini via QWERTY and Ctrl+Alt+S"));
         Check("casing: words in brackets", UiText.Title("Games (game library folders)") == "Games (Game Library Folders)", UiText.Title("Games (game library folders)"));
         Check("casing: numbers stay", UiText.Title("hex cancel 250 ms") == "Hex Cancel 250 Ms" || UiText.Title("hex cancel 250 ms") == "Hex Cancel 250 ms", UiText.Title("hex cancel 250 ms"));
         Check("casing: a hint starts with a capital", UiText.Sentence("milliseconds between the two clicks") == "Milliseconds between the two clicks", null);
-        Check("casing: a hint that starts with code stays", UiText.Sentence("octo.ini keeps it") == "octo.ini keeps it", null);
+        Check("casing: a hint that starts with code stays", UiText.Sentence("grip.ini keeps it") == "grip.ini keeps it", null);
         Check("casing: empty and null are safe", UiText.Title("") == "" && UiText.Title(null) == "" && UiText.Sentence(null) == null, null);
 
         Check("settings: a mouse action shows friendly", SettingsWindow.MouseShow("hex-hold") == "Hex Hold" && SettingsWindow.MouseShow("tap Enter") == "Tap Enter" && SettingsWindow.MouseShow("NATIVE") == "Native", SettingsWindow.MouseShow("hex-hold"));
-        Check("settings: ... and saves octo.ini's words", SettingsWindow.MouseIni("Hex Hold") == "hex-hold" && SettingsWindow.MouseIni("None") == "none" && SettingsWindow.MouseIni("tap Enter") == "tap Enter", SettingsWindow.MouseIni("Hex Hold"));
+        Check("settings: ... and saves grip.ini's words", SettingsWindow.MouseIni("Hex Hold") == "hex-hold" && SettingsWindow.MouseIni("None") == "none" && SettingsWindow.MouseIni("tap Enter") == "tap Enter", SettingsWindow.MouseIni("Hex Hold"));
         Check("settings: a pad action shows friendly", SettingsWindow.ActionShow("left-click") == "Left Click" && SettingsWindow.ActionShow("tap MediaPlayPause") == "Tap MediaPlayPause" && SettingsWindow.ActionShow("display-cycle") == "Display Cycle" && SettingsWindow.ActionShow("none") == "None", SettingsWindow.ActionShow("left-click"));
-        Check("settings: ... and saves octo.ini's words", SettingsWindow.ActionIni("Left Click") == "left-click" && SettingsWindow.ActionIni("Tap Escape") == "tap Escape" && SettingsWindow.ActionIni("Hex Hold") == "hex-hold" && SettingsWindow.ActionIni("Pad Off") == "pad-off", SettingsWindow.ActionIni("Left Click"));
+        Check("settings: ... and saves grip.ini's words", SettingsWindow.ActionIni("Left Click") == "left-click" && SettingsWindow.ActionIni("Tap Escape") == "tap Escape" && SettingsWindow.ActionIni("Hex Hold") == "hex-hold" && SettingsWindow.ActionIni("Pad Off") == "pad-off", SettingsWindow.ActionIni("Left Click"));
         Check("settings: a typed pad action passes through", SettingsWindow.ActionIni("Tap Ctrl+F5") == "tap Ctrl+F5" && SettingsWindow.ActionIni("macro x") == "macro x" && SettingsWindow.ActionIni(SettingsWindow.ActionShow("repeat VolumeUp")) == "repeat VolumeUp", null);
         Check("settings: every pad preset survives the round trip", PadRoundTrip(), null);
         Check("settings: a typed custom action passes through both ways", SettingsWindow.MouseIni(SettingsWindow.MouseShow("tap Ctrl+F5")) == "tap Ctrl+F5", null);
@@ -149,7 +149,7 @@ static partial class SelfTest
             File.WriteAllText(kf, "something else\nnotepad.exe\tscaling\n");
             var kb = new KeptModes(kf);
             kb.Set("claude.exe", "dictation", "Claude");
-            Check("kept: a file Octo doesn't understand is set aside before the first save (review)", File.Exists(kf + ".bad") && File.ReadAllText(kf + ".bad").StartsWith("something else") && new KeptModes(kf).Get("claude.exe") == "dictation", null);
+            Check("kept: a file Grip doesn't understand is set aside before the first save (review)", File.Exists(kf + ".bad") && File.ReadAllText(kf + ".bad").StartsWith("something else") && new KeptModes(kf).Get("claude.exe") == "dictation", null);
         }
         finally { try { File.Delete(kf); File.Delete(kf + ".bad"); } catch (IOException) { } }
     }

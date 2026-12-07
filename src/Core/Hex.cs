@@ -1,4 +1,4 @@
-// Octo - talks to the Hex dictation app through its own CLI (hex.com), which drives the
+// Grip - talks to the Hex dictation app through its own CLI (hex.com), which drives the
 // running Hex over its owner-only pipe. Measured 2026-12-02: start 51 ms, stop 74 ms.
 using System;
 using System.ComponentModel;
@@ -164,7 +164,7 @@ static class Hex
         return null;
     }
 
-    /// The Hex app Octo would start (tray integration check); null = Hex is not where Octo looks.
+    /// The Hex app Grip would start (tray integration check); null = Hex is not where Grip looks.
     internal static string LauncherForCheck() { return FindLauncher(); }
 
     static string FindLauncher()

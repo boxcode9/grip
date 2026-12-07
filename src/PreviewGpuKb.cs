@@ -1,4 +1,4 @@
-// Octo - --render / --gpurender: the petal keyboard drawn by the GPU (KbGpu: shapes + ink through
+// Grip - --render / --gpurender: the petal keyboard drawn by the GPU (KbGpu: shapes + ink through
 // shapes.hlsl), over the sample desktop: gpu-kb-<state>-g<glass>@<scale>.png. And the frame cost of the
 // GPU path next to the CPU one (gpu-kb-frame-cost.txt, also printed by --kbcost).
 using System;

@@ -1,4 +1,4 @@
-// Octo - puts the mic and speakers back after a Rubylight stream.
+// Grip - puts the mic and speakers back after a Rubylight stream.
 // Rubylight switches Windows' default mic and speakers to its Steam Streaming devices for a stream
 // and restores the old ones afterwards, but only if those still exist: a device that was disabled or
 // removed meanwhile (2026-12-03: Voicemod's mic) leaves the stream devices on for good, so Hex and
@@ -13,7 +13,7 @@
 // started_unix_ms) or to microphone-recovery.json, which Rubylight rewrites when it takes or gives
 // back Windows' default mic (its log: mic taken 08:44:25.720; given back 08:54:23.835 = that file's
 // write time). The second file also catches the client's mic coming on later in a session. Two
-// seconds after either, and once when Octo starts, the audio thread looks at what is true right then
+// seconds after either, and once when Grip starts, the audio thread looks at what is true right then
 // (is a session live, is Windows on the stream mic, what does Hex use) and only then touches Hex.
 // Hex is put back in the after-stream check. Both run as jobs on the one audio thread, so they never
 // overlap: a stream that ends inside the two seconds is no longer live when the start job looks, and
@@ -55,7 +55,7 @@ sealed class StreamMic : IDisposable
     readonly System.Windows.Forms.Timer retry = new System.Windows.Forms.Timer();
     volatile bool disposed;
     int hexQueued;
-    bool atStartup = true;                                    // the first Hex check after Octo started (UI thread)
+    bool atStartup = true;                                    // the first Hex check after Grip started (UI thread)
     readonly Func<string> homeMic;                            // after_stream_mic, "" = off
     readonly Action<Action> runAudio;                         // queue onto the audio thread
     readonly Action<string, bool> report;                     // message, ok
@@ -89,7 +89,7 @@ sealed class StreamMic : IDisposable
         settle.Interval = SettleMs;
         settle.Tick += delegate { settle.Stop(); Check(); };
         follow.Interval = FollowSettleMs;
-        follow.Tick += delegate { follow.Stop(); bool first = atStartup; atStartup = false; HexCheck(first ? "Octo start" : "stream file", false); };
+        follow.Tick += delegate { follow.Stop(); bool first = atStartup; atStartup = false; HexCheck(first ? "Grip start" : "stream file", false); };
         // Lost events and late Hex/device readiness get another coalesced job (quiet when idle).
         retry.Interval = 15000;
         retry.Tick += delegate { HexCheck("poll", true); };
@@ -119,7 +119,7 @@ sealed class StreamMic : IDisposable
             fswStart.EnableRaisingEvents = true;
         }
         catch (Exception ex) { Log.Write("stream", "can't watch Rubylight for stream starts: " + ex.Message); }
-        follow.Start();                                       // Octo may have started in the middle of a stream
+        follow.Start();                                       // Grip may have started in the middle of a stream
         retry.Start();
     }
 
@@ -159,7 +159,7 @@ sealed class StreamMic : IDisposable
         catch (InvalidOperationException) { }                // disposed meanwhile
     }
 
-    /// hex_follows_stream was just turned off: a stream mic Octo picked for Hex goes back now, live
+    /// hex_follows_stream was just turned off: a stream mic Grip picked for Hex goes back now, live
     /// session or not (else Hex would stay on it for good: nothing looks after it any more).
     public void ReleaseHex()
     {
@@ -167,7 +167,7 @@ sealed class StreamMic : IDisposable
         RunHex(delegate { HexMic.Restore(hex, StreamTag, mic, false, "option turned off", hex.CanLeave); });
     }
 
-    // Two seconds after a stream-start file was written, after Octo started, and on the poll.
+    // Two seconds after a stream-start file was written, after Grip started, and on the poll.
     void HexCheck(string when, bool poll)
     {
         if (disposed || !hexFollows()) return;
@@ -253,7 +253,7 @@ sealed class StreamMic : IDisposable
 
     internal static bool SessionFresh(long writeMs, long nowMs) { return nowMs - writeMs <= SessionFreshMs; }
 
-    /// Moves anything still on the stream devices (audio thread). Also used by Octo.exe --after-stream.
+    /// Moves anything still on the stream devices (audio thread). Also used by Grip.exe --after-stream.
     public static string Run(string mic)
     {
         string done = AudioCtl.LeaveStreamDevices(StreamTag, mic);

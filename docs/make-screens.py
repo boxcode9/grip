@@ -1,6 +1,6 @@
-"""Turns `Octo.exe --render preview` output into the README screenshots in docs/screens/.
+"""Turns `Grip.exe --render preview` output into the README screenshots in docs/screens/.
 
-    Octo.exe --render preview
+    Grip.exe --render preview
     python docs/make-screens.py
 
 Settings pages get a Windows 11 style dark title bar (DrawToBitmap draws the classic frame),
@@ -15,7 +15,7 @@ SRC = os.path.join(ROOT, 'preview')
 OUT = os.path.join(ROOT, 'docs', 'screens')
 FONTS = os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts')
 
-BG = (30, 30, 32)            # Theme.Mac.Window: the caption colour Octo sets
+BG = (30, 30, 32)            # Theme.Mac.Window: the caption colour Grip sets
 TEXT = (240, 240, 245)
 DIM = (160, 160, 172)
 CLIENT = (920, 680)          # SettingsWindow.ClientSize at 96 dpi
@@ -49,7 +49,7 @@ def framed(img, radius=10, margin=36, shadow=110, border=(255, 255, 255, 26)):
 
 
 def settings_window(path):
-    """Crop DrawToBitmap's classic frame and draw the dark Windows 11 caption Octo really has.
+    """Crop DrawToBitmap's classic frame and draw the dark Windows 11 caption Grip really has.
     Works at any render scale: the window is CLIENT (96-dpi units) times the screen's scale."""
     im = Image.open(path).convert('RGB')
     W, H = im.size
@@ -62,11 +62,11 @@ def settings_window(path):
     win = Image.new('RGB', (cw, ch + cap), BG)
     win.paste(client, (0, cap))
     d = ImageDraw.Draw(win)
-    icon = Image.open(os.path.join(ROOT, 'brand', 'out', 'octo-dictation-32.png')).convert('RGBA')
+    icon = Image.open(os.path.join(ROOT, 'brand', 'grip-32.png')).convert('RGBA')
     isz = round(20 * k)
     icon = icon.resize((isz, isz), Image.LANCZOS)
     win.paste(icon, (round(12 * k), (cap - isz) // 2), icon)
-    d.text((round(40 * k), cap // 2), 'Octo settings', font=font('segoeui.ttf', round(12 * k)), fill=DIM, anchor='lm')
+    d.text((round(40 * k), cap // 2), 'Grip settings', font=font('segoeui.ttf', round(12 * k)), fill=DIM, anchor='lm')
     glyphs = font('SegoeIcons.ttf', round(10 * k))
     for i, g in enumerate(['\ue921', '\ue922', '\ue8bb']):          # minimise, maximise, close
         x = cw - round(46 * k) * (3 - i) + round(23 * k)

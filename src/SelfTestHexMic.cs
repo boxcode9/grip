@@ -1,4 +1,4 @@
-// Octo - synthetic Hex microphone checks. Never calls the live CLI or Windows audio.
+// Grip - synthetic Hex microphone checks. Never calls the live CLI or Windows audio.
 using System;
 using System.Collections.Generic;
 
@@ -32,8 +32,8 @@ static partial class SelfTest
         Check("hex mic: pinned selection follows stream", f.Follow() && f.Now == MicFake.Stream && f.Saved.Length > 0, null);
         Check("hex mic: restores prior selection", f.Restore() && f.Now == MicFake.Desk && f.Saved == "", null);
         f = new MicFake(); f.Now = MicFake.Stream;
-        Check("hex mic: mid-stream, a stream mic Octo didn't pick is left alone", !HexMic.Restore(f.Io, "Steam Streaming", "", false, "fixture", f.Io.CanLeave) && f.Sets == 0, null);
-        Check("hex mic: after the stream, a stream mic Octo didn't pick goes back too (Windows default)", f.Restore() && f.Now == HexMic.SystemDefault && f.Saved == "", f.Now);
+        Check("hex mic: mid-stream, a stream mic Grip didn't pick is left alone", !HexMic.Restore(f.Io, "Steam Streaming", "", false, "fixture", f.Io.CanLeave) && f.Sets == 0, null);
+        Check("hex mic: after the stream, a stream mic Grip didn't pick goes back too (Windows default)", f.Restore() && f.Now == HexMic.SystemDefault && f.Saved == "", f.Now);
         f = new MicFake(); f.Follow(); f.Now = "Microphone (Steam Streaming User Choice)";
         Check("hex mic: after the stream, another stream mic goes back to the mic from before", f.Restore() && f.Now == MicFake.Desk && f.Saved == "", f.Now);
         f = new MicFake(); f.Follow(); f.Now = "User choice";
@@ -210,8 +210,8 @@ static partial class SelfTest
         f = new MicFake(); f.Now = MicFake.Stream;
         Check("hex mic: after_stream_mic naming a stream mic is never used as the way back", HexMic.Restore(f.Io, true, "Steam Streaming", "Steam Streaming", false, "fixture") && f.Now == HexMic.SystemDefault, f.Now);
         f = new MicFake(); f.Follow();                           // the 12-06 case: owned record, stream long over
-        HexMic.Reconcile(f.Io, true, false, "", "Octo start");
-        Check("hex mic: Octo start after a cut-off stream puts Hex back on the desk mic", f.Now == MicFake.Desk && f.Saved == "", f.Now);
+        HexMic.Reconcile(f.Io, true, false, "", "Grip start");
+        Check("hex mic: Grip start after a cut-off stream puts Hex back on the desk mic", f.Now == MicFake.Desk && f.Saved == "", f.Now);
         f = new MicFake(); f.Now = MicFake.Stream; int sets0 = f.Sets;
         HexMic.Reconcile(f.Io, true, false, "", "poll", true);
         Check("hex mic: the idle poll still never asks Hex (no record, no stream)", f.Gets == 0 && f.Sets == sets0, null);
@@ -219,7 +219,7 @@ static partial class SelfTest
         string owned = f.Saved, yieldedRec = owned.Replace("\nowned\n", "\nyielded\n"), pendingRec = owned.Replace("\nowned\n", "\npending\n");
         Check("hex mic press: unknown stream state asks nothing", !HexMic.PressNeedsCheck(null, true, owned), null);
         Check("hex mic press: no stream, no record = nothing to do", !HexMic.PressNeedsCheck(false, false, ""), null);
-        Check("hex mic press: no stream but Octo's selection still there = fix first", HexMic.PressNeedsCheck(false, false, owned), null);
+        Check("hex mic press: no stream but Grip's selection still there = fix first", HexMic.PressNeedsCheck(false, false, owned), null);
         Check("hex mic press: stream mic in use, Hex never followed = fix first", HexMic.PressNeedsCheck(true, true, ""), null);
         Check("hex mic press: stream without the client's mic, nothing owned = nothing to do", !HexMic.PressNeedsCheck(true, false, ""), null);
         Check("hex mic press: followed and Windows still on the stream mic = nothing to do", !HexMic.PressNeedsCheck(true, true, owned), null);
@@ -268,7 +268,7 @@ static partial class SelfTest
             Check("hex ptt: a slow mic check doesn't turn taps into pastes (double tap still works)", HexPtt.HandsFree && string.Join(",", cmds) == "start,cancel,start", string.Join(",", cmds));
             HexPtt.BeforeStart = null;
             HexPtt.EndHandsFree();
-            Check("hex ptt: Octo can end hands-free (exit, pause): stop, then nothing pending", !HexPtt.HandsFree && string.Join(",", cmds) == "start,cancel,start,stop", string.Join(",", cmds));
+            Check("hex ptt: Grip can end hands-free (exit, pause): stop, then nothing pending", !HexPtt.HandsFree && string.Join(",", cmds) == "start,cancel,start,stop", string.Join(",", cmds));
             HexPtt.EndHandsFree();
             Check("hex ptt: ending hands-free when it is off sends nothing", string.Join(",", cmds) == "start,cancel,start,stop", string.Join(",", cmds));
         }

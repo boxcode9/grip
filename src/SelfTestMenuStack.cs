@@ -1,4 +1,4 @@
-// Octo - menu ghost stacking policy and flipped-layout regression checks. No window is shown.
+// Grip - menu ghost stacking policy and flipped-layout regression checks. No window is shown.
 // The native ownership/order regression (including a failing negative control) is --menutest.
 using System;
 using System.Drawing;

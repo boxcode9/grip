@@ -1,4 +1,4 @@
-// Octo GPU glass - the petal keyboard as a GpuFrame + ink.
+// Grip GPU glass - the petal keyboard as a GpuFrame + ink.
 // The glass that PetalArt builds with Glass.Liquid on the CPU (disc, side panels, text field, resting
 // petals, the clear selection lenses, their shadows) becomes shapes for shapes.hlsl; everything that is
 // text or a symbol is still drawn by PetalArt's own GDI+ code, into two transparent ink layers:

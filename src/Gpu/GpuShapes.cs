@@ -1,4 +1,4 @@
-// Octo GPU glass - what a live overlay looks like on one frame: a list of glass shapes (GpuFrame) and
+// Grip GPU glass - what a live overlay looks like on one frame: a list of glass shapes (GpuFrame) and
 // the shader that draws it (GpuShapeScene, shapes.hlsl). An overlay fills a GpuFrame on the UI thread
 // each tick (positions from its own springs) and hands it to its GpuOverlay; nothing here allocates
 // after construction.

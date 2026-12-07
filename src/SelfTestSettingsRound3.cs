@@ -1,4 +1,4 @@
-// Octo - round 3 Settings regressions. Synthetic pixels only; no screen capture or visible HWND.
+// Grip - round 3 Settings regressions. Synthetic pixels only; no screen capture or visible HWND.
 // (the alpha path is kept for a glass Settings later; nothing in the app takes it today)
 using System;
 using System.Drawing;

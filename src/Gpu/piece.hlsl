@@ -1,4 +1,4 @@
-// Octo GPU glass - one static Liquid Glass piece (menus, Settings, tray card, every cached piece that
+// Grip GPU glass - one static Liquid Glass piece (menus, Settings, tray card, every cached piece that
 // Glass.Liquid makes). The shape comes from the CPU exactly as the software engine has it: T1 holds, per
 // pixel of the piece, r = distance to the edge (px, 0 outside), g = the smoothed distance (for normals),
 // b = antialiased coverage. So GPU and CPU pieces have identical outlines; only the light differs:

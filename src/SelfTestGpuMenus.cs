@@ -1,5 +1,5 @@
-// Octo - self-test checks for C4: the Frost control and the GPU switches in Settings > General (they
-// round-trip octo.ini and preview live like the Glass slider), and the tray menu's glass drawn by the
+// Grip - self-test checks for C4: the Frost control and the GPU switches in Settings > General (they
+// round-trip grip.ini and preview live like the Glass slider), and the tray menu's glass drawn by the
 // GPU against the software renderer's (same outline, same alpha, same picture within the new light).
 // No window is shown.
 using System;

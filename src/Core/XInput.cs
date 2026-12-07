@@ -1,4 +1,4 @@
-// Octo - XInput through xinput1_4.dll (in Windows since 8). No SDL, no drivers.
+// Grip - XInput through xinput1_4.dll (in Windows since 8). No SDL, no drivers.
 // Hidden exports (by ordinal): 100 = state including the Guide button, 103 = power the pad off,
 // 108 = capabilities including USB VID:PID. Each is probed once; missing ones are simply not used.
 using System;

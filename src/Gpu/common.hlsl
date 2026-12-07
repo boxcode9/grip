@@ -1,4 +1,4 @@
-// Octo GPU glass - shared HLSL: the full-screen vertex shader, the backdrop passes (1/2 downsample,
+// Grip GPU glass - shared HLSL: the full-screen vertex shader, the backdrop passes (1/2 downsample,
 // separable Gaussian, smoothed luminance) and the optics every glass shader uses (Snell bend through a
 // convex squircle bezel, the specular band, soft-shadow CDF, smooth union).
 // The C# side puts #defines in front (THICK, BEND_MAX and each shader's constant slots), so layouts

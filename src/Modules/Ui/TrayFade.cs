@@ -1,4 +1,4 @@
-// Octo - the tray icon cross-fades (~180 ms) when the mode colour, pause state or pad dot changes,
+// Grip - the tray icon cross-fades (~180 ms) when the mode colour, pause state or pad dot changes,
 // instead of snapping. Instant when Windows' "Animation effects" is off. UI THREAD ONLY.
 // The art is TrayArt.TrayBitmap: the Apple menu-bar style template octopus (or the classic one).
 // Owns every bitmap and icon it makes: each frame's Icon is disposed when the next one replaces it.

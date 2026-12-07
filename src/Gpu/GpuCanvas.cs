@@ -1,4 +1,4 @@
-// Octo GPU glass - one glass surface's textures: the backdrop chain (sharp copy of what is behind the
+// Grip GPU glass - one glass surface's textures: the backdrop chain (sharp copy of what is behind the
 // overlay -> 1/2 -> 1/4 -> Gaussian blur -> smoothed luminance) and the overlay's ink layers, plus
 // drawing a GpuFrame over them into a swap chain's back buffer or an offscreen target.
 // The blur follows Glass.Frost (GpuShapeScene.BlurPx). Everything is made on first use and re-made

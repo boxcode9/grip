@@ -1,4 +1,4 @@
-// Octo - where the Settings page meets the top bar and the bottom bar (12-05, H9: "rather than
+// Grip - where the Settings page meets the top bar and the bottom bar (12-05, H9: "rather than
 // keeping a border here ... the middle portion should actually have a fade to blur like classy blur
 // so that it gives a better visual experience like seamlessness").
 // No line, no darker pane, no hard cut: content that scrolls toward a bar dissolves. Over a band of

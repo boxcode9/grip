@@ -1,4 +1,4 @@
-// Octo - the Settings window's glass (12-05, after H9's first look at the GPU build: "very modern,
+// Grip - the Settings window's glass (12-05, after H9's first look at the GPU build: "very modern,
 // the liquid glass look", not a copy of Apple's window).
 // - MacAmbient: what the cards float over. Not a flat grey: soft pools of coloured light (the accent
 //   blue, the logo's violet, a little teal) on the window's dark, so a see-through card has something

@@ -1,4 +1,4 @@
-// Octo - see-through overlays in Apple's Liquid Glass (dark): the find-my-pointer ring, the gamepad
+// Grip - see-through overlays in Apple's Liquid Glass (dark): the find-my-pointer ring, the gamepad
 // quick menu, and the base every glass popup uses (Osd, tray hover card). Per-pixel-alpha layered
 // windows that never take focus and let clicks through. Glass is built once per open (a GlassSource
 // snapshot + Glass.Liquid); animation frames only composite cached layers into one persistent

@@ -1,4 +1,4 @@
-// Octo - "--render" / "--gpurender": the GPU glass engine on its own (src\Gpu).
+// Grip - "--render" / "--gpurender": the GPU glass engine on its own (src\Gpu).
 //   gpu-vs-cpu-<level>.png   the same static pieces from the software engine (left) and the GPU (right)
 //   gpu-shapes-<level>.png   the live-overlay shader: every shape kind, resting vs active light, fills,
 //                            a lens, a press bloom, a lifted shape - at glass 0 / 35 / 100

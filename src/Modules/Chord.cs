@@ -1,4 +1,4 @@
-// Octo - Left+Right click chord (ported from the Keychron toggle, unchanged behaviour).
+// Grip - Left+Right click chord (ported from the Keychron toggle, unchanged behaviour).
 // Pass-through: NEVER delays, holds or replays a click. click-guardian (still installed until
 // the new switches arrive) drops a press ~60 ms after another, which broke a hold-and-replay
 // design on 2026-11-20. Only the chord's SECOND button is swallowed; the first goes through.

@@ -1,4 +1,4 @@
-// Octo - the ONE low-level mouse hook, on its own thread with its own message loop, so
+// Grip - the ONE low-level mouse hook, on its own thread with its own message loop, so
 // popups, menus and the app watcher can never make it slow. The callback does O(1) work: no
 // file I/O and no SendInput (both go through queues). Injected events are always passed on.
 using System;

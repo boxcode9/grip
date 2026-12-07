@@ -1,4 +1,5 @@
 # runtime / machine-specific
+grip.ini
 octo.ini
 log.txt
 log.old.txt

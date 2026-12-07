@@ -1,4 +1,4 @@
-// Octo - checks for the fixes from the 12-05 harsh review (errors, integrations, pin, rollback).
+// Grip - checks for the fixes from the 12-05 harsh review (errors, integrations, pin, rollback).
 // Offline: fake clocks, captured log lines, temp folders. Never touches the live app or Hex.
 using System;
 using System.Collections.Generic;
@@ -12,6 +12,7 @@ static partial class SelfTest
         ChecksIntegrations();
         ChecksPinUndo();
         ChecksBuilds();
+        ChecksRename();
         ChecksRound4();
         ChecksRound5();
         ChecksRound6();
@@ -24,8 +25,14 @@ static partial class SelfTest
     static string Pair(string dir, string content)
     {
         Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, "Octo.exe"), content);
-        File.WriteAllText(Path.Combine(dir, "Octo.exe.config"), "cfg-" + content);
+        return Pair(dir, content, Builds.Exe);
+    }
+
+    static string Pair(string dir, string content, string exe)
+    {
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, exe), content);
+        File.WriteAllText(Path.Combine(dir, exe + ".config"), "cfg-" + content);
         return dir;
     }
 
@@ -38,13 +45,13 @@ static partial class SelfTest
     static string Filed(List<string> entries)
     {
         var parts = new List<string>();
-        foreach (string e in entries) parts.Add(File.ReadAllText(Path.Combine(e, Builds.Exe)));
+        foreach (string e in entries) parts.Add(File.ReadAllText(Path.Combine(e, Builds.ExeIn(e))));
         return string.Join(",", parts.ToArray());
     }
 
     static void ChecksBuilds()
     {
-        string root = Path.Combine(Path.GetTempPath(), "octo-builds-" + System.Diagnostics.Process.GetCurrentProcess().Id);
+        string root = Path.Combine(Path.GetTempPath(), "grip-builds-" + System.Diagnostics.Process.GetCurrentProcess().Id);
         string live = Path.Combine(root, "live"), stage = Path.Combine(root, "stage");
         var oldNow = Builds.Now;
         var t = new DateTime(2026, 12, 5, 12, 0, 0);
@@ -57,12 +64,12 @@ static partial class SelfTest
             Check("builds: nothing to roll back to = null + why, nothing touched", Builds.Restore(live, out why) == null && why.Contains("no earlier build") && Live(live) == "-/-", why);
             Check("builds: no live pair = nothing filed", Builds.Archive(live, null, false) == null, null);
 
-            Check("builds: swap into an empty folder files nothing", Builds.SwapIn(live, Path.Combine(Pair(Path.Combine(stage, "A"), "A"), "Octo.exe")) == null && Live(live) == "A/cfg-A", Live(live));
-            string filed = Builds.SwapIn(live, Path.Combine(Pair(Path.Combine(stage, "B"), "B"), "Octo.exe"));
-            Check("builds: a swap files the live exe + .config as a pair", filed != null && File.ReadAllText(Path.Combine(filed, "Octo.exe")) == "A" &&
-                  File.ReadAllText(Path.Combine(filed, "Octo.exe.config")) == "cfg-A" && Live(live) == "B/cfg-B", Live(live));
+            Check("builds: swap into an empty folder files nothing", Builds.SwapIn(live, Path.Combine(Pair(Path.Combine(stage, "A"), "A"), Builds.Exe)) == null && Live(live) == "A/cfg-A", Live(live));
+            string filed = Builds.SwapIn(live, Path.Combine(Pair(Path.Combine(stage, "B"), "B"), Builds.Exe));
+            Check("builds: a swap files the live exe + .config as a pair", filed != null && File.ReadAllText(Path.Combine(filed, Builds.Exe)) == "A" &&
+                  File.ReadAllText(Path.Combine(filed, Builds.Config)) == "cfg-A" && Live(live) == "B/cfg-B", Live(live));
             Check("builds: the entry is named time + hash", System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(filed), @"^20261205-1200\d\d-[0-9A-F]{8}$"), Path.GetFileName(filed));
-            foreach (string n in new[] { "C", "D", "E" }) Builds.SwapIn(live, Path.Combine(Pair(Path.Combine(stage, n), n), "Octo.exe"));
+            foreach (string n in new[] { "C", "D", "E" }) Builds.SwapIn(live, Path.Combine(Pair(Path.Combine(stage, n), n), Builds.Exe));
             Check("builds: only the last 3 swapped-out builds are kept, newest first", Filed(Builds.Entries(live, false)) == "D,C,B" && Live(live) == "E/cfg-E", Filed(Builds.Entries(live, false)));
 
             string back = Builds.Restore(live, out why);
@@ -74,13 +81,13 @@ static partial class SelfTest
             Check("builds: no temp files left beside the live pair", Directory.GetFiles(live, "*.tmp").Length == 0, null);
 
             Directory.CreateDirectory(Path.Combine(live, "builds", "29991231-235959-HALFPAIR"));
-            File.WriteAllText(Path.Combine(live, "builds", "29991231-235959-HALFPAIR", "Octo.exe"), "X");
+            File.WriteAllText(Path.Combine(live, "builds", "29991231-235959-HALFPAIR", Builds.Exe), "X");
             Check("builds: a half pair (exe without .config) is never restored", Filed(Builds.Entries(live, false)) == "B", Filed(Builds.Entries(live, false)));
 
             Directory.CreateDirectory(Path.Combine(stage, "F"));
-            File.WriteAllText(Path.Combine(stage, "F", "Octo.exe"), "F");
+            File.WriteAllText(Path.Combine(stage, "F", Builds.Exe), "F");
             bool threw = false;
-            try { Builds.SwapIn(live, Path.Combine(stage, "F", "Octo.exe")); }
+            try { Builds.SwapIn(live, Path.Combine(stage, "F", Builds.Exe)); }
             catch (FileNotFoundException) { threw = true; }
             Check("builds: a new build without its .config is refused, live untouched", threw && Live(live) == "C/cfg-C", Live(live));
 
@@ -88,11 +95,11 @@ static partial class SelfTest
             Directory.CreateDirectory(Path.Combine(live, "builds", "zz-my-copy"));
             Pair(Path.Combine(live, "builds", "zz-my-copy"), "HAND");
             Check("builds: a folder made by hand in builds\\ is never restored", Filed(Builds.Entries(live, false)) == "B", Filed(Builds.Entries(live, false)));
-            Builds.SwapIn(live, Path.Combine(Pair(Path.Combine(stage, "G"), "G"), "Octo.exe"));
-            Builds.SwapIn(live, Path.Combine(stage, "G", "Octo.exe"));              // a retry of the same swap
-            Builds.SwapIn(live, Path.Combine(stage, "G", "Octo.exe"));
+            Builds.SwapIn(live, Path.Combine(Pair(Path.Combine(stage, "G"), "G"), Builds.Exe));
+            Builds.SwapIn(live, Path.Combine(stage, "G", Builds.Exe));              // a retry of the same swap
+            Builds.SwapIn(live, Path.Combine(stage, "G", Builds.Exe));
             Check("builds: retried swaps file the old build once, not over and over", Filed(Builds.Entries(live, false)) == "C,B" && Live(live) == "G/cfg-G", Filed(Builds.Entries(live, false)));
-            using (new FileStream(Path.Combine(live, "Octo.exe.config"), FileMode.Open, FileAccess.Read, FileShare.Read))   // held open: it cannot be moved
+            using (new FileStream(Path.Combine(live, Builds.Config), FileMode.Open, FileAccess.Read, FileShare.Read))   // held open: it cannot be moved
             {
                 bool failed = false;
                 try { Builds.Restore(live, out why); }
@@ -101,6 +108,25 @@ static partial class SelfTest
             }
             Check("builds: ... and no temp files", Directory.GetFiles(live, "*.tmp").Length == 0, null);
             Check("builds: ... and the rollback works once the file is free", Builds.Restore(live, out why) != null && Live(live) == "C/cfg-C", Live(live));
+
+            // 12-08 rename: a live Octo.exe (before the rename) is filed under its own name and leaves the folder;
+            // rolling back puts it back as Grip.exe, and the next swap files that one again
+            string old = Path.Combine(root, "old");
+            Pair(old, "O", Builds.OldExe);
+            string fo = Builds.SwapIn(old, Path.Combine(Pair(Path.Combine(stage, "N"), "N"), Builds.Exe));
+            Check("rename: swapping Grip over a live Octo files Octo.exe as it was named",
+                  fo != null && File.ReadAllText(Path.Combine(fo, Builds.OldExe)) == "O" && Builds.ExeIn(fo) == Builds.OldExe, fo);
+            Check("rename: ... then only Grip.exe is live (the old exe and .config are gone)",
+                  Live(old) == "N/cfg-N" && !File.Exists(Path.Combine(old, Builds.OldExe)) && !File.Exists(Path.Combine(old, Builds.OldExe + ".config")), Live(old));
+            string rb = Builds.Restore(old, out why);
+            Check("rename: rolling back to it puts Octo.exe + its .config back and files Grip.exe as rolled back",
+                  rb != null && Builds.ExeIn(old) == Builds.OldExe && File.ReadAllText(Path.Combine(old, Builds.OldExe)) == "O" &&
+                  File.ReadAllText(Path.Combine(old, Builds.OldExe + ".config")) == "cfg-O" && !File.Exists(Path.Combine(old, Builds.Exe)) &&
+                  Filed(Builds.Entries(old, true)) == "N", Builds.ExeIn(old) + " " + Filed(Builds.Entries(old, true)));
+            Builds.SwapIn(old, Path.Combine(stage, "N", Builds.Exe));
+            Check("rename: ... and the next swap moves it over again", Live(old) == "N/cfg-N" && !File.Exists(Path.Combine(old, Builds.OldExe)) &&
+                  Filed(Builds.Entries(old, false)) == "O", Filed(Builds.Entries(old, false)));
+            Check("rename: no temp files", Directory.GetFiles(old, "*.tmp").Length == 0, null);
         }
         catch (Exception ex) { Check("builds: file logic ran", false, ex.GetType().Name + ": " + ex.Message); }
         finally
@@ -110,6 +136,128 @@ static partial class SelfTest
         }
     }
 
+
+    // ---- 12-08: Grip -> Grip in a folder, the registry, %LOCALAPPDATA% and the Start menu (temp places,
+    // a throwaway key; the scheduled task only with GRIP_TASK_TEST=1, as it makes and deletes real tasks)
+    static void ChecksRename()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "grip-rename-" + System.Diagnostics.Process.GetCurrentProcess().Id);
+        string oldKey = @"Software\Grip-SelfTest-OldKey", newKey = @"Software\Grip-SelfTest-NewKey";
+        string progs = GripMigration.Programs;
+        try
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+            string dir = Path.Combine(root, "app");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, GripName.OldIni), "[general]\r\nkeep_awake = on\r\n");
+            Check("rename: before the move the settings are read from octo.ini", GripName.IniPath(dir) == Path.Combine(dir, GripName.OldIni) && GripName.IsAppFolder(dir), GripName.IniPath(dir));
+            string m = GripMigration.MoveIni(dir);
+            Check("rename: octo.ini becomes grip.ini, settings kept", m != null && File.ReadAllText(Path.Combine(dir, GripName.Ini)).Contains("keep_awake = on") &&
+                  !File.Exists(Path.Combine(dir, GripName.OldIni)) && GripName.IniPath(dir) == Path.Combine(dir, GripName.Ini), m);
+            File.WriteAllText(Path.Combine(dir, GripName.OldIni), "stale");
+            Check("rename: an existing grip.ini is never overwritten", GripMigration.MoveIni(dir) == null && File.ReadAllText(Path.Combine(dir, GripName.Ini)).Contains("keep_awake"), null);
+
+            using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(oldKey))
+            {
+                k.SetValue("SettingsGroups", "a=1", Microsoft.Win32.RegistryValueKind.String);
+                k.SetValue("KeyboardHintOpens", 2, Microsoft.Win32.RegistryValueKind.DWord);
+                k.SetValue(Awake.StateValue, 1, Microsoft.Win32.RegistryValueKind.DWord);
+            }
+            string c = GripMigration.CopyKey(oldKey, newKey);
+            object sg, kh, ka, oka;
+            using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(newKey)) { sg = k.GetValue("SettingsGroups"); kh = k.GetValue("KeyboardHintOpens"); ka = k.GetValue(Awake.StateValue); }
+            using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(oldKey)) oka = k.GetValue(Awake.StateValue);
+            Check("rename: HKCU settings are copied to the Grip key, a stale KeepAwake is neither copied nor left in the old key",
+                  Equals(sg, "a=1") && Equals(kh, 2) && ka == null && oka == null, c + " | " + sg + " " + kh + " " + ka + " " + oka);
+            Check("rename: copying again changes nothing", GripMigration.CopyKey(oldKey, newKey) == null, null);
+
+            // a rollback to Octo, then a swap back to Grip: what changed in between comes along each way
+            string rk = GripMigration.RegKey, rok = GripMigration.OldRegKey, rt = GripMigration.TaskName;
+            GripMigration.RegKey = newKey; GripMigration.OldRegKey = oldKey;
+            GripMigration.TaskName = "GripSelfTest-NoSuchTask-" + Guid.NewGuid().ToString("N");
+            try
+            {
+                using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(newKey))
+                {
+                    k.SetValue("SettingsGroups", "b=2", Microsoft.Win32.RegistryValueKind.String);
+                    k.SetValue(Awake.StateValue, 1, Microsoft.Win32.RegistryValueKind.DWord);
+                }
+                File.WriteAllText(Path.Combine(dir, GripName.Ini), "[general]\r\nkeep_awake = off\r\n");
+                GripMigration.Undo(dir);
+                object sg2, ka2; bool gone;
+                using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(oldKey)) { sg2 = k.GetValue("SettingsGroups"); ka2 = k.GetValue(Awake.StateValue); }
+                using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(newKey)) gone = k == null;
+                Check("rename: a rollback moves grip.ini and the Grip key back (newer values win, no KeepAwake), none left behind",
+                      File.ReadAllText(Path.Combine(dir, GripName.OldIni)).Contains("keep_awake = off") && !File.Exists(Path.Combine(dir, GripName.Ini)) &&
+                      Equals(sg2, "b=2") && ka2 == null && gone, sg2 + " " + ka2 + " " + gone);
+                File.WriteAllText(Path.Combine(dir, GripName.OldIni), "[general]\r\nkeep_awake = on\r\n");
+                using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(oldKey)) k.SetValue("SettingsGroups", "c=3", Microsoft.Win32.RegistryValueKind.String);
+                string m2 = GripMigration.MoveIni(dir), c2 = GripMigration.CopyKey(oldKey, newKey);
+                object sg3;
+                using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(newKey)) sg3 = k.GetValue("SettingsGroups");
+                Check("rename: ... and the next swap-in carries over what was changed under Octo",
+                      m2 != null && c2 != null && File.ReadAllText(Path.Combine(dir, GripName.Ini)).Contains("keep_awake = on") && Equals(sg3, "c=3"), m2 + " | " + c2 + " | " + sg3);
+            }
+            finally { GripMigration.RegKey = rk; GripMigration.OldRegKey = rok; GripMigration.TaskName = rt; }
+
+            string d1 = Path.Combine(root, "Octo-data"), d2 = Path.Combine(root, "Grip-data");
+            Directory.CreateDirectory(Path.Combine(d1, "shader-cache"));
+            Check("rename: %LOCALAPPDATA%\\Octo moves to Grip", GripMigration.MoveDir(d1, d2) != null && Directory.Exists(Path.Combine(d2, "shader-cache")) && !Directory.Exists(d1), null);
+
+            string pr = Path.Combine(root, "Programs");
+            Directory.CreateDirectory(pr);
+            GripMigration.Programs = pr;
+            string other = Path.Combine(root, "elsewhere");
+            Directory.CreateDirectory(other);
+            GripMigration.WriteShortcut(Path.Combine(pr, GripName.OldShortcut), Path.Combine(dir, GripName.OldExe));
+            string s1 = GripMigration.MoveShortcut(dir, GripName.OldShortcut, GripName.OldExe, GripName.Shortcut, Path.Combine(dir, GripName.Exe));
+            Check("rename: the Start menu's Octo shortcut becomes Grip, pointing at Grip.exe",
+                  s1 != null && !File.Exists(Path.Combine(pr, GripName.OldShortcut)) && File.Exists(Path.Combine(pr, GripName.Shortcut)) &&
+                  string.Equals(GripMigration.ShortcutTarget(Path.Combine(pr, GripName.Shortcut)), Path.Combine(dir, GripName.Exe), StringComparison.OrdinalIgnoreCase), s1);
+            File.Delete(Path.Combine(pr, GripName.Shortcut));
+            GripMigration.WriteShortcut(Path.Combine(pr, GripName.OldShortcut), Path.Combine(other, GripName.OldExe));
+            Check("rename: a shortcut to some other Octo.exe is not ours and stays",
+                  GripMigration.MoveShortcut(dir, GripName.OldShortcut, GripName.OldExe, GripName.Shortcut, Path.Combine(dir, GripName.Exe)) == null &&
+                  File.Exists(Path.Combine(pr, GripName.OldShortcut)), null);
+
+            Check("rename: the task XML starts the exe from its folder, at sign-in, unlock and every 5 minutes",
+                  GripMigration.TaskXml(@"C:\Tools\Grip\Grip.exe", "PC\\me").Contains("<Command>C:\\Tools\\Grip\\Grip.exe</Command>") &&
+                  GripMigration.TaskXml(@"C:\Tools\Grip\Grip.exe", "PC\\me").Contains("<WorkingDirectory>C:\\Tools\\Grip</WorkingDirectory>") &&
+                  GripMigration.TaskXml(@"C:\Tools\Grip\Grip.exe", "PC\\me").Contains("<Interval>PT5M</Interval>") &&
+                  GripMigration.TaskXml(@"C:\Tools\Grip\Grip.exe", "PC\\me").Contains("SessionUnlock"), null);
+
+            if (Environment.GetEnvironmentVariable("GRIP_TASK_TEST") == "1")
+            {
+                const string tOld = "GripSelfTest-Old", tNew = "GripSelfTest-New";
+                try
+                {
+                    string mk = GripMigration.MoveTask(root, "no-such-task-" + Guid.NewGuid().ToString("N"), GripName.OldExe, tNew, Path.Combine(dir, GripName.Exe));
+                    var x = GripMigration.TaskXml(Path.Combine(dir, GripName.OldExe), System.Security.Principal.WindowsIdentity.GetCurrent().Name);
+                    string tmp = Path.Combine(root, "t.xml");
+                    File.WriteAllText(tmp, x, System.Text.Encoding.Unicode);
+                    var psi = new System.Diagnostics.ProcessStartInfo("schtasks.exe", "/Create /TN " + tOld + " /XML \"" + tmp + "\" /F") { UseShellExecute = false, CreateNoWindow = true };
+                    using (var pp = System.Diagnostics.Process.Start(psi)) pp.WaitForExit(15000);
+                    bool made = GripMigration.TaskExists(tOld);
+                    string other2 = GripMigration.MoveTask(other, tOld, GripName.OldExe, tNew, Path.Combine(other, GripName.Exe));
+                    string mv = GripMigration.MoveTask(Path.Combine(dir.ToUpperInvariant(), "."), tOld, GripName.OldExe, tNew, Path.Combine(dir, GripName.Exe));
+                    Check("rename (task): the old task becomes the new one, starting Grip.exe (the folder matched as a path, not as text); another folder's task is left alone",
+                          mk == null && made && other2 == null && mv != null && !mv.Contains("NOT") && GripMigration.TaskExists(tNew) && !GripMigration.TaskExists(tOld), mv);
+                    string back = GripMigration.MoveTask(dir, tNew, GripName.Exe, tOld, Path.Combine(dir, GripName.OldExe));
+                    Check("rename (task): and back for a rollback", back != null && GripMigration.TaskExists(tOld) && !GripMigration.TaskExists(tNew), back);
+                }
+                finally { GripMigration.DeleteTask(tOld); GripMigration.DeleteTask(tNew); }
+            }
+            else Note("rename (task): skipped (set GRIP_TASK_TEST=1 to make and delete two throwaway scheduled tasks)");
+        }
+        catch (Exception ex) { Check("rename: checks ran", false, ex.GetType().Name + ": " + ex.Message); }
+        finally
+        {
+            GripMigration.Programs = progs;
+            try { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(oldKey, false); } catch (Exception) { }
+            try { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(newKey, false); } catch (Exception) { }
+            try { if (Directory.Exists(root)) Directory.Delete(root, true); } catch (IOException) { }
+        }
+    }
 
     // ---- #5 the pin trap: Ctrl+Shift+Insert while flipped; "off" mode naming
     static void ChecksPinUndo()
@@ -182,7 +330,7 @@ static partial class SelfTest
     }
 
 
-    // ---- #4 integrations: each outside app Octo leans on, green or red in the tray
+    // ---- #4 integrations: each outside app Grip leans on, green or red in the tray
     const string FixPlaynite = @"C:\fixture\Playnite.FullscreenApp.exe";
 
     static Integrations.Io GoodWorld(HashSet<string> files)
@@ -229,7 +377,7 @@ static partial class SelfTest
 
         io.HexExe = delegate { return null; };
         var l1 = Find(Integrations.Probe(io), "Hex");
-        Check("integrations: Hex not found = red line that says where Octo looks", l1.Ok == false && l1.Detail.Contains("Hex.lnk"), l1.Detail);
+        Check("integrations: Hex not found = red line that says where Grip looks", l1.Ok == false && l1.Detail.Contains("Hex.lnk"), l1.Detail);
         io.HexExe = delegate { throw new UnauthorizedAccessException("fixture"); };
         var oldSink = Fault.Sink;
         Fault.Sink = delegate { };
@@ -342,7 +490,7 @@ static partial class SelfTest
 
             Fault.Note("fixture", null);
             Check("fault: a null exception does not throw", lines[lines.Count - 1].StartsWith("fixture: ?"), lines[lines.Count - 1]);
-            Check("fault: Where names Octo's own method nearest the throw", Fault.Where(boom) == "SelfTest.ChecksFault", Fault.Where(boom));
+            Check("fault: Where names Grip's own method nearest the throw", Fault.Where(boom) == "SelfTest.ChecksFault", Fault.Where(boom));
             Fault.Changed -= onChanged;
             Action bad = delegate { throw new Exception("handler"); };
             Fault.Changed += bad;

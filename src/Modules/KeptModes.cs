@@ -1,9 +1,9 @@
-// Octo - the mode each app without a preset was last on (#8, 12-06: "make sure any programs not
+// Grip - the mode each app without a preset was last on (#8, 12-06: "make sure any programs not
 // saved with the preset remember which mode it was last on"). A flip in such an app is kept and comes
-// back the next time it is in front, across restarts. Apps with a preset ([apps] in octo.ini) keep
+// back the next time it is in front, across restarts. Apps with a preset ([apps] in grip.ini) keep
 // following it; a flip there stays "for now" as before.
-// Stored in kept-modes.txt next to log.txt, not in octo.ini: the presets stay H9's own, and writing
-// octo.ini reloads every setting. One line per app: exe, mode, the name shown (tab separated).
+// Stored in kept-modes.txt next to log.txt, not in grip.ini: the presets stay H9's own, and writing
+// grip.ini reloads every setting. One line per app: exe, mode, the name shown (tab separated).
 using System;
 using System.Collections.Generic;
 using System.IO;

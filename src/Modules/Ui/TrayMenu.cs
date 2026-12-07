@@ -1,4 +1,4 @@
-// Octo - every menu's look, Apple-style (macOS Tahoe "Liquid Glass" menus, dark): a floating glass
+// Grip - every menu's look, Apple-style (macOS Tahoe "Liquid Glass" menus, dark): a floating glass
 // panel (the screen behind it, blurred, bent at the curved rim, tinted by Glass.Level, lit by a
 // specular rim), a large continuous-corner shape, Segoe UI Variable text, 24 px rows, an Apple-blue selection
 // that is concentric with the panel's corners, a drawn check mark, quiet section headers, shortcut
@@ -33,9 +33,9 @@ using System.Windows.Forms;
 
 static class TrayMenu
 {
-    public const string ModeTag = "octo:mode:";              // + the mode's ini name: a mode item (icon by mode)
-    public const string HeaderTag = "octo:header";      // BuildMenu tags section headers / explanation lines with this
-    const string StatusTag = "octo:status";
+    public const string ModeTag = "grip:mode:";              // + the mode's ini name: a mode item (icon by mode)
+    public const string HeaderTag = "grip:header";      // BuildMenu tags section headers / explanation lines with this
+    const string StatusTag = "grip:status";
 
     // ------------------------------------------------------------------ geometry (logical px, x the strip's scale)
     /// Corner radius of the menu panel (continuous corners), and the inset of the rows from its edge.

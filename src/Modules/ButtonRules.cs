@@ -1,4 +1,4 @@
-// Octo - Buttons module: parsing [modes] / [apps] / [games] into rules.
+// Grip - Buttons module: parsing [modes] / [apps] / [games] into rules.
 using System;
 using System.Collections.Generic;
 using System.IO;

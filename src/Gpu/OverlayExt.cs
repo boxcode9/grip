@@ -1,4 +1,4 @@
-// Octo GPU glass - the short-lived overlays as GpuFrames: the quick menu (disc, hub well, a liquid lens
+// Grip GPU glass - the short-lived overlays as GpuFrames: the quick menu (disc, hub well, a liquid lens
 // gliding round the ring), the status capsule shared by the popup and the tray hover card (HudWindow),
 // and the pointer ring. As with the keyboards, the glass becomes shapes for shapes.hlsl and everything
 // that is text or a symbol stays the overlay's own GDI+ drawing, as ink. Each overlay keeps its state,

@@ -1,4 +1,4 @@
-// Octo - Buttons module: what the Keychron M6 side buttons do, per app in front.
+// Grip - Buttons module: what the Keychron M6 side buttons do, per app in front.
 // The mouse sends plain Back/Forward; this module swallows them and runs the mode's action.
 //   UI thread      : rules, app changes, Insert flip, pin, tray state
 //   hook thread    : OnSide() - O(1), reads the volatile current mode, queues work
@@ -50,7 +50,7 @@ sealed class Buttons
     public bool IsOverride { get { return overrideMode != null; } }
     /// The app in front as H9 reads it ("Claude", "Notepad"), #6.
     public string ShownName { get { return AppNames.For(appPath.Length > 0 ? appPath : appName); } }
-    /// The app in front has a preset ([apps] in octo.ini).
+    /// The app in front has a preset ([apps] in grip.ini).
     public bool HasPreset { get { return rules != null && appName.Length > 0 && rules.Apps.ContainsKey(appName); } }
     /// Why this mode, in one word for the cards: "Preset", "For Now" (a flip in an app with a preset),
     /// "Auto" (an app without one, #8) or "Default".
@@ -295,7 +295,7 @@ sealed class Buttons
         return new string(c);
     }
 
-    /// A mode's name as the UI shows it. A mode named "off" is not off (Octo still runs it and it has
+    /// A mode's name as the UI shows it. A mode named "off" is not off (Grip still runs it and it has
     /// its own two rows), it passes the buttons through: so it reads "pass-through". The ini key stays.
     public static string Label(string mode)
     {

@@ -1,4 +1,4 @@
-// Octo - self-test checks for the Liquid Glass menus (Modules/Ui/TrayMenu.cs). No window is shown.
+// Grip - self-test checks for the Liquid Glass menus (Modules/Ui/TrayMenu.cs). No window is shown.
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;

@@ -1,4 +1,4 @@
-// Octo - status lines for the tray menu: [status] in octo.ini.
+// Grip - status lines for the tray menu: [status] in grip.ini.
 // Each line is "Display name = <check> <target> [| open <thing>]". Checks run on a background thread,
 // all in parallel, each bounded by its own timeout, so nothing here ever blocks the UI.
 using System;
@@ -440,7 +440,7 @@ sealed class StatusChecks : IDisposable
     }
 
     // ------------------------------------------------------------------ default ini
-    /// The [status] section for a fresh octo.ini (or appended to one that predates it).
+    /// The [status] section for a fresh grip.ini (or appended to one that predates it).
     public const string DefaultIniText =
 @"; Status lines in the tray menu: a tick when the service answers, a cross when it doesn't.
 ; Checked in the background every 30 s.  Display name = <check> <target>  [| open <thing>]

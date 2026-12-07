@@ -1,8 +1,8 @@
-// Octo - the Settings window's top bar (12-05, H9: the boxed sidebar and the left-hand traffic lights
+// Grip - the Settings window's top bar (12-05, H9: the boxed sidebar and the left-hand traffic lights
 // are out; "focus on the liquid side").
 // One band of the window's own glass across the top, and the window's caption (drag it, double-click
 // to zoom):
-//   left    the Octo tile and name;
+//   left    the Grip tile and name;
 //   centre  the pages as tabs in a recessed glass track. The selection is one drop of lighter glass
 //           that FLOWS to the tab picked: its leading edge runs ahead, the trailing edge follows, so it
 //           stretches and thins on the way and gathers again where it lands;

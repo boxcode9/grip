@@ -1,4 +1,4 @@
-// Octo - the card a left click on the tray icon shows (#7, 12-06: a left click used to flip the mode,
+// Grip - the card a left click on the tray icon shows (#7, 12-06: a left click used to flip the mode,
 // and H9 sometimes clicked it by accident). It only shows the mode and the app in front. When the
 // app has no preset (or its preset says another mode) it carries Save (#9); right after a save, Undo
 // for 5 s (E4). The card takes clicks but is never activated, so the app in front keeps the keyboard

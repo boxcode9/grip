@@ -1,4 +1,4 @@
-// Octo - self-test checks for the glass popups (Osd HUD, quick menu, pointer ring, tray icon, tray card).
+// Grip - self-test checks for the glass popups (Osd HUD, quick menu, pointer ring, tray icon, tray card).
 // Offscreen only: nothing is shown, no input.
 using System;
 using System.Drawing;
@@ -304,11 +304,11 @@ static partial class SelfTest
 
         // ---- tray card
         string title, sub;
-        TrayTip.Split("Octo - Dictation (Claude) · Pad On · Lossless Scaling On · Couch Mode · Keep Awake", out title, out sub);
+        TrayTip.Split("Grip - Dictation (Claude) · Pad On · Lossless Scaling On · Couch Mode · Keep Awake", out title, out sub);
         Check("tray card: title + grey line from the tooltip, Title Case, no 'mode' (12-06)", title == "Dictation" && sub == "Claude  ·  Pad On  ·  Lossless Scaling On  ·  Couch Mode  ·  Keep Awake", title + " | " + sub);
-        TrayTip.Split("Octo - dictation (claude.exe) · pad on · LS on · couch · awake", out title, out sub);
+        TrayTip.Split("Grip - dictation (claude.exe) · pad on · LS on · couch · awake", out title, out sub);
         Check("tray card: an old-style tooltip still reads Title Case", title == "Dictation" && sub == "claude.exe  ·  Pad On  ·  Lossless Scaling On  ·  Couch Mode  ·  Keep Awake", title + " | " + sub);
-        TrayTip.Split("Octo - Paused · Pad Paused", out title, out sub);
+        TrayTip.Split("Grip - Paused · Pad Paused", out title, out sub);
         Check("tray card: paused", title == "Paused" && sub == "Pad Paused", title + " | " + sub);
         PointF anchor;
         var screenWa = new Rectangle(0, 0, 2560, 1392);
@@ -318,11 +318,11 @@ static partial class SelfTest
               tw.X + tc.Right <= screenWa.Right && anchor.Y == tc.Bottom, tw.ToString());
         Rectangle tt = TrayTip.Place(new Rectangle(2400, 4, 32, 32), new Rectangle(0, 44, 2560, 1396), new SizeF(300, 58), 1f, out anchor);
         Check("tray card: below a top taskbar", tt.Y + tc.Y >= 44, tt.ToString());
-        string longTip = "Octo - dictation (claude.exe) · pad on · LS on · couch · awake · " + new string('x', 40);
+        string longTip = "Grip - dictation (claude.exe) · pad on · LS on · couch · awake · " + new string('x', 40);
         string nm = TrayTip.Name(longTip);
         Check("tray: accessible name kept (<= 63 chars), blank only while the pointer is on the icon",
-              nm.Length <= 63 && nm.EndsWith("…") && TrayTip.Name(" Octo - paused ") == "Octo - paused" &&
-              TrayTip.TextFor("Octo - paused", false) == "Octo - paused" && TrayTip.TextFor("Octo - paused", true) == "", nm.Length.ToString());
+              nm.Length <= 63 && nm.EndsWith("…") && TrayTip.Name(" Grip - paused ") == "Grip - paused" &&
+              TrayTip.TextFor("Grip - paused", false) == "Grip - paused" && TrayTip.TextFor("Grip - paused", true) == "", nm.Length.ToString());
         Rectangle fb = TrayTip.Fallback(new Point(2400, 1420), new Rectangle(2200, 1392, 300, 48), 1f);
         Rectangle fv = TrayTip.Fallback(new Point(2530, 700), new Rectangle(2512, 0, 48, 1400), 1.5f);
         Rectangle fo = TrayTip.Fallback(new Point(100, 100), Rectangle.Empty, 1f);

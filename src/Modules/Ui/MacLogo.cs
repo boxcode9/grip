@@ -1,4 +1,4 @@
-// Octo - the logo as glass (12-05, H9: "if it's possible change the logo to glassy something"): the
+// Grip - the logo as glass (12-05, H9: "if it's possible change the logo to glassy something"): the
 // octopus inside a bead of violet glass. The bead is see-through (what is under it tints it), lit from
 // the top left like every other piece of glass here: a crisp highlight along the upper edge, the light
 // gathered again at the bottom (a caustic), a bright rim, and violet light cast on what it lies on.

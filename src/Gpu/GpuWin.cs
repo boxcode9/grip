@@ -1,4 +1,4 @@
-// Octo GPU glass - Win32 declarations for the GPU side (window styles, DWM timing, compositor clock, GDI grab).
+// Grip GPU glass - Win32 declarations for the GPU side (window styles, DWM timing, compositor clock, GDI grab).
 // Kept apart from Native so srcGpu stays a self-contained port of trialiquid-gpu.
 using System;
 using System.Runtime.InteropServices;

@@ -1,4 +1,4 @@
-// Octo - how big the overlays (keyboard, quick menu, pointer ring, popups) are on a given screen.
+// Grip - how big the overlays (keyboard, quick menu, pointer ring, popups) are on a given screen.
 // Rule: follow that screen's Windows scaling (so a phone or tablet stream, which Windows scales
 // up, gets big readable overlays), times the user's "overlay size", and always FIT the screen.
 // The designs are drawn at 100 % scaling on H9's 27-inch 1440p screen (scale 1.0 there).

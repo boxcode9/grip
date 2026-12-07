@@ -1,4 +1,4 @@
-// Octo self-test - the petal keyboard on the GPU (C2): the pure mapping (where a press blooms, where
+// Grip self-test - the petal keyboard on the GPU (C2): the pure mapping (where a press blooms, where
 // the light comes from, the picked petal's lens), the offscreen picture against the CPU keyboard's
 // outline, and the real overlay path on a keyboard window that is never shown.
 using System;

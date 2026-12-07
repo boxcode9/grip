@@ -1,9 +1,9 @@
-// Octo - Settings window. Every mapping is an editable list: pick a preset or type your own
-// (e.g. "tap Ctrl+Shift+T"). Save writes only what changed into octo.ini (comments kept); the app
+// Grip - Settings window. Every mapping is an editable list: pick a preset or type your own
+// (e.g. "tap Ctrl+Shift+T"). Save writes only what changed into grip.ini (comments kept); the app
 // reloads it within a second. Each page is a stack of collapsible groups; which groups are open
-// is remembered (HKCU\Software\Octo, SettingsGroups).
+// is remembered (HKCU\Software\Grip, SettingsGroups).
 // Look: opaque dark frosted material, one surface. No Windows caption: an internally shaded top bar with
-// the Octo tile, the pages as tabs (the selection is a drop of glass that flows between them) and
+// the Grip tile, the pages as tabs (the selection is a drop of glass that flows between them) and
 // minimise / zoom / close on the right (12-05: the boxed sidebar and the left-hand traffic lights
 // went); a hero card per page, inset-grouped cards with a disclosure header, capsule controls
 // (src\Modules\Ui\Mac*.cs), colours from Theme.Mac. Windows behaviour stays: drag by the top bar,
@@ -28,10 +28,10 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
 
     const string H = MacUi.HeadMark;                    // H + "Mouse" = a section header in a pop-up list
     static readonly string[] MousePresets = { "hex-hold", "tap Enter", "tap Ctrl+Alt+S", "hold Ctrl+Win", "tap Ctrl+Win", "native", "none" };
-    // the same presets as the list shows them (12-06, #3); octo.ini keeps the words above
+    // the same presets as the list shows them (12-06, #3); grip.ini keeps the words above
     static readonly string[] MouseShown = { "Hex Hold", "Tap Enter", "Tap Ctrl+Alt+S", "Hold Ctrl+Win", "Tap Ctrl+Win", "Native", "None" };
 
-    /// octo.ini's action text -> what the list shows ("hex-hold" -> "Hex Hold"); a custom action as typed.
+    /// grip.ini's action text -> what the list shows ("hex-hold" -> "Hex Hold"); a custom action as typed.
     internal static string MouseShow(string ini)
     {
         string v = (ini ?? "").Trim();
@@ -39,7 +39,7 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
         return v;
     }
 
-    /// What the list shows (or a typed action) -> octo.ini's text ("Hex Hold" -> "hex-hold").
+    /// What the list shows (or a typed action) -> grip.ini's text ("Hex Hold" -> "hex-hold").
     internal static string MouseIni(string shown)
     {
         string v = (shown ?? "").Trim();
@@ -65,7 +65,7 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
         return sb.Append(tail).ToString();
     }
 
-    /// What a pad list shows (or a typed action) -> octo.ini's text: a preset's own words, a verb in
+    /// What a pad list shows (or a typed action) -> grip.ini's text: a preset's own words, a verb in
     /// lower case ("Tap Escape" -> "tap Escape"), anything else as typed.
     internal static string ActionIni(string shown)
     {
@@ -162,7 +162,7 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
         public MacCard Body;
     }
 
-    const string RegKey = @"Software\Octo", RegValue = "SettingsGroups";
+    const string RegKey = GripName.RegKey, RegValue = "SettingsGroups";
 
     readonly string iniPath;
     readonly List<Field> fields = new List<Field>();
@@ -220,7 +220,7 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
         {
             if (windowIcon == null)
                 try { windowIcon = GripLogo.WindowIcon(); }
-                catch (Exception) { try { windowIcon = TrayArt.Octo(TrayArt.Dictation, false, Color.Empty); } catch (Exception fx) { Fault.Note("settings icon", fx); } }
+                catch (Exception) { try { windowIcon = TrayArt.Logo(TrayArt.Dictation, false, Color.Empty); } catch (Exception fx) { Fault.Note("settings icon", fx); } }
             return windowIcon;
         }
     }
@@ -943,7 +943,7 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
     MacSwitch Check(bool value) { return new MacSwitch(value); }
 
     /// Every typed value (free text, presets, quick-menu slots) is also checked for " #" / " ;",
-    /// which octo.ini would read back as the start of a comment.
+    /// which grip.ini would read back as the start of a comment.
     Field Bind(string sec, string key, string original, Control c, Func<string> value, Func<string, string> check)
     {
         if (c is MacTextField && !(c is MacNumber)) check = Both(CheckComment, check);
@@ -958,14 +958,14 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
         return delegate(string v) { return first(v) ?? then(v); };
     }
 
-    /// Error text when octo.ini would cut v short: a "#" or ";" at the start or after a space starts
+    /// Error text when grip.ini would cut v short: a "#" or ";" at the start or after a space starts
     /// a comment there (Ini.StripComment), so "Headset Mic #2" would read back as "Headset Mic".
     internal static string CheckComment(string v)
     {
         if (string.IsNullOrEmpty(v)) return null;
         for (int i = 0; i < v.Length; i++)
             if ((v[i] == '#' || v[i] == ';') && (i == 0 || char.IsWhiteSpace(v[i - 1])))
-                return (i == 0 ? "a leading \"" : "a space before \"") + v[i] + "\" starts a comment in octo.ini";
+                return (i == 0 ? "a leading \"" : "a space before \"") + v[i] + "\" starts a comment in grip.ini";
         return null;
     }
 
@@ -1082,7 +1082,7 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
     /// [glass] from the ini then, so its own ini writes don't undo the preview).
     internal bool GlassValuesLive { get { return glassValuesTouched && !IsDisposed; } }
 
-    /// Back to the glass motion values octo.ini has.
+    /// Back to the glass motion values grip.ini has.
     internal void RestoreGlassValues()
     {
         if (!glassValuesTouched) return;
@@ -1265,12 +1265,12 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
                 string own = ini.Get("modes", m + "." + which, null);
                 string cur = own ?? (which == "forward" ? def.Forward.Text : rules.BackAll != null && !ButtonRules.IsPassThrough(m) ? "native" : def.Back.Text);
                 var cb = Presets(MouseShown, MouseShow(cur), WMouse);
-                // shown friendly, saved as octo.ini's words; untouched, the file's own spelling stays
+                // shown friendly, saved as grip.ini's words; untouched, the file's own spelling stays
                 string shownAtStart = MouseShow(cur);
                 Bind("modes", m + "." + which, cur, cb, delegate { string t = cb.Text.Trim(); return t == shownAtStart ? cur : MouseIni(t); }, CheckButtonAction);
                 // (a mode named "off" shows as Pass-through: the buttons do what the mouse sends unless you set them here)
                 Row(b, Buttons.Title(m) + ": " + which, string.Equals(m, "off", StringComparison.OrdinalIgnoreCase) && which == "forward"
-                    ? "Named \"off\" in octo.ini. Native = the mouse's own Back / Forward"
+                    ? "Named \"off\" in grip.ini. Native = the mouse's own Back / Forward"
                     : which == "back" && !ButtonRules.IsPassThrough(m) ? "Used when Back button is Per Mode" : null, cb);
             }
         }
@@ -1305,7 +1305,7 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
 
     static bool IsFixed(string key) { return key == "*" || string.Equals(key, "@games", StringComparison.OrdinalIgnoreCase); }
 
-    // the modes as the lists show them ("Dictation"); octo.ini keeps "dictation" (12-06, #3)
+    // the modes as the lists show them ("Dictation"); grip.ini keeps "dictation" (12-06, #3)
     string[] ModeTitles()
     {
         var t = new string[modes.Count];
@@ -1364,7 +1364,7 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
         }
     }
 
-    /// General > Shortcuts (#4) and Apps Octo Uses (#5): read-only lists, the first card on the page.
+    /// General > Shortcuts (#4) and Apps Grip Uses (#5): read-only lists, the first card on the page.
     void BuildShortcuts(MacPage p, string P, Ini ini)
     {
         var b = AddGroup(p, P, "Shortcuts", "Every shortcut in one place. Change one on its own page.", false);
@@ -1476,7 +1476,7 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
         string key = PadConfig.DefaultMap[i, 0];
         string cur = ini.Get("gamepad.map", key, PadConfig.DefaultMap[i, 1]);
         var cb = Presets(PadShown, ActionShow(cur), WPad);
-        // shown friendly, saved as octo.ini's words; untouched, the file's own spelling stays
+        // shown friendly, saved as grip.ini's words; untouched, the file's own spelling stays
         string shownAtStart = ActionShow(cur);
         Bind("gamepad.map", key, cur, cb, delegate { string t = cb.Text.Trim(); return t == shownAtStart ? cur : ActionIni(t); }, CheckPadAction);
         Row(b, Label(key), null, cb);
@@ -1558,9 +1558,9 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
 
         b = AddGroup(p, P, "Debug log", null, true);
         BoolRow(b, ini, G, "debug", false, "Debug log", "Logs every button press to log.txt");
-        var open = new MacButton("Open octo.ini", false, 0, MacUi.H);
-        open.AccessibleName = "Open octo.ini in Notepad";
-        open.Click += delegate { try { System.Diagnostics.Process.Start("notepad.exe", "\"" + iniPath + "\""); } catch (Exception fx) { Fault.Note("settings open octo.ini", fx); } };
+        var open = new MacButton("Open grip.ini", false, 0, MacUi.H);
+        open.AccessibleName = "Open grip.ini in Notepad";
+        open.Click += delegate { try { System.Diagnostics.Process.Start("notepad.exe", "\"" + iniPath + "\""); } catch (Exception fx) { Fault.Note("settings open grip.ini", fx); } };
         b.Insert(-1, new MacRow { Lead = open });
     }
 
@@ -1723,7 +1723,7 @@ sealed class SettingsWindow : Form, IMacCues, IMacFrame, IMacGlassWindow, IMacPa
                         frostPicker != null ? frostPicker.Frost : Glass.FrostPct);
     }
 
-    /// Back to the glass octo.ini has (after saving that is what was just saved).
+    /// Back to the glass grip.ini has (after saving that is what was just saved).
     internal void RestoreGlass()
     {
         if (!glassTouched) return;

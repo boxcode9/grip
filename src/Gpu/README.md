@@ -1,8 +1,8 @@
-# Octo GPU glass (`src\Gpu`)
+# Grip GPU glass (`src\Gpu`)
 
 Liquid Glass drawn on the graphics card: Direct3D 11 + DirectComposition through raw COM vtable calls
 (no new DLLs, no NuGet; HLSL is embedded in the exe and compiled at run time with the in-box
-`d3dcompiler_47`, bytecode cached under `%LOCALAPPDATA%\Octo\shader-cache`).
+`d3dcompiler_47`, bytecode cached under `%LOCALAPPDATA%\Grip\shader-cache`).
 
 There are two ways glass reaches the screen, and the engine has one path for each.
 
@@ -88,7 +88,7 @@ gpu.Hide();                                 // closes: stops drawing, frees text
 - **A show never draws the show before it**: `GpuOverlay.Hide` blanks the swap chain and frees the
   textures; a `Show` right behind it draws nothing until its own first `Submit` (`awaitFrame`).
 - **Shader cache**: a cache file is used only if it is a whole DXBC container (magic + its own stated
-  length); it is written beside itself and renamed, so a crash or a second Octo never leaves half a file.
+  length); it is written beside itself and renamed, so a crash or a second Grip never leaves half a file.
 - **Idle = no drawing**: the render thread blocks on an event unless an overlay is animating; a frame
   that did not change is not drawn again. No timers. One exception: while a keyboard with live glass
   is up, the thread keeps ticking at the display's rate to poll the capture (no draw, no present,
@@ -162,7 +162,7 @@ Limits of the live backdrop, by design:
 
 - It copies ONE window: the top-level window under the keyboard's centre. A window floating above that
   one (picture-in-picture, another always-on-top tool) shows in the glass as it was at the open, not live.
-- It never captures a window of Octo itself (Settings): the snapshot stands in
+- It never captures a window of Grip itself (Settings): the snapshot stands in
   (`GpuWindowCapture.Ours`; the two threads could wait on each other otherwise).
 - It needs the capture border (the yellow frame) turned off. Where Windows cannot do that
   (`IGraphicsCaptureSession3` missing or refusing), live glass is off for good and the snapshot is used
@@ -190,7 +190,7 @@ Settings > General:
 
 ## Previews and checks
 
-`Octo.new.exe --gpurender <dir>` writes `gpu-vs-cpu-*.png` (the same pieces from both engines),
+`Grip.new.exe --gpurender <dir>` writes `gpu-vs-cpu-*.png` (the same pieces from both engines),
 `gpu-shapes-*.png` (every shape kind, resting vs active light, fills, a lens, a press bloom, at glass
 0 / 35 / 100, frost 0 / 100, and half-open) and `gpu-timing.txt`. `--render` includes them.
 `--selftest` covers availability, GPU vs CPU pieces, frost, device loss, leaks, allocations and a live

@@ -1,4 +1,4 @@
-// Octo - --render for the glass popups: the Osd HUD, the quick menu, the pointer ring, the tray icons
+// Grip - --render for the glass popups: the Osd HUD, the quick menu, the pointer ring, the tray icons
 // and the tray hover card, each at 100 % and 150 %, over the sample desktop with real glass made from
 // it; the HUD / card / ring again at Clear (level 0) and Tinted over a bright busy backdrop. Also
 // overlays-cost.txt (frame costs, and what the engine's cache holds after each surface closes).
@@ -65,7 +65,7 @@ static partial class Preview
 
     static string[] QuickLabels()
     {
-        string ini = Path.Combine(Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath), "octo.ini");
+        string ini = GripName.IniPath(Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath));
         var qpc = PadConfig.From(Ini.Parse(File.Exists(ini) ? File.ReadAllText(ini) : ""));
         var l = new string[8];
         for (int i = 0; i < 8; i++) l[i] = qpc.QuickLabel[i];
@@ -154,7 +154,7 @@ static partial class Preview
             for (int y = (int)(4 * k), i = 0; y < h; y += (int)(19 * k), i++)
             {
                 g.DrawString("The quick brown fox jumps over the lazy dog  ·  Sample document text in a bright window  ·  12:34", f, ink, 8 * k - i * 23 * k % (90 * k), y);
-                g.DrawString("octo.ini", f, link, 330 * k + i * 37 * k % (120 * k), y);
+                g.DrawString("grip.ini", f, link, 330 * k + i * 37 * k % (120 * k), y);
             }
         }
         return bmp;

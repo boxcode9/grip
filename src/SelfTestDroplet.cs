@@ -1,4 +1,4 @@
-// Octo - deterministic drop motion checks. No displayed windows or input.
+// Grip - deterministic drop motion checks. No displayed windows or input.
 using System;
 using System.Drawing;
 

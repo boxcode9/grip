@@ -1,4 +1,4 @@
-// Octo - Settings > General > Appearance: the Frost control (how blurred the screen is behind glass).
+// Grip - Settings > General > Appearance: the Frost control (how blurred the screen is behind glass).
 // An "Auto" chip, then a Sharp .. Frosted slider in the Glass slider's own style, its track in line
 // with the Glass slider's above it.
 //   Auto (the default): frost follows the Glass level, as it always did. The slider shows that level,

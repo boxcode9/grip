@@ -1,4 +1,4 @@
-// Octo - round 5 checks (H9's 12-06 second list): the popups' and keyboards' face (Segoe UI
+// Grip - round 5 checks (H9's 12-06 second list): the popups' and keyboards' face (Segoe UI
 // Variable), pad symbols drawn inside a line (popups and Settings), and the short Title Case texts.
 using System;
 using System.Drawing;

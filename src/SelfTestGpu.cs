@@ -1,4 +1,4 @@
-// Octo - self-test checks for the GPU glass engine (src\Gpu): availability and fallback, static pieces
+// Grip - self-test checks for the GPU glass engine (src\Gpu): availability and fallback, static pieces
 // against the software engine, the Frost setting, device loss, leaks, per-frame allocations, and a live
 // overlay on a window that is never shown. On a PC without a hardware GPU the GPU-only checks pass as
 // "fallback in use" (the software renderer is the product there).

@@ -1,4 +1,4 @@
-// Octo - "--render": the Settings window in Liquid Glass (macOS Tahoe look), at 100 % and 150 %.
+// Grip - "--render": the Settings window in Liquid Glass (macOS Tahoe look), at 100 % and 150 %.
 // The window is built offscreen and see-through (it never shows or takes focus) and drawn piece by
 // piece over a wallpaper: the sidebar's live DWM acrylic can't be captured, so it is SIMULATED here
 // (the wallpaper blurred and darkened under the sidebar strip, like Windows 11's dark acrylic), then
@@ -16,7 +16,7 @@ static partial class Preview
 {
     static partial void RenderSettings(string outDir)
     {
-        string ini = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "octo.ini");
+        string ini = GripName.IniPath(Path.GetDirectoryName(Application.ExecutablePath));
         int lv0 = (int)Math.Round(Glass.Level * 100), fr0 = Glass.FrostPct;
         bool solid0 = Glass.Solid;
         var hook = SettingsWindow.ConfirmHook;

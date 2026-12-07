@@ -1,4 +1,4 @@
-// Octo - Hex push-to-talk shared by every input (mouse side button, gamepad).
+// Grip - Hex push-to-talk shared by every input (mouse side button, gamepad).
 // INJECTOR THREAD ONLY: every call here must run inside an Injector.Enqueue'd action.
 // Two inputs holding at once (mouse + pad) count as one hold: Hex starts on the first press
 // and stops on the last release.
@@ -148,7 +148,7 @@ static class HexPtt
     }
 
     /// Ends hands-free dictation if it is on (stop = paste, as the next press would). Exit, swap-in and
-    /// Pause Side Buttons call it: nothing else would end it, and a new Octo knows nothing of it.
+    /// Pause Side Buttons call it: nothing else would end it, and a new Grip knows nothing of it.
     public static void EndHandsFree()
     {
         if (!handsFree) return;
@@ -156,7 +156,7 @@ static class HexPtt
         lastTap = 0;
         var s = Run("dictation stop --json", 3000);
         lastStop = Clock(); stopPending = true;
-        Log.Write("hex", "hands-free ended by Octo (" + s.Ms + " ms, exit " + s.Exit + ")");
+        Log.Write("hex", "hands-free ended by Grip (" + s.Ms + " ms, exit " + s.Exit + ")");
     }
 
     /// Call before tapping a key (e.g. Enter = send): never let it land before Hex has pasted.
@@ -166,7 +166,7 @@ static class HexPtt
         stopPending = false;
     }
 
-    /// Self-test only: back to the state Octo starts in.
+    /// Self-test only: back to the state Grip starts in.
     internal static void ResetForTest()
     {
         holders = 0; fallback = missing = stopPending = handsFree = endingPress = secondTap = false;

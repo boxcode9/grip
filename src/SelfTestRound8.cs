@@ -133,7 +133,7 @@ static partial class SelfTest
         var c = PadConfig.From(Ini.Parse(DefaultIni.Text));
         bool all = true;
         for (int i = 0; i < 8; i++) all &= c.QuickShown[i] == UiText.Title(c.QuickLabel[i] ?? "");
-        Check("round 8 names: the quick menu shows its names in Title Case (octo.ini keeps what it says)",
+        Check("round 8 names: the quick menu shows its names in Title Case (grip.ini keeps what it says)",
               all && c.QuickShown[1] == "Record Clip" && c.QuickLabel[1] == "Record clip", c.QuickShown[1] + " / " + c.QuickLabel[1]);
     }
 

@@ -1,4 +1,4 @@
-// Octo GPU glass - raw COM: calls through vtable slots (no ComImport, no projections, no NuGet).
+// Grip GPU glass - raw COM: calls through vtable slots (no ComImport, no projections, no NuGet).
 // Every method is called as (this, args...) with pointer-sized arguments: on x64 a 32-bit integer
 // argument travels in a 64-bit slot, so one family of delegates (GF0..GF8, all IntPtr) covers every
 // D3D11 / DXGI / DComp / WinRT call used here. Delegates are made once per function pointer and

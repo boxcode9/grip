@@ -1,4 +1,4 @@
-// Octo - --render: the Liquid Glass keyboards, every state at 100 % and 150 % (k = 1 and 1.5), over
+// Grip - --render: the Liquid Glass keyboards, every state at 100 % and 150 % (k = 1 and 1.5), over
 // the sample desktop with real glass made from it; lg-kb-*.png. Also lg-kb-frame-cost.txt (and
 // --kbcost, via KbCost): what a frame costs on the overlay's real path (drawn into its canvas and
 // pushed with UpdateLayeredWindow, on a hidden off-screen keyboard window) in the animated states.

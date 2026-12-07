@@ -1,4 +1,4 @@
-// Octo - the Liquid Glass engine (Apple's iOS 26 / macOS Tahoe material, done on the CPU).
+// Grip - the Liquid Glass engine (Apple's iOS 26 / macOS Tahoe material, done on the CPU).
 // One glass piece = the blurred snapshot behind the window, bent at the curved edge (lensing),
 // tinted by Glass.Level, lit by a specular rim from the top-left (plus a faint back-rim), with a
 // faint top sheen. The bend follows Snell's law through a convex squircle bezel,

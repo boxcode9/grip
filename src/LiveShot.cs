@@ -1,4 +1,4 @@
-// Octo - "--settingsshot <folder>": the REAL Settings window on a real screen for a couple of seconds
+// Grip - "--settingsshot <folder>": the REAL Settings window on a real screen for a couple of seconds
 // (live DWM acrylic, Windows 11 corners, the custom chrome), screenshotted, then closed. Proof that the
 // offscreen --render composites match what Windows actually draws.
 // Never moves the pointer or sends input. The window takes focus only when the PC has been idle for

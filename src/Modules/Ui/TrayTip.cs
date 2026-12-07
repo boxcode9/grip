@@ -1,9 +1,9 @@
-// Octo - the tray hover card: Windows' stock NotifyIcon tooltip replaced by a small Liquid Glass card
+// Grip - the tray hover card: Windows' stock NotifyIcon tooltip replaced by a small Liquid Glass card
 // in the popup's style (the octopus in a glass chip, the mode as the title, the rest in grey), shown
 // next to the tray icon once the pointer rests on it, gone as soon as the pointer leaves the icon.
 //
 // The icon keeps its text (tray.Text) as its accessible name, so Narrator and keyboard users (Win+B)
-// hear "Octo - dictation ...". The stock tooltip is kept off by blanking that text only while the pointer
+// hear "Grip - dictation ...". The stock tooltip is kept off by blanking that text only while the pointer
 // is on the icon: the shell sends WM_MOUSEMOVE as the pointer arrives, and a tip changed then is what the
 // tooltip shows (the classic "fresh tooltip on mouse move" pattern), so it has nothing to show.
 // Why not NOTIFYICON_VERSION_4 (which hides the stock tip by itself): WinForms' NotifyIcon switches on
@@ -49,7 +49,7 @@ static class TrayTip
         ApplyName();
     }
 
-    /// What the stock tooltip would say ("Octo - dictation (claude.exe) · pad on"), the mode colour
+    /// What the stock tooltip would say ("Grip - dictation (claude.exe) · pad on"), the mode colour
     /// (Paused when paused) and the pause state. Sets the icon's accessible name; refreshes the card if up.
     public static void Set(string tooltip, Color tint, bool sleep)
     {
@@ -136,7 +136,7 @@ static class TrayTip
     }
 
     /// Pure (self-tested): the tooltip text as the card's title and grey line.
-    /// "Octo - dictation (claude.exe) · pad on · LS on" -> "Dictation mode", "claude.exe  ·  Pad on  ·  Lossless Scaling on".
+    /// "Grip - dictation (claude.exe) · pad on · LS on" -> "Dictation mode", "claude.exe  ·  Pad on  ·  Lossless Scaling on".
     public static void Split(string tooltip, out string title, out string sub)
     {
         string t = (tooltip ?? "").Trim();

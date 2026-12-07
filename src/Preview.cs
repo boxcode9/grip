@@ -1,4 +1,4 @@
-// Octo - "--render <folder>": draws the Settings pages, the tray menu and the keyboards to PNG files
+// Grip - "--render <folder>": draws the Settings pages, the tray menu and the keyboards to PNG files
 // (proof screenshots without popping anything up on screen). Reads the ini, never writes it.
 using System;
 using System.Drawing;
@@ -20,7 +20,7 @@ static partial class Preview
         Directory.CreateDirectory(outDir);
         RenderTrayIcons(outDir);
         RenderTrayMenu(outDir);
-        string ini = Path.Combine(dir, "octo.ini");
+        string ini = GripName.IniPath(dir);
         using (var s = new SettingsWindow(ini))
         {
             s.StartPosition = FormStartPosition.Manual;

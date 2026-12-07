@@ -1,4 +1,4 @@
-// Octo - self-test checks for the Settings window's Liquid Glass look (chrome geometry, sidebar,
+// Grip - self-test checks for the Settings window's Liquid Glass look (chrome geometry, sidebar,
 // slider, live glass, glass sheet). Builds the window hidden (never shown) from a missing ini, so
 // it reads nothing personal and writes nothing.
 using System;
@@ -167,7 +167,7 @@ static partial class SelfTest
             {
                 var gp = s.GlassPicker;
                 var general = s.Page(3);
-                // 12-06 (#4): Shortcuts comes first on General, then Appearance (Apps Octo Uses only in the app)
+                // 12-06 (#4): Shortcuts comes first on General, then Appearance (Apps Grip Uses only in the app)
                 Check("settings appearance: on General, right after Shortcuts", general.Cards.Count > 1 && general.Cards[0].Title == "Shortcuts" && general.Cards[1].Title == "Appearance",
                       general.Cards.Count > 1 ? general.Cards[0].Title + ", " + general.Cards[1].Title : "too few cards");
                 Check("settings appearance: slider shows the default level, follow on",

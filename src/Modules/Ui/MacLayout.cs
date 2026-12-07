@@ -1,4 +1,4 @@
-// Octo - macOS Tahoe System Settings layout pieces for the Settings window: the floating glass
+// Grip - macOS Tahoe System Settings layout pieces for the Settings window: the floating glass
 // sidebar (traffic lights, identity row, nav rows), the toolbar band with the page title, the
 // scrolling page (hero header + inset-grouped cards, overlay scroller that fades), the collapsible
 // card and the bottom bar. Colours from Theme.Mac; logical px (96 dpi) times the scale each piece

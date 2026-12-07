@@ -1,4 +1,4 @@
-// Octo - --render / --gpurender: the short-lived overlays drawn by the GPU, over the sample desktop:
+// Grip - --render / --gpurender: the short-lived overlays drawn by the GPU, over the sample desktop:
 // gpu-quick-*.png (the quick menu: empty, aimed, gliding with its liquid tail, opening), gpu-hud-*.png
 // (the status capsule of the popup and the tray card) and gpu-ring-*.png (the pointer ring), at glass
 // 0 / 35 / 100.

@@ -1,4 +1,4 @@
-// Octo - design tokens. EVERY surface (Settings, tray menu, popups, overlays) reads its colours,
+// Grip - design tokens. EVERY surface (Settings, tray menu, popups, overlays) reads its colours,
 // radii, spacing, type, icons and motion from here, so the app looks like one product.
 // Sizes are logical (scale 1.0 = 100 % Windows scaling); multiply by the surface's scale k.
 using System;
@@ -19,7 +19,7 @@ static class Theme
     public static readonly Color Text = Color.FromArgb(240, 240, 245);
     public static readonly Color TextDim = Color.FromArgb(160, 160, 172);
     public static readonly Color TextFaint = Color.FromArgb(110, 110, 122);
-    public static readonly Color Accent = Color.FromArgb(139, 92, 246);    // Octo violet (= dictation tint)
+    public static readonly Color Accent = Color.FromArgb(139, 92, 246);    // Grip violet (= dictation tint)
     public static readonly Color AccentHot = Color.FromArgb(160, 120, 250);
     public static readonly Color AccentDeep = Color.FromArgb(88, 60, 170);
     public static readonly Color Amber = Color.FromArgb(245, 158, 11);     // scaling tint

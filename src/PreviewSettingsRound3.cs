@@ -1,4 +1,4 @@
-// Octo - opaque Settings offline visual proofs. Actual opaque paint, fixture defaults only.
+// Grip - opaque Settings offline visual proofs. Actual opaque paint, fixture defaults only.
 // A fully transparent offscreen form supplies layout; no screen capture, input injection or live INI.
 using System;
 using System.Drawing;
@@ -30,7 +30,7 @@ static class PreviewSettingsRound3
         SettingsWindow.RenderMode=true; SettingsWindow.GlassIgnoresWindows=true;
         try
         {
-            using(var s=new SettingsWindow(Path.Combine(Path.GetTempPath(), "octo-absent-"+Guid.NewGuid().ToString("N")+".ini")))
+            using(var s=new SettingsWindow(Path.Combine(Path.GetTempPath(), "grip-absent-"+Guid.NewGuid().ToString("N")+".ini")))
             {
                 s.StartPosition=FormStartPosition.Manual; s.Location=new Point(-24000,-24000);
                 s.ShowInTaskbar=false; s.Opacity=0; s.Show(); s.DefaultGroups();

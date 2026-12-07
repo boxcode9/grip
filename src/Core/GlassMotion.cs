@@ -1,6 +1,6 @@
 // Grip - the liquid glass's motion values (round 7, H9 12-06): how jiggly, how watery, how bright the
 // glint, plus every finer value behind them. Two separate sets, one for the quick menu and one for the
-// keyboard, kept in octo.ini [glass] as menu_<key> / keyboard_<key>. Settings > General > Appearance
+// keyboard, kept in grip.ini [glass] as menu_<key> / keyboard_<key>. Settings > General > Appearance
 // shows Jiggle / Texture / Highlight for each, the rest in a collapsed Advanced card with Reset.
 //
 // GlassWob is one element's water: a damped oscillator for its outline (x), one for its swell (s), the
@@ -58,7 +58,7 @@ sealed class GlassSet
     /// How much an element breathes at this jiggle.
     public float BreathAmount { get { return 0.25f + 1.5f * Jig; } }
 
-    /// The set as one line for octo.ini / a log: "jiggle=50 texture=20 ..."
+    /// The set as one line for grip.ini / a log: "jiggle=50 texture=20 ..."
     public string Text()
     {
         var sb = new System.Text.StringBuilder();
@@ -103,7 +103,7 @@ static class GlassValues
 
     public static readonly GlassSet Menu = new GlassSet("menu_"), Keyboard = new GlassSet("keyboard_");
 
-    /// octo.ini's [glass] as a new file has it: the three main values of each set (the rest are in
+    /// grip.ini's [glass] as a new file has it: the three main values of each set (the rest are in
     /// Settings > General > the "glass, advanced" cards, written only when changed).
     public const string DefaultIniText =
 @"; The liquid glass's motion: the quick menu and the keyboard each have their own.
@@ -119,7 +119,7 @@ keyboard_highlight = 60
     /// Counts loads (an open overlay picks up new values on its next frame anyway; tests read it).
     public static int Version;
 
-    /// Reads both sets from octo.ini [glass]; a missing or bad value is its default, clamped to range.
+    /// Reads both sets from grip.ini [glass]; a missing or bad value is its default, clamped to range.
     public static void Load(Ini ini)
     {
         Read(ini, Menu);

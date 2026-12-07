@@ -1,4 +1,4 @@
-// Octo - self-test checks for the backdrop of a GPU overlay that is already on screen. Found on the
+// Grip - self-test checks for the backdrop of a GPU overlay that is already on screen. Found on the
 // real screen (--gpulive): a DirectComposition window is in a plain screen grab, so a snapshot taken
 // while the overlay is visible would have the overlay's own glass in it. LayeredOverlay.GpuBehind
 // takes the part the window covers from the backdrop it already has. Here the screen grab is a

@@ -1,4 +1,4 @@
-// Octo GPU glass - the one place that owns the GPU: the shared device, the lock around its immediate
+// Grip GPU glass - the one place that owns the GPU: the shared device, the lock around its immediate
 // context, the DirectComposition device, the render thread that drives live overlays, and what happens
 // when the device is lost.
 //
@@ -254,7 +254,7 @@ static unsafe class GpuHost
             if (!overlays.Contains(o)) overlays.Add(o);
             if (thread == null && !quit)
             {
-                thread = new Thread(RenderLoop) { IsBackground = true, Name = "Octo GPU glass", Priority = ThreadPriority.AboveNormal };
+                thread = new Thread(RenderLoop) { IsBackground = true, Name = "Grip GPU glass", Priority = ThreadPriority.AboveNormal };
                 thread.Start();
             }
         }
@@ -347,7 +347,7 @@ static unsafe class GpuHost
         });
         t.IsBackground = true;
         t.Priority = ThreadPriority.BelowNormal;
-        t.Name = "Octo GPU warm-up";
+        t.Name = "Grip GPU warm-up";
         t.Start();
     }
 }

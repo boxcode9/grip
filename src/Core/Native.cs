@@ -1,4 +1,4 @@
-// Octo - Win32 declarations shared by every module.
+// Grip - Win32 declarations shared by every module.
 using System;
 using System.Runtime.InteropServices;
 using System.Text;

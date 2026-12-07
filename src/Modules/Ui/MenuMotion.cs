@@ -1,4 +1,4 @@
-// Octo - menus in motion (12-05, H9: "add more animations ... like Apple's").
+// Grip - menus in motion (12-05, H9: "add more animations ... like Apple's").
 // - Opening: a menu fades in (110 ms, ease-out; a submenu 80 ms) instead of snapping on. It is the
 //   window's own opacity (Windows blends it), so the menu is live from the first frame; its shadow
 //   window follows with the same alpha.
@@ -358,7 +358,7 @@ static class MenuGhosts
         if (dead || at.Width <= 0 || at.Height <= 0 || alpha == 0) { Native.DeleteObject(hbmp); return; }
         if (thread == null)
         {
-            thread = new Thread(Run) { IsBackground = true, Name = "octo-menu-fade" };
+            thread = new Thread(Run) { IsBackground = true, Name = "grip-menu-fade" };
             thread.Start();
             ready.WaitOne(1000);
         }

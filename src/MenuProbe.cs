@@ -1,4 +1,4 @@
-// Octo - a pouring menu tree as Windows has it (diagnostics for --menutest): where each
+// Grip - a pouring menu tree as Windows has it (diagnostics for --menutest): where each
 // menu window, its shadow window and its ghost are, how they are stacked, who owns them, and how that
 // changes while the pours play. Reads only; nothing here shows, moves or raises a window.
 using System;

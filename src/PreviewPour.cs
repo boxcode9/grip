@@ -1,4 +1,4 @@
-// Octo - --gpurender: the liquid motion of menus (LiquidGhost), as film strips over the sample screen:
+// Grip - --gpurender: the liquid motion of menus (LiquidGhost), as film strips over the sample screen:
 // gpu-pour-open.png (the tray menu pouring out of the pointer's corner), gpu-pour-sub.png (a submenu
 // out of its parent row's edge) and gpu-pour-close.png (the menu draining away). Each cell is one
 // frame, drawn by the same frame program the render thread plays, at the time written under it.
